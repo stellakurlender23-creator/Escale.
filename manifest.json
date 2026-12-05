@@ -8,7 +8,6 @@
     "standalone",
     "minimal-ui"
   ],
-  "orientation": "portrait-primary",
   "background_color": "#f7f3ee",
   "theme_color": "#B3856C",
   "description": "Préparer, organiser et vivre ses voyages depuis un seul espace.",
