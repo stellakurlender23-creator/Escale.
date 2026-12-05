@@ -6,6 +6,10 @@
   <meta name="theme-color" content="#b7a0d9">
   <meta name="description" content="Escale, votre espace pour préparer, organiser et vivre vos voyages.">
   <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/escale-apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Escale">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <title>Escale — plateforme de voyage</title>
   <style>
@@ -13,6 +17,18 @@
     body.dark-mode { --bg:#201d25; --surface:#2c2832; --surface-soft:#37313e; --ink:#f5eff8; --muted:#c0b6c5; --line:#494151; --lilac:#c8a8eb; --lilac-dark:#eadbfb; --beige:#675b67; --shadow:0 18px 45px rgba(0,0,0,.2); }
     * { box-sizing:border-box; margin:0; padding:0; font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
     body { min-height:100vh; background:var(--bg); color:var(--ink); transition:background .25s,color .25s; }
+    .launch-screen { position:fixed; inset:0; z-index:100; display:grid; place-items:center; background:var(--bg); opacity:1; visibility:visible; transition:opacity .45s ease,visibility .45s ease; }
+    .launch-screen.is-hidden { opacity:0; visibility:hidden; pointer-events:none; }
+    .launch-content { display:grid; justify-items:center; gap:18px; text-align:center; }
+    .launch-mark { position:relative; width:128px; height:82px; }
+    .launch-route { position:absolute; inset:10px 4px 18px; width:120px; height:55px; overflow:visible; }
+    .launch-route path { fill:none; stroke:var(--lilac-dark); stroke-width:1.4; stroke-linecap:round; stroke-dasharray:4 7; opacity:.62; }
+    .launch-route circle { fill:var(--lilac); }
+    .launch-dot { position:absolute; width:11px; height:11px; border-radius:50%; background:var(--lilac-dark); left:16px; top:48px; box-shadow:0 0 0 7px color-mix(in srgb,var(--lilac) 22%,transparent); animation:travel-dot 1.9s cubic-bezier(.45,.05,.55,.95) infinite; }
+    .launch-content strong { font-family:Georgia,serif; font-size:2.25rem; letter-spacing:-.06em; font-weight:500; }
+    .launch-content span { color:var(--muted); font-size:.74rem; letter-spacing:.16em; text-transform:uppercase; }
+    @keyframes travel-dot { 0% { transform:translate(0,0); } 45% { transform:translate(47px,-31px); } 100% { transform:translate(97px,-3px); } }
+    @media (prefers-reduced-motion:reduce) { .launch-dot { animation:none; transform:translate(47px,-31px); } }
     button,input,select { font:inherit; }
     button { cursor:pointer; }
     .app-shell { min-height:100vh; display:flex; }
@@ -80,6 +96,13 @@
   </style>
 </head>
 <body onload="initUserLocation()">
+  <div id="launch-screen" class="launch-screen" aria-label="Ouverture d’Escale">
+    <div class="launch-content">
+      <div class="launch-mark" aria-hidden="true"><svg class="launch-route" viewBox="0 0 120 55" role="presentation"><path d="M7 47 C27 3, 54 6, 71 28 S95 52, 113 9"></path><circle cx="7" cy="47" r="3"></circle><circle cx="113" cy="9" r="3"></circle></svg><span class="launch-dot"></span></div>
+      <strong>Escale</strong>
+      <span>Votre voyage commence ici</span>
+    </div>
+  </div>
   <div class="app-shell">
     <aside>
       <div class="brand"><div class="brand-name">Escale</div><div class="brand-note">Votre espace voyage</div></div>
@@ -123,6 +146,8 @@
     let userProfile={name:'Stella',age:24,travelStyle:'Luxe et détente',diet:'Tous'};
     let currentTrip={city:'Nice',lat:43.7102,lng:7.2620,dates:'10 au 20 juillet 2026',travelers:2};
     const $=id=>document.getElementById(id);
+    function closeLaunchScreen(){ const screen=$('launch-screen'); if(!screen)return; const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true; if(!standalone){screen.classList.add('is-hidden');return;} window.setTimeout(()=>screen.classList.add('is-hidden'),1900); }
+    window.addEventListener('load',closeLaunchScreen);
     function initUserLocation(){ if(!navigator.geolocation){ updateTripSummary(); return; } navigator.geolocation.getCurrentPosition(position=>{ currentTrip.lat=position.coords.latitude; currentTrip.lng=position.coords.longitude; fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${currentTrip.lat}&lon=${currentTrip.lng}&zoom=10`).then(r=>r.json()).then(data=>{ currentTrip.city=data.address.city||data.address.town||data.address.village||data.address.state||'Ma position'; updateTripSummary(); }).catch(updateTripSummary); },updateTripSummary); }
     function updateTripSummary(){ $('current-trip-title').textContent=currentTrip.city==='Nice'?'Préparer votre prochaine escale':currentTrip.city; $('current-trip-details').textContent=`${currentTrip.travelers} voyageurs · ${currentTrip.dates}`; }
     function searchWorldDestination(){ const query=$('world-destination').value.trim(); if(!query){ alert('Veuillez entrer une destination.'); return; } fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`).then(r=>r.json()).then(data=>{ if(!data.length){alert('Destination introuvable.');return;} currentTrip.city=query.charAt(0).toUpperCase()+query.slice(1); currentTrip.lat=parseFloat(data[0].lat); currentTrip.lng=parseFloat(data[0].lon); currentTrip.dates=$('trip-dates').value; currentTrip.travelers=$('trip-travelers').value; updateTripSummary(); switchTab('carte'); }).catch(()=>alert('La recherche est momentanément indisponible.')); }

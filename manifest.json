@@ -1,16 +1,20 @@
 {
   "name": "Escale — plateforme de voyage",
   "short_name": "Escale",
-  "start_url": "./",
+  "start_url": "./?source=home-screen",
+  "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
   "background_color": "#f7f3ee",
   "theme_color": "#b7a0d9",
   "description": "Préparer, organiser et vivre ses voyages depuis un seul espace.",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/826/826075.png",
-      "sizes": "512x512",
-      "type": "image/png"
+      "src": "icons/escale-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }
