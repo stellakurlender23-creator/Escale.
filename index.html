@@ -1,451 +1,140 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr" id="html-root">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Escale - Luxury Travel</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <style>
-        :root {
-            --bg-color: #f7f4ed;
-            --header-bg: #efece4;
-            --text-color: #2c2a29;
-            --card-bg: #ffffff;
-            --border-color: #e7e2d7;
-            --input-bg: #f4f0e8;
-            --primary: #8c7355;
-            --primary-hover: #755f45;
-            --muted: #767067;
-        }
-
-        body.dark-mode {
-            --bg-color: #121212;
-            --header-bg: #1a1a1a;
-            --text-color: #f1f1f1;
-            --card-bg: #1e1e1e;
-            --border-color: #2a2a2a;
-            --input-bg: #252525;
-            --primary: #007AFF;
-            --primary-hover: #005ec4;
-            --muted: #aaa;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-        body { background-color: var(--bg-color); color: var(--text-color); display: flex; flex-direction: column; height: 100vh; overflow: hidden; position: relative; transition: background 0.3s, color 0.3s; }
-        
-        header { background: var(--header-bg); border-bottom: 1px solid var(--border-color); color: var(--text-color); padding: 14px 25px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; z-index: 1000; }
-        .logo { font-weight: 700; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; letter-spacing: 0.5px; }
-        
-        .header-controls { display: flex; align-items: center; gap: 10px; }
-        .control-btn { background: var(--input-bg); border: 1px solid var(--border-color); color: var(--text-color); padding: 6px 10px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; font-weight: 600; }
-        
-        .user-avatar { width: 34px; height: 34px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; }
-
-        .content { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 100px; display: none; max-width: 1400px; width: 100%; margin: 0 auto; }
-        .content.active { display: block; }
-
-        .hero-card { background: var(--card-bg); border: 1px solid var(--border-color); padding: 22px; border-radius: 18px; margin-bottom: 15px; box-shadow: 0 4px 16px rgba(0,0,0,0.03); }
-        .hero-card h1 { font-size: 1.4rem; margin-bottom: 6px; color: var(--text-color); font-weight: 600; }
-        
-        .sub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 15px; }
-        
-        .feature-card { background: var(--card-bg); border: 1px solid var(--border-color); padding: 18px; border-radius: 16px; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 4px 10px rgba(0,0,0,0.02); }
-        .feature-card:hover { border-color: var(--primary); transform: translateY(-2px); }
-        .feature-card h3 { font-size: 1.1rem; margin-bottom: 6px; color: var(--text-color); font-weight: 600; }
-        .feature-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.4; }
-        .action-link { display: inline-block; margin-top: 10px; color: var(--primary); font-weight: 700; font-size: 0.85rem; }
-
-        #map { width: 100%; height: calc(100vh - 280px); border-radius: 14px; min-height: 380px; margin-bottom: 15px; }
-
-        input, select, textarea, button.btn { width: 100%; padding: 12px; margin-top: 8px; margin-bottom: 12px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 10px; font-size: 0.95rem; color: var(--text-color); }
-        input:focus, select:focus, textarea:focus { border-color: var(--primary); outline: none; background: var(--card-bg); }
-        button.btn { background: var(--primary); color: white; border: none; font-weight: 600; cursor: pointer; transition: background 0.2s; }
-        button.btn:hover { background: var(--primary-hover); }
-
-        .music-player { background: var(--header-bg); padding: 10px 16px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; font-size: 0.85rem; border: 1px solid var(--border-color); }
-
-        .todo-item, .restaurant-item { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); padding: 12px 16px; border-radius: 12px; margin-bottom: 10px; border: 1px solid var(--border-color); font-size: 0.90rem; }
-
-        nav { display: flex; background: var(--header-bg); border-top: 1px solid var(--border-color); position: fixed; bottom: 0; left: 0; width: 100%; height: 70px; z-index: 99999; }
-        nav button { flex: 1; background: none; border: none; font-size: 0.65rem; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; font-weight: 500; }
-        nav button.active { color: var(--primary); font-weight: 700; }
-
-        @media (min-width: 1024px) {
-            body { flex-direction: row-reverse; }
-            nav { position: static; width: 110px; height: 100vh; flex-direction: column; border-top: none; border-left: 1px solid var(--border-color); }
-            nav button { height: 16.6%; font-size: 0.75rem; }
-            .content { padding: 30px; height: 100vh; overflow-y: auto; }
-            .sub-grid { grid-template-columns: repeat(3, 1fr); }
-            #map { height: calc(100vh - 240px); }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#b7a0d9">
+  <meta name="description" content="Escale, votre espace pour préparer, organiser et vivre vos voyages.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <title>Escale — plateforme de voyage</title>
+  <style>
+    :root { --bg:#f7f3ee; --surface:#fffdfa; --surface-soft:#efe8e1; --ink:#2f2935; --muted:#756d78; --line:#e4dcd7; --lilac:#b7a0d9; --lilac-dark:#775695; --beige:#dbc8b8; --green:#62836d; --shadow:0 18px 45px rgba(82,63,93,.08); }
+    body.dark-mode { --bg:#201d25; --surface:#2c2832; --surface-soft:#37313e; --ink:#f5eff8; --muted:#c0b6c5; --line:#494151; --lilac:#c8a8eb; --lilac-dark:#eadbfb; --beige:#675b67; --shadow:0 18px 45px rgba(0,0,0,.2); }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    body { min-height:100vh; background:var(--bg); color:var(--ink); transition:background .25s,color .25s; }
+    button,input,select { font:inherit; }
+    button { cursor:pointer; }
+    .app-shell { min-height:100vh; display:flex; }
+    aside { width:230px; flex:0 0 230px; padding:24px 16px; background:var(--surface); border-right:1px solid var(--line); display:flex; flex-direction:column; gap:28px; }
+    .brand { padding:0 12px; }
+    .brand-name { font-family:Georgia,serif; font-size:1.8rem; letter-spacing:-.04em; }
+    .brand-note { color:var(--muted); font-size:.78rem; margin-top:5px; }
+    nav { display:flex; flex-direction:column; gap:5px; }
+    nav button { border:0; background:transparent; color:var(--muted); border-radius:12px; padding:12px; text-align:left; font-size:.9rem; font-weight:600; }
+    nav button:hover, nav button.active { color:var(--ink); background:var(--surface-soft); }
+    nav button.active { box-shadow:inset 3px 0 var(--lilac-dark); }
+    .side-footer { margin-top:auto; color:var(--muted); font-size:.78rem; line-height:1.45; padding:0 12px; }
+    main { flex:1; min-width:0; }
+    header { height:78px; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px clamp(18px,4vw,48px); border-bottom:1px solid var(--line); background:rgba(255,253,250,.75); backdrop-filter:blur(14px); position:sticky; top:0; z-index:20; }
+    body.dark-mode header { background:rgba(44,40,50,.82); }
+    .eyebrow { text-transform:uppercase; letter-spacing:.13em; font-size:.68rem; font-weight:800; color:var(--lilac-dark); }
+    .header-title { font-weight:700; font-size:1.05rem; margin-top:4px; }
+    .header-actions { display:flex; align-items:center; gap:8px; }
+    .quiet-btn,.avatar { border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:10px; padding:9px 12px; font-size:.78rem; font-weight:700; }
+    .avatar { width:36px; height:36px; border-radius:50%; padding:0; display:grid; place-items:center; background:var(--lilac); border-color:transparent; color:#3b2a4c; }
+    .content { display:none; max-width:1250px; margin:0 auto; padding:clamp(20px,4vw,48px); padding-bottom:80px; }
+    .content.active { display:block; }
+    .intro { display:grid; grid-template-columns:1.6fr 1fr; gap:20px; align-items:stretch; margin-bottom:20px; }
+    .hero,.panel,.feature-card { background:var(--surface); border:1px solid var(--line); border-radius:22px; box-shadow:var(--shadow); }
+    .hero { padding:clamp(24px,4vw,42px); background:linear-gradient(135deg,var(--surface) 35%,#eee4f7 100%); }
+    .hero h1 { font-family:Georgia,serif; font-size:clamp(2rem,4vw,3.8rem); line-height:1; letter-spacing:-.055em; max-width:650px; margin:10px 0 16px; }
+    .hero p { color:var(--muted); max-width:560px; line-height:1.65; }
+    .summary-card { padding:24px; display:flex; flex-direction:column; justify-content:space-between; background:var(--surface-soft); }
+    .summary-card strong { display:block; font-size:2rem; margin-top:14px; color:var(--lilac-dark); }
+    .summary-card p { color:var(--muted); font-size:.88rem; line-height:1.5; }
+    .section-heading { display:flex; align-items:end; justify-content:space-between; gap:16px; margin:32px 0 14px; }
+    .section-heading h2,.panel h2 { font-family:Georgia,serif; font-size:1.55rem; letter-spacing:-.03em; }
+    .section-heading p { color:var(--muted); font-size:.82rem; }
+    .feature-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+    .feature-card { padding:21px; cursor:pointer; transition:transform .2s,border-color .2s; box-shadow:none; }
+    .feature-card:hover { transform:translateY(-3px); border-color:var(--lilac); }
+    .feature-card h3 { font-size:1rem; margin:14px 0 7px; }
+    .feature-card p { color:var(--muted); font-size:.84rem; line-height:1.5; min-height:40px; }
+    .text-link { display:inline-block; color:var(--lilac-dark); font-size:.78rem; font-weight:800; margin-top:17px; }
+    .label-chip { display:inline-flex; align-items:center; width:max-content; padding:6px 9px; border-radius:99px; background:#e7dcf3; color:#694d87; font-size:.68rem; font-weight:800; }
+    body.dark-mode .label-chip { background:#4b3c5b; color:#eadbfb; }
+    .panel { padding:24px; margin-bottom:18px; box-shadow:none; }
+    .panel > p { color:var(--muted); line-height:1.5; margin:7px 0 18px; }
+    .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 14px; }
+    label { display:block; color:var(--muted); font-size:.78rem; font-weight:800; margin:12px 0 6px; }
+    input,select { width:100%; border:1px solid var(--line); border-radius:11px; padding:12px 13px; background:var(--surface-soft); color:var(--ink); }
+    input:focus,select:focus { outline:2px solid color-mix(in srgb,var(--lilac) 45%,transparent); border-color:var(--lilac); }
+    .btn { width:100%; border:0; border-radius:11px; padding:13px 16px; background:var(--lilac); color:#372642; font-weight:800; margin-top:14px; }
+    .btn:hover { background:#a88bce; }
+    .btn-secondary { background:var(--surface-soft); color:var(--ink); border:1px solid var(--line); }
+    #map { width:100%; min-height:420px; border-radius:16px; overflow:hidden; margin-bottom:18px; }
+    .split { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .list { display:grid; gap:10px; }
+    .list-item { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px; border:1px solid var(--line); background:var(--surface-soft); border-radius:13px; }
+    .list-item p { color:var(--muted); font-size:.78rem; margin-top:4px; }
+    .list-item a { color:var(--lilac-dark); font-size:.78rem; font-weight:800; text-decoration:none; white-space:nowrap; }
+    .check-row { display:flex; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--line); font-size:.9rem; }
+    .check-row input { width:18px; height:18px; accent-color:var(--lilac-dark); }
+    .balance { display:flex; justify-content:space-between; padding-top:12px; font-weight:800; }
+    .muted { color:var(--muted); }
+    .empty { color:var(--muted); padding:18px 0; font-size:.86rem; }
+    footer { color:var(--muted); font-size:.78rem; margin-top:24px; }
+    @media (max-width:850px) { aside { width:84px; flex-basis:84px; padding:18px 9px; align-items:center; } .brand { padding:0; text-align:center; } .brand-name { font-size:1.45rem; } .brand-note,.side-footer,nav button span { display:none; } nav { width:100%; } nav button { text-align:center; padding:12px 4px; font-size:.72rem; } nav button.active { box-shadow:inset 0 -3px var(--lilac-dark); } .intro { grid-template-columns:1fr; } .feature-grid { grid-template-columns:1fr; } .split { grid-template-columns:1fr; } }
+    @media (max-width:600px) { .app-shell { display:block; } aside { position:fixed; bottom:0; left:0; right:0; width:100%; height:68px; padding:6px 8px; z-index:50; flex-direction:row; justify-content:center; border-right:0; border-top:1px solid var(--line); } .brand,.side-footer { display:none; } nav { flex-direction:row; justify-content:space-around; gap:2px; } nav button { flex:1; font-size:.65rem; } main { padding-bottom:68px; } header { height:70px; padding:14px 18px; } .header-title { font-size:.9rem; } .quiet-btn { padding:8px; font-size:.7rem; } .content { padding:20px 16px 34px; } .hero h1 { font-size:2.5rem; } .form-grid { grid-template-columns:1fr; } #map { min-height:360px; } }
+  </style>
 </head>
 <body onload="initUserLocation()">
+  <div class="app-shell">
+    <aside>
+      <div class="brand"><div class="brand-name">Escale</div><div class="brand-note">Votre espace voyage</div></div>
+      <nav aria-label="Navigation principale">
+        <button id="nav-home" class="active" onclick="switchTab('accueil')"><span>Accueil</span></button>
+        <button id="nav-trip" onclick="switchTab('nouveau')"><span>Voyage</span></button>
+        <button id="nav-map" onclick="switchTab('carte')"><span>Hôtels</span></button>
+        <button id="nav-resto" onclick="switchTab('restaurants')"><span>Restaurants</span></button>
+        <button id="nav-todo" onclick="switchTab('plan')"><span>Plan</span></button>
+        <button id="nav-profile" onclick="switchTab('profil')"><span>Profil</span></button>
+      </nav>
+      <div class="side-footer">Préparer un voyage, réserver au bon endroit et garder une vue claire sur chaque étape.</div>
+    </aside>
+    <main>
+      <header>
+        <div><div class="eyebrow">Escale</div><div class="header-title">Tout votre voyage, au même endroit.</div></div>
+        <div class="header-actions"><button class="quiet-btn" onclick="toggleTheme()" id="theme-toggle">Mode sombre</button><button class="quiet-btn" onclick="toggleLanguage()" id="lang-toggle">English</button><button class="avatar" id="user-initial" aria-label="Ouvrir le profil">S</button></div>
+      </header>
 
-    <!-- Barre de navigation -->
-    <nav>
-        <button id="nav-home" class="active" onclick="switchTab('accueil')">✨ Accueil</button>
-        <button id="nav-trip" onclick="switchTab('nouveau')">✈️ Voyage</button>
-        <button id="nav-map" onclick="switchTab('carte')">🗺️ Hôtels</button>
-        <button id="nav-resto" onclick="switchTab('restaurants')">🍽️ Restos</button>
-        <button id="nav-todo" onclick="switchTab('plan')">📋 To-Do</button>
-        <button id="nav-profile" onclick="switchTab('profil')">👤 Profil</button>
-    </nav>
+      <section id="tab-accueil" class="content active">
+        <div class="intro"><div class="hero"><span class="label-chip">Carnet de voyage</span><h1 id="current-trip-title">Préparer votre prochaine escale</h1><p id="current-trip-details">Votre destination, vos réservations et vos listes sont réunies dans un même espace.</p></div><div class="summary-card"><div><div class="eyebrow">Cagnotte du voyage</div><strong id="home-balance">+6,00 €</strong><p>Suivez simplement les frais partagés avec vos compagnons de route.</p></div><button class="btn btn-secondary" onclick="switchTab('plan')">Gérer les dépenses</button></div></div>
+        <div class="section-heading"><div><div class="eyebrow">Votre espace</div><h2>Commencer ici</h2></div><p>Les outils que vous utilisez déjà, dans une interface plus claire.</p></div>
+        <div class="feature-grid"><div class="feature-card" onclick="switchTab('nouveau')"><span class="label-chip">Destination</span><h3>Préparer un voyage</h3><p>Recherchez une ville ou un pays, choisissez vos dates et indiquez les voyageurs.</p><span class="text-link">Ouvrir la préparation</span></div><div class="feature-card" onclick="switchTab('carte')"><span class="label-chip">Hébergement</span><h3>Hôtels et carte</h3><p>Explorez la destination sur la carte et ouvrez les disponibilités Booking.</p><span class="text-link">Voir les hébergements</span></div><div class="feature-card" onclick="switchTab('restaurants')"><span class="label-chip">Restaurants</span><h3>Guide TheFork</h3><p>Retrouvez des adresses filtrées selon vos préférences alimentaires.</p><span class="text-link">Découvrir les adresses</span></div></div>
+        <footer>Les recherches externes s’ouvrent sur les plateformes partenaires. Escale ne modifie aucune réservation.</footer>
+      </section>
 
-    <div style="flex: 1; display: flex; flex-direction: column; height: 100vh; overflow: hidden;">
-        <header>
-            <div class="logo">✨ Escale</div>
-            <div class="header-controls">
-                <button class="control-btn" onclick="toggleTheme()" id="theme-toggle">🌙 Sombre</button>
-                <button class="control-btn" onclick="toggleLanguage()" id="lang-toggle">🇬🇧 EN</button>
-                <div class="user-avatar" id="user-initial">S</div>
-            </div>
-        </header>
+      <section id="tab-nouveau" class="content"><div class="panel"><div class="eyebrow">Nouvelle escale</div><h2>Préparer un voyage</h2><p>Entrez une destination partout dans le monde, puis retrouvez-la sur la carte et dans vos recherches.</p><div class="form-grid"><div><label for="world-destination">Destination</label><input type="text" id="world-destination" placeholder="Paris, Kyoto, Costa Rica" value="Nice"></div><div><label for="trip-travelers">Voyageurs</label><input type="number" id="trip-travelers" value="2" min="1" max="10"></div></div><label for="trip-dates">Dates du séjour</label><input type="text" id="trip-dates" value="10 au 20 juillet 2026"><button class="btn" onclick="searchWorldDestination()">Rechercher cette destination</button></div></section>
 
-        <!-- Accueil -->
-        <div id="tab-accueil" class="content active">
-            <div class="music-player">
-                <span>🎶 Ambiance Voyage (Lofi Chill)</span>
-                <button onclick="toggleMusic()" id="music-btn" class="control-btn" style="background:var(--primary); color:white; border:none;">Écouter</button>
-                <audio id="bg-music" loop src="https://commondatastorage.googleapis.com/codeskulptor-assets/Epoq-Lepidoptera.ogg"></audio>
-            </div>
+      <section id="tab-carte" class="content"><div class="section-heading"><div><div class="eyebrow">Hébergement</div><h2>Hôtels et carte</h2></div><p id="booking-section-title">Préparez une recherche Booking.</p></div><div id="map"></div><div class="panel"><div id="booking-container"></div><div class="section-heading"><h2>Mes favoris</h2></div><ul id="favorites-list" class="list" style="list-style:none"><li class="empty">Aucun favori pour le moment.</li></ul></div></section>
 
-            <div class="hero-card">
-                <h1 id="current-trip-title">Recherche de la position GPS...</h1>
-                <p id="current-trip-details" style="color: var(--muted); margin-bottom: 8px;">Détection de votre ville en cours...</p>
-                <div style="font-size: 1.15rem; font-weight: 700; color: #5a7d61;">Cagnotte solde : +6,00 €</div>
-            </div>
+      <section id="tab-restaurants" class="content"><div class="panel"><div class="eyebrow">Restaurants</div><h2 id="resto-guide-title">Guide TheFork</h2><p id="resto-filter-info">Les adresses seront adaptées à votre destination et à votre profil.</p><div id="restaurants-list" class="list"></div></div></section>
 
-            <div class="sub-grid">
-                <div class="feature-card" onclick="switchTab('nouveau')">
-                    <h3>✈️ Programmer un voyage</h3>
-                    <p>Recherchez n'importe quel pays ou ville du monde.</p>
-                    <span class="action-link">CRÉER →</span>
-                </div>
-                <div class="feature-card" onclick="switchTab('carte')">
-                    <h3>🗺️ Hôtels (Booking)</h3>
-                    <p>Recherchez et réservez vos hôtels sur Booking.</p>
-                    <span class="action-link">VOIR LA CARTE →</span>
-                </div>
-                <div class="feature-card" onclick="switchTab('restaurants')">
-                    <h3>🍽️ Guide Restos (TheFork)</h3>
-                    <p>Restaurants filtrés selon vos régimes.</p>
-                    <span class="action-link">DÉCOUVRIR →</span>
-                </div>
-            </div>
-        </div>
+      <section id="tab-plan" class="content"><div class="section-heading"><div><div class="eyebrow">Organisation</div><h2>Plan du voyage</h2></div><p>Vos tâches et vos dépenses partagées.</p></div><div class="split"><div class="panel"><h2>Liste de préparation</h2><div id="todo-list"><label class="check-row"><input type="checkbox" checked><span>Réserver l’hébergement</span></label><label class="check-row"><input type="checkbox"><span>Acheter les billets de transport</span></label></div><input type="text" id="new-task" placeholder="Ajouter une tâche"><button class="btn" onclick="addTask()">Ajouter à la liste</button></div><div class="panel"><h2>Dépenses</h2><label for="expense-name">Libellé</label><input type="text" id="expense-name" placeholder="Dîner, transport, activité"><label for="expense-amount">Montant en euros</label><input type="number" id="expense-amount" placeholder="0.00" step="0.01"><button class="btn" onclick="addExpense()">Ajouter à la cagnotte</button><div class="balance"><span>Total enregistré</span><span id="balance-display">Aucune dépense</span></div></div></div></section>
 
-        <!-- Programmation de Voyage (Recherche Mondiale Libre) -->
-        <div id="tab-nouveau" class="content">
-            <div class="hero-card">
-                <h2>Programmer un Voyage Mondial</h2>
-                
-                <label style="font-size:0.85rem; color:var(--muted); font-weight:600;">Entrez n'importe quel pays ou ville du monde entier</label>
-                <input type="text" id="world-destination" placeholder="Ex: Japon, Brésil, Reykjavik, Kyoto, Canada..." value="Nice">
-
-                <label style="font-size:0.85rem; color:var(--muted); font-weight:600; margin-top:10px; display:block;">Dates du séjour</label>
-                <input type="text" id="trip-dates" value="10 au 20 Juillet 2026">
-
-                <label style="font-size:0.85rem; color:var(--muted); font-weight:600; margin-top:10px; display:block;">Nombre de voyageurs</label>
-                <input type="number" id="trip-travelers" value="2" min="1" max="10">
-
-                <button class="btn" onclick="searchWorldDestination()" style="margin-top: 15px;">Valider et rechercher dans le monde</button>
-            </div>
-        </div>
-
-        <!-- Guide des Restaurants (TheFork) -->
-        <div id="tab-restaurants" class="content">
-            <div class="hero-card">
-                <h2 id="resto-guide-title">🍽️ Guide TheFork</h2>
-                <p id="resto-filter-info" style="color:var(--muted); margin-bottom:15px; font-size:0.9rem;">Chargement...</p>
-                <div id="restaurants-list"></div>
-            </div>
-        </div>
-
-        <!-- To-Do & Frais -->
-        <div id="tab-plan" class="content">
-            <div class="hero-card">
-                <h2>To-Do List & Frais partagés</h2>
-                <div style="margin-top: 12px; margin-bottom: 20px;">
-                    <div class="todo-item"><input type="checkbox" checked> <span>Réserver l'hébergement</span></div>
-                    <div class="todo-item"><input type="checkbox"> <span>Acheter les billets de transport</span></div>
-                </div>
-                <input type="text" id="new-task" placeholder="Ajouter une tâche...">
-                <button class="btn" onclick="addTask()">Ajouter à la liste</button>
-            </div>
-            <div class="hero-card">
-                <h2>Dépenses</h2>
-                <input type="text" id="expense-name" placeholder="Libellé (ex: Dîner)">
-                <input type="number" id="expense-amount" placeholder="Montant en €">
-                <button class="btn" onclick="addExpense()">Ajouter à la cagnotte</button>
-                <p id="balance-display" style="margin-top: 10px; color: var(--muted);">Aucune dépense enregistrée.</p>
-            </div>
-        </div>
-
-        <!-- Carte & Hôtels (Booking) -->
-        <div id="tab-carte" class="content">
-            <div id="map"></div>
-            <div class="hero-card" style="margin-top: 10px;">
-                <h3 id="booking-section-title">⭐ Hôtels & Réservations Booking</h3>
-                <div id="booking-container" style="margin-top: 12px;"></div>
-                <h4 style="margin-top: 15px; font-size: 1rem;">Mes Favoris</h4>
-                <ul id="favorites-list" style="margin-top: 8px; padding-left: 20px; color: var(--muted); font-size: 0.9rem;">
-                    <li>Aucun favori pour l'instant.</li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- Profil & Préférences (Régime alimentaire, âge, etc.) -->
-        <div id="tab-profil" class="content">
-            <div class="hero-card">
-                <h2>Mon Profil & Préférences</h2>
-                
-                <label style="font-size:0.85rem; color:var(--muted); font-weight:600;">Prénom</label>
-                <input type="text" id="user-name-input" value="Stella">
-
-                <label style="font-size:0.85rem; color:var(--muted); font-weight:600; margin-top:10px; display:block;">Âge</label>
-                <input type="number" id="user-age-input" value="24" min="12" max="120">
-
-                <label style="font-size:0.85rem; color:var(--muted); font-weight:600; margin-top:10px; display:block;">Style de voyage préféré</label>
-                <select id="user-travel-style">
-                    <option value="Luxe & Détente">Luxe & Détente</option>
-                    <option value="Aventure & Découverte">Aventure & Découverte</option>
-                    <option value="Culture & Gastronomie">Culture & Gastronomie</option>
-                    <option value="Petit budget / Backpack">Petit budget / Backpack</option>
-                </select>
-
-                <label style="font-size:0.85rem; color:var(--muted); font-weight:600; margin-top:10px; display:block;">Régime / Préférences culinaires</label>
-                <select id="user-diet">
-                    <option value="Tous">Tous régimes / Standard</option>
-                    <option value="Végétarien">Végétarien</option>
-                    <option value="Sans gluten">Sans gluten</option>
-                    <option value="Halal">Halal</option>
-                    <option value="Gastronomique">Gastronomique / 5 Étoiles</option>
-                </select>
-
-                <button class="btn" onclick="updateProfile()" style="margin-top: 15px;">Enregistrer le profil</button>
-            </div>
-        </div>
-    </div>
-
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script>
-        let map;
-        let markersLayer = null;
-        let isPlaying = false;
-        let favorites = [];
-        let currentLang = 'fr';
-        let isDarkMode = false;
-        
-        let userProfile = { name: "Stella", age: 24, travelStyle: "Luxe & Détente", diet: "Tous" };
-        let currentTrip = { city: "Nice", lat: 43.7102, lng: 7.2620, dates: "10 au 20 Juillet 2026", travelers: 2 };
-
-        function initUserLocation() {
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(position => {
-                    const lat = position.coords.latitude;
-                    const lng = position.coords.longitude;
-                    currentTrip.lat = lat;
-                    currentTrip.lng = lng;
-
-                    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=10`)
-                        .then(res => res.json())
-                        .then(data => {
-                            const cityName = data.address.city || data.address.town || data.address.village || data.address.state || "Ma Position GPS";
-                            currentTrip.city = cityName;
-                            document.getElementById('current-trip-title').innerText = `📍 ${cityName} (GPS Actuel)`;
-                            document.getElementById('current-trip-details').innerText = `${currentTrip.travelers} voyageurs • ${currentTrip.dates}`;
-                        }).catch(() => {
-                            currentTrip.city = "Nice";
-                            document.getElementById('current-trip-title').innerText = "📍 Ma Position GPS";
-                        });
-                }, () => {
-                    currentTrip.city = "Nice";
-                    currentTrip.lat = 43.7102;
-                    currentTrip.lng = 7.2620;
-                    document.getElementById('current-trip-title').innerText = "🇫🇷 Nice, France";
-                    document.getElementById('current-trip-details').innerText = "2 voyageurs • Séjour Confirmé";
-                });
-            }
-        }
-
-        function searchWorldDestination() {
-            const query = document.getElementById('world-destination').value.trim();
-            if(!query) return alert('Veuillez entrer une destination.');
-
-            fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`)
-                .then(res => res.json())
-                .then(data => {
-                    if(data && data.length > 0) {
-                        currentTrip.city = query.charAt(0).toUpperCase() + query.slice(1);
-                        currentTrip.lat = parseFloat(data[0].lat);
-                        currentTrip.lng = parseFloat(data[0].lon);
-                        currentTrip.dates = document.getElementById('trip-dates').value;
-                        currentTrip.travelers = document.getElementById('trip-travelers').value;
-
-                        document.getElementById('current-trip-title').innerText = `✨ ${currentTrip.city} • Voyage Programmé`;
-                        document.getElementById('current-trip-details').innerText = `${currentTrip.travelers} voyageurs • du ${currentTrip.dates}`;
-                        
-                        alert(`Destination ${currentTrip.city} trouvée et enregistrée !`);
-                        switchTab('carte');
-                    } else {
-                        alert('Destination introuvable dans le monde.');
-                    }
-                })
-                .catch(() => alert('Erreur de recherche.'));
-        }
-
-        function toggleTheme() {
-            isDarkMode = !isDarkMode;
-            document.body.classList.toggle('dark-mode', isDarkMode);
-            document.getElementById('theme-toggle').innerText = isDarkMode ? "☀️ Clair" : "🌙 Sombre";
-        }
-
-        function toggleLanguage() {
-            currentLang = currentLang === 'fr' ? 'en' : 'fr';
-            document.getElementById('lang-toggle').innerText = currentLang === 'fr' ? '🇬🇧 EN' : '🇫🇷 FR';
-        }
-
-        function toggleMusic() {
-            const audio = document.getElementById('bg-music');
-            const btn = document.getElementById('music-btn');
-            if (isPlaying) {
-                audio.pause();
-                btn.innerText = "Écouter";
-                isPlaying = false;
-            } else {
-                audio.play();
-                btn.innerText = "Pause ⏸";
-                isPlaying = true;
-            }
-        }
-
-        function switchTab(tabName) {
-            document.querySelectorAll('.content').forEach(el => el.classList.remove('active'));
-            document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
-            
-            document.getElementById('tab-' + tabName).classList.add('active');
-            
-            const btnMap = { 'accueil': 'nav-home', 'nouveau': 'nav-trip', 'carte': 'nav-map', 'restaurants': 'nav-resto', 'plan': 'nav-todo', 'profil': 'nav-profile' };
-            const targetBtn = document.getElementById(btnMap[tabName]);
-            if (targetBtn) targetBtn.classList.add('active');
-
-            if (tabName === 'carte') {
-                setTimeout(() => {
-                    if (!map) {
-                        map = L.map('map').setView([currentTrip.lat, currentTrip.lng], 14);
-                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
-                    } else {
-                        map.setView([currentTrip.lat, currentTrip.lng], 14);
-                    }
-                    generateBookingHotels(currentTrip.lat, currentTrip.lng);
-                    map.invalidateSize();
-                }, 250);
-            } else if (tabName === 'restaurants') {
-                loadTheForkRestaurants();
-            }
-        }
-
-        function loadTheForkRestaurants() {
-            const container = document.getElementById('restaurants-list');
-            document.getElementById('resto-guide-title').innerText = `🍽️ TheFork Guide • Restos à ${currentTrip.city}`;
-            document.getElementById('resto-filter-info').innerText = `Régime appliqué : ${userProfile.diet} (${currentTrip.travelers} pers.)`;
-
-            let sampleRestos = [
-                { name: `Le Gourmet de ${currentTrip.city}`, type: "Gastronomique • -20% TheFork", rating: "⭐ 4.9 (TheFork Genius)", diet: "Gastronomique", dist: "Centre-ville" },
-                { name: "Green Garden Bio & Local", type: "100% Végétarien", rating: "⭐ 4.8", diet: "Végétarien", dist: "Quartier historique" },
-                { name: "Pure & Gluten-Free Kitchen", type: "Sans Gluten Certified", rating: "⭐ 4.7", diet: "Sans gluten", dist: "Proche centre" },
-                { name: "Le Medina Halal Palace", type: "Cuisine Traditionnelle • Certifié Halal", rating: "⭐ 4.9", diet: "Halal", dist: "Centre-ville" },
-                { name: `Bistrot du Coin (${currentTrip.city})`, type: "Brasserie & Lounge", rating: "⭐ 4.6", diet: "Tous", dist: "Vue panoramique" }
-            ];
-
-            let filtered = sampleRestos.filter(r => userProfile.diet === 'Tous' || r.diet === userProfile.diet);
-            const theForkSearchUrl = `https://www.thefork.fr/search?city=${encodeURIComponent(currentTrip.city)}`;
-
-            container.innerHTML = `
-                <div style="margin-bottom: 15px;">
-                    <a href="${theForkSearchUrl}" target="_blank" class="btn" style="text-align:center; display:block; text-decoration:none; background:#da3743; color:white;">🔥 Rechercher en direct sur TheFork (${currentTrip.city})</a>
-                </div>
-            ` + filtered.map(r => `
-                <div class="restaurant-item">
-                    <div>
-                        <h4 style="color:var(--text-color); margin-bottom:3px;">${r.name}</h4>
-                        <p style="color:var(--muted); font-size:0.82rem;">${r.type} • ${r.dist}</p>
-                    </div>
-                    <div style="text-align:right;">
-                        <span style="font-weight:700; color:var(--primary);">${r.rating}</span><br>
-                        <a href="${theForkSearchUrl}" target="_blank" class="control-btn" style="margin-top:6px; background:#da3743; color:white; border:none; text-decoration:none; display:inline-block;">Réserver</a>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function generateBookingHotels(lat, lng) {
-            if (!map) return;
-            if (markersLayer) map.removeLayer(markersLayer);
-            markersLayer = L.layerGroup().addTo(map);
-
-            L.marker([lat, lng]).addTo(markersLayer).bindPopup(`<b>📍 ${currentTrip.city}</b>`).openPopup();
-
-            const bookingSearchUrl = `https://www.booking.com/searchresults.fr.html?ss=${encodeURIComponent(currentTrip.city)}&group_adults=${currentTrip.travelers}`;
-            document.getElementById('booking-section-title').innerText = `⭐ Hôtels à ${currentTrip.city} (${currentTrip.dates})`;
-            
-            document.getElementById('booking-container').innerHTML = `
-                <a href="${bookingSearchUrl}" target="_blank" class="btn" style="text-align:center; display:block; text-decoration:none; background:#003580; color:white;">🏨 Voir toutes les disponibilités sur Booking (${currentTrip.city}) ↗</a>
-            `;
-
-            const offsets = [
-                { dLat: 0.008, dLng: 0.006, name: `Grand Luxury Hotel & Spa (${currentTrip.city})`, price: "180€ / nuit", rating: "⭐ 4.9 (Booking Genius)" },
-                { dLat: -0.006, dLng: 0.009, name: `Chic Design Loft (Airbnb / Booking)`, price: "110€ / nuit", rating: "⭐ 4.8" },
-                { dLat: 0.005, dLng: -0.008, name: `Boutique Hotel & Rooftop`, price: "140€ / nuit", rating: "⭐ 4.7" }
-            ];
-
-            offsets.forEach(h => {
-                L.marker([lat + h.dLat, lng + h.dLng]).addTo(markersLayer)
-                    .bindPopup(`<b>🏨 ${h.name}</b><br>${h.rating}<br><b>${h.price}</b><br><br><a href="${bookingSearchUrl}" target="_blank" style="background:#003580; color:white; padding:6px 10px; border-radius:6px; text-decoration:none; font-size:0.8rem; display:inline-block; font-weight:600;">Réserver sur Booking ↗</a>`);
-            });
-        }
-
-        function addFavorite(name, price) {
-            const item = `${name} (${price})`;
-            if (!favorites.includes(item)) {
-                favorites.push(item);
-                document.getElementById('favorites-list').innerHTML = favorites.map(f => `<li>✨ ${f}</li>`).join('');
-                alert('Ajouté aux favoris !');
-            }
-        }
-
-        function updateProfile() {
-            userProfile.name = document.getElementById('user-name-input').value;
-            userProfile.age = document.getElementById('user-age-input').value;
-            userProfile.travelStyle = document.getElementById('user-travel-style').value;
-            userProfile.diet = document.getElementById('user-diet').value;
-
-            document.getElementById('user-initial').innerText = userProfile.name.charAt(0).toUpperCase();
-            alert(`Profil de ${userProfile.name} (${userProfile.age} ans) mis à jour !\nRégime alimentaire enregistré : ${userProfile.diet}`);
-        }
-
-        function addTask() {
-            const taskInput = document.getElementById('new-task');
-            if (taskInput.value.trim()) {
-                const container = taskInput.parentElement;
-                const newItem = document.createElement('div');
-                newItem.className = 'todo-item';
-                newItem.innerHTML = `<input type="checkbox"> <span>${taskInput.value}</span>`;
-                container.insertBefore(newItem, taskInput);
-                taskInput.value = '';
-            }
-        }
-
-        function addExpense() {
-            const name = document.getElementById('expense-name').value;
-            const amount = document.getElementById('expense-amount').value;
-            if(name && amount) {
-                document.getElementById('balance-display').innerText = `${name} : ${amount}€`;
-                document.getElementById('expense-name').value = '';
-                document.getElementById('expense-amount').value = '';
-            }
-        }
-    </script>
+      <section id="tab-profil" class="content"><div class="panel"><div class="eyebrow">Préférences</div><h2>Mon profil de voyage</h2><p>Ces informations servent à personnaliser les recommandations de restaurants et votre espace.</p><div class="form-grid"><div><label for="user-name-input">Prénom</label><input type="text" id="user-name-input" value="Stella"></div><div><label for="user-age-input">Âge</label><input type="number" id="user-age-input" value="24" min="12" max="120"></div></div><label for="user-travel-style">Style de voyage</label><select id="user-travel-style"><option>Luxe et détente</option><option>Aventure et découverte</option><option>Culture et gastronomie</option><option>Petit budget</option></select><label for="user-diet">Préférences culinaires</label><select id="user-diet"><option value="Tous">Tous régimes</option><option value="Végétarien">Végétarien</option><option value="Sans gluten">Sans gluten</option><option value="Halal">Halal</option><option value="Gastronomique">Gastronomique</option></select><button class="btn" onclick="updateProfile()">Enregistrer le profil</button></div><div class="panel"><div class="eyebrow">Ambiance</div><h2>Son de voyage</h2><p>Conservez votre ambiance sonore pendant la préparation.</p><button onclick="toggleMusic()" id="music-btn" class="btn btn-secondary">Écouter</button><audio id="bg-music" loop src="https://commondatastorage.googleapis.com/codeskulptor-assets/Epoq-Lepidoptera.ogg"></audio></div></section>
+    </main>
+  </div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    let map, markersLayer, isPlaying=false, favorites=[], currentLang='fr', isDarkMode=false;
+    let userProfile={name:'Stella',age:24,travelStyle:'Luxe et détente',diet:'Tous'};
+    let currentTrip={city:'Nice',lat:43.7102,lng:7.2620,dates:'10 au 20 juillet 2026',travelers:2};
+    const $=id=>document.getElementById(id);
+    function initUserLocation(){ if(!navigator.geolocation){ updateTripSummary(); return; } navigator.geolocation.getCurrentPosition(position=>{ currentTrip.lat=position.coords.latitude; currentTrip.lng=position.coords.longitude; fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${currentTrip.lat}&lon=${currentTrip.lng}&zoom=10`).then(r=>r.json()).then(data=>{ currentTrip.city=data.address.city||data.address.town||data.address.village||data.address.state||'Ma position'; updateTripSummary(); }).catch(updateTripSummary); },updateTripSummary); }
+    function updateTripSummary(){ $('current-trip-title').textContent=currentTrip.city==='Nice'?'Préparer votre prochaine escale':currentTrip.city; $('current-trip-details').textContent=`${currentTrip.travelers} voyageurs · ${currentTrip.dates}`; }
+    function searchWorldDestination(){ const query=$('world-destination').value.trim(); if(!query){ alert('Veuillez entrer une destination.'); return; } fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`).then(r=>r.json()).then(data=>{ if(!data.length){alert('Destination introuvable.');return;} currentTrip.city=query.charAt(0).toUpperCase()+query.slice(1); currentTrip.lat=parseFloat(data[0].lat); currentTrip.lng=parseFloat(data[0].lon); currentTrip.dates=$('trip-dates').value; currentTrip.travelers=$('trip-travelers').value; updateTripSummary(); switchTab('carte'); }).catch(()=>alert('La recherche est momentanément indisponible.')); }
+    function toggleTheme(){ isDarkMode=!isDarkMode; document.body.classList.toggle('dark-mode',isDarkMode); $('theme-toggle').textContent=isDarkMode?'Mode clair':'Mode sombre'; }
+    function toggleLanguage(){ currentLang=currentLang==='fr'?'en':'fr'; $('lang-toggle').textContent=currentLang==='fr'?'English':'Français'; document.documentElement.lang=currentLang; }
+    function toggleMusic(){ const audio=$('bg-music'),btn=$('music-btn'); if(isPlaying){audio.pause();btn.textContent='Écouter';}else{audio.play().catch(()=>{});btn.textContent='Mettre en pause';} isPlaying=!isPlaying; }
+    function switchTab(tabName){ document.querySelectorAll('.content').forEach(el=>el.classList.remove('active')); document.querySelectorAll('nav button').forEach(el=>el.classList.remove('active')); $('tab-'+tabName).classList.add('active'); const ids={accueil:'nav-home',nouveau:'nav-trip',carte:'nav-map',restaurants:'nav-resto',plan:'nav-todo',profil:'nav-profile'}; $(ids[tabName]).classList.add('active'); if(tabName==='carte'){setTimeout(()=>{if(!map){map=L.map('map').setView([currentTrip.lat,currentTrip.lng],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'OpenStreetMap'}).addTo(map);}else map.setView([currentTrip.lat,currentTrip.lng],13);generateBookingHotels();map.invalidateSize();},150);} if(tabName==='restaurants')loadTheForkRestaurants(); }
+    function loadTheForkRestaurants(){ const list=$('restaurants-list'); $('resto-guide-title').textContent=`Guide TheFork à ${currentTrip.city}`; $('resto-filter-info').textContent=`Préférence : ${userProfile.diet} · ${currentTrip.travelers} voyageurs`; const restos=[{name:`Le Gourmet de ${currentTrip.city}`,type:'Gastronomique',rating:'4,9',diet:'Gastronomique',dist:'Centre-ville'},{name:'Green Garden Bio et Local',type:'Végétarien',rating:'4,8',diet:'Végétarien',dist:'Quartier historique'},{name:'Pure Kitchen',type:'Sans gluten',rating:'4,7',diet:'Sans gluten',dist:'Proche du centre'},{name:'Le Medina Palace',type:'Cuisine halal',rating:'4,9',diet:'Halal',dist:'Centre-ville'},{name:`Bistrot du Coin à ${currentTrip.city}`,type:'Brasserie',rating:'4,6',diet:'Tous',dist:'Vue panoramique'}]; const filtered=restos.filter(r=>userProfile.diet==='Tous'||r.diet===userProfile.diet); const url=`https://www.thefork.fr/search?city=${encodeURIComponent(currentTrip.city)}`; list.innerHTML=`<a href="${url}" target="_blank" class="btn" style="display:block;text-align:center;text-decoration:none">Rechercher sur TheFork</a>`+filtered.map(r=>`<div class="list-item"><div><strong>${r.name}</strong><p>${r.type} · ${r.dist} · Note ${r.rating}</p></div><a href="${url}" target="_blank">Réserver</a></div>`).join(''); }
+    function generateBookingHotels(){ if(!map)return; if(markersLayer)map.removeLayer(markersLayer); markersLayer=L.layerGroup().addTo(map); const url=`https://www.booking.com/searchresults.fr.html?ss=${encodeURIComponent(currentTrip.city)}&group_adults=${currentTrip.travelers}`; L.marker([currentTrip.lat,currentTrip.lng]).addTo(markersLayer).bindPopup(`<strong>${currentTrip.city}</strong>`).openPopup(); $('booking-section-title').textContent=`Disponibilités à ${currentTrip.city}`; $('booking-container').innerHTML=`<a href="${url}" target="_blank" class="btn" style="display:block;text-align:center;text-decoration:none;background:#d8c4f0">Voir les disponibilités Booking</a>`; [{dLat:.008,dLng:.006,name:'Grand Hôtel et Spa',price:'180 € par nuit',rating:'4,9'},{dLat:-.006,dLng:.009,name:'Design Loft',price:'110 € par nuit',rating:'4,8'},{dLat:.005,dLng:-.008,name:'Boutique Hôtel',price:'140 € par nuit',rating:'4,7'}].forEach(h=>L.marker([currentTrip.lat+h.dLat,currentTrip.lng+h.dLng]).addTo(markersLayer).bindPopup(`<strong>${h.name}</strong><br>Note ${h.rating}<br>${h.price}<br><br><a href="${url}" target="_blank">Réserver sur Booking</a>`)); }
+    function updateProfile(){ userProfile={name:$('user-name-input').value||'Stella',age:$('user-age-input').value,travelStyle:$('user-travel-style').value,diet:$('user-diet').value}; $('user-initial').textContent=userProfile.name.charAt(0).toUpperCase(); loadTheForkRestaurants(); alert('Profil enregistré.'); }
+    function addTask(){ const input=$('new-task'); const value=input.value.trim(); if(!value)return; const row=document.createElement('label'); row.className='check-row'; row.innerHTML=`<input type="checkbox"><span></span>`; row.querySelector('span').textContent=value; $('todo-list').appendChild(row); input.value=''; }
+    function addExpense(){ const name=$('expense-name').value.trim(),amount=parseFloat($('expense-amount').value); if(!name||!amount)return; $('balance-display').textContent=`${name} · ${amount.toFixed(2)} €`; $('home-balance').textContent=`${amount.toFixed(2)} €`; $('expense-name').value=''; $('expense-amount').value=''; }
+  </script>
 </body>
 </html>

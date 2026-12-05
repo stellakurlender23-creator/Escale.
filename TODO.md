@@ -1,0 +1,21 @@
+# Résultats attendus
+
+## Interface de voyage refondue
+
+- L’application existante Escale conserve ses six espaces : Accueil, Voyage, Hôtels, Restaurants, Plan et Profil.
+- L’interface adopte une présentation de plateforme de voyage claire, premium et responsive, avec une palette blanc cassé, beige et lilas.
+- Les emojis, symboles décoratifs et libellés de type code sont retirés de l’interface visible.
+
+## Outils conservés
+
+- La recherche de destination mondiale, les dates et le nombre de voyageurs restent utilisables.
+- La carte Leaflet et le lien de recherche Booking restent utilisables.
+- Le guide TheFork reste filtré selon le régime du profil et conserve ses liens de recherche.
+- La liste de tâches, les dépenses partagées, les favoris et le profil restent utilisables.
+- Le thème sombre, le changement de langue, la géolocalisation et l’ambiance sonore restent disponibles.
+
+## Compatibilité de livraison
+
+- Le manifeste PWA reste présent et cohérent avec Escale.
+- La route d’accueil est déclarée dans `manus-routes.json`.
+- Le site statique reste compatible avec GitHub Pages et ne nécessite pas de nouveau service.
