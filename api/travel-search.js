@@ -13,7 +13,7 @@ module.exports=async function handler(req,res){
   if(!Number.isFinite(lat)||Math.abs(lat)>90||!Number.isFinite(lon)||Math.abs(lon)>180||!kind){
     res.status(400).json({error:'Localisation ou catégorie invalide'});return;
   }
-  const radius=Math.min(8000,Math.max(1000,Number(req.query.radius)||5500));
+  const radius=Math.min(15000,Math.max(1000,Number(req.query.radius)||10000));
   // Recherche ciblée : cuisine ou nom identifiés (liste blanche, jamais du code Overpass libre).
   const requested=String(req.query.term||'').trim().toLowerCase();
   const allowed=new Set(['sushi','ramen','pizza','italian','japanese','thai','indian','burger','vegan','vegetarian','mexican','chinese','kebab','seafood','tapas','steak','halal','kosher','french','lebanese','greek','korean','vietnamese','moroccan','spanish']);
@@ -28,7 +28,7 @@ module.exports=async function handler(req,res){
   const clauses=term
     ?base+'["cuisine"~"'+term+'",i]'+around+';'+base+'["name"~"'+term+'",i]'+around+';'
     :base+around+';';
-  const query='[out:json][timeout:9];('+clauses+');out center 100;';
+  const query='[out:json][timeout:9];('+clauses+');out center 350;';
   let lastError;
   const wiki=async()=>{
  const q=new URLSearchParams({action:'query',generator:'geosearch',ggscoord:lat+'|'+lon,ggsradius:String(Math.min(radius,10000)),ggslimit:'100',prop:'coordinates|pageimages|description',piprop:'thumbnail',pithumbsize:'640',format:'json',formatversion:'2'});
@@ -68,7 +68,7 @@ module.exports=async function handler(req,res){
       return result;
     } finally{clearTimeout(timeout);}
   });
-  try{const result=await Promise.any([...attempts,wiki()]);res.status(200).json(result);return;}catch(e){lastError=e;}
+  try{const jobs=[...attempts,wiki()];const first=await Promise.any(jobs);const settled=await Promise.race([Promise.allSettled(jobs),new Promise(resolve=>setTimeout(()=>resolve([]),2200))]);const merged=[...first.places,...settled.flatMap(x=>x.status==='fulfilled'?x.value.places:[])];const unique=new Map();for(const p of merged){const k=p.name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');const old=unique.get(k);if(!old||(!old.photo&&p.photo))unique.set(k,p);}const result={...first,places:[...unique.values()]};store.set(key,{at:Date.now(),data:result});res.status(200).json(result);return;}catch(e){lastError=e;}
   
   res.status(503).json({error:'Recherche temporairement indisponible',detail:(lastError?.errors||[]).map(e=>String(e.message)).join('; ')});
 };
