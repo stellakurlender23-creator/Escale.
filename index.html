@@ -134,7 +134,7 @@
     .app-shell{display:block}
     .app-shell>aside{position:fixed;inset:auto 0 0;width:auto;height:auto;z-index:1000;display:block;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:var(--surface);border:0;border-top:1px solid var(--line);box-shadow:0 -8px 26px #49302412}
     .app-shell>aside .brand,.app-shell>aside .side-footer{display:none}
-    .app-shell>aside nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;max-width:760px;margin:auto}
+    .app-shell>aside nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:760px;margin:auto}
     .app-shell>aside nav button{min-width:0;min-height:var(--dock-button);display:grid;place-content:center;justify-items:center;gap:5px;padding:4px 1px;text-align:center;font-size:clamp(.65rem,2.7vw,.95rem);line-height:1.15}
     .app-shell>aside nav button span{display:inline}
     .app-shell>aside nav button.active{box-shadow:inset 0 -2px var(--lilac-dark);color:var(--lilac-dark)}
@@ -166,6 +166,19 @@
     .place-actions a{color:var(--lilac-dark);font-weight:700}
     #trip-favorite-description, #favorite-description{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface);color:var(--ink)}
     #restaurants-list,#booking-container{margin-top:14px}
+  
+    .travel-emblems{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
+    .travel-emblems figure{margin:0;padding:13px 4px;text-align:center;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--lilac-dark);font-size:.77rem}
+    .travel-emblems svg{display:block;width:52px;height:52px;margin:0 auto 6px;fill:var(--surface);stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+    .postcard-left,.postcard-right{transform-origin:32px 48px}
+    @keyframes postcard-open{50%{transform:rotate(var(--fan))}}
+    @keyframes horizon-drift{50%{transform:translateX(2px)}}
+    @keyframes pin-lift{50%{transform:translateY(-4px)}}
+    @media(prefers-reduced-motion:no-preference){.postcard-left,.postcard-right{animation:postcard-open 5s ease-in-out infinite}.postcard-left{--fan:-19deg}.postcard-right{--fan:19deg}.porthole-horizon{animation:horizon-drift 5s ease-in-out infinite}.travel-pin{animation:pin-lift 4s ease-in-out infinite}}
+    .place-photo{display:block;width:100%;max-height:200px;object-fit:cover;border-radius:8px;margin:8px 0}
+    .platform-link{display:inline-block;margin:4px 8px 4px 0;text-decoration:none}
+    #assistant-question{width:100%;padding:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;border-radius:12px}
+    @media(max-width:440px){.app-shell>aside nav button{font-size:.59rem}.dock-icon{width:26px;height:26px}}
   </style>
 </head>
 <body data-escale-tab="accueil" onload="initUserLocation()">
@@ -186,6 +199,7 @@
         <button id="nav-resto" onclick="switchTab('restaurants')"><svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v7a3 3 0 0 0 6 0V3M6 3v18m13 0V3c-3 2-4 5-4 9h4"/></svg><span>Restaurants</span></button>
         <button id="nav-todo" onclick="switchTab('plan')"><svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v16H5z M9 5V3h6v2 M8 10h8m-8 4h8m-8 4h5"/></svg><span>Plan</span></button>
         <button id="nav-profile" onclick="switchTab('profil')"><svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21a8 8 0 0 0-16 0M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/></svg><span>Profil</span></button>
+        <button id="nav-assistant" onclick="switchTab('assistant')"><svg class="dock-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></svg><span>Assistant</span></button>
       </nav>
       <div class="side-footer">Préparer un voyage, réserver au bon endroit et garder une vue claire sur chaque étape.</div>
     </aside>
@@ -198,20 +212,29 @@
       <section id="tab-accueil" class="content active">
         <div class="intro"><div class="hero"><span class="label-chip" id="trip-state">Voyage en préparation</span><h1 id="current-trip-title">Préparer votre prochaine escale</h1><p id="current-trip-details">Votre destination, vos réservations et vos listes sont réunies dans un même espace.</p><button class="btn" onclick="switchTab('nouveau')">Ouvrir mon voyage</button></div><div class="summary-card"><div><div class="eyebrow">Budget disponible</div><strong id="home-balance">0,00 €</strong><p>Suivez vos apports et vos dépenses.</p></div><button class="btn btn-secondary" onclick="switchTab('plan')">Gérer mon budget</button></div></div>
 <div class="section-heading"><h2>Mon espace voyage</h2></div><div class="feature-grid"><button class="feature-card" onclick="switchTab('nouveau')"><span class="tool-symbol"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-7-7 18-3-8-8-3zm8 3L21 4"/></svg></span><h3>Préparer un voyage</h3><p>Destination, dates et voyageurs.</p></button><button class="feature-card" onclick="switchTab('carte')"><span class="tool-symbol"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4m0 12h16v4m-16-9h16a2 2 0 0 1 2 2v3M7 11V8h5v3"/></svg></span><h3>Hôtels et carte</h3><p>Carte et disponibilités sur Booking.</p></button><button class="feature-card" onclick="switchTab('restaurants')"><span class="tool-symbol"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v7a3 3 0 0 0 6 0V3M6 3v18m13 0V3c-3 2-4 5-4 9h4"/></svg></span><h3>Guide TheFork</h3><p>Adresses et préférences culinaires.</p></button><button class="feature-card" onclick="switchTab('plan')"><span class="tool-symbol"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h16v14H3z M3 6l13-3v3 M15 11h6v5h-6z"/></svg></span><h3>Plan et budget</h3><p>Liste de préparation, apports et dépenses.</p></button></div>
+        <div class="travel-emblems" aria-label="Motifs Escale"><figure><svg viewBox="0 0 64 64" aria-hidden="true"><rect class="postcard-left" x="18" y="12" width="31" height="42" rx="4"/><rect class="postcard-right" x="18" y="12" width="31" height="42" rx="4"/><rect x="18" y="12" width="31" height="42" rx="4"/><path d="M23 39l8-8 6 6 5-4 3 6M26 44h14"/><circle cx="38" cy="24" r="3"/></svg><figcaption>Cartes postales</figcaption></figure><figure><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="15" y="7" width="34" height="50" rx="16"/><rect x="20" y="12" width="24" height="40" rx="12"/><path class="porthole-horizon" d="M22 37q9-8 20 0m-16-9h9m2-5h4"/></svg><figcaption>Hublot</figcaption></figure><figure><svg viewBox="0 0 64 64" aria-hidden="true"><path class="pin-route" d="M8 53c15-15 28 9 48-6" stroke-dasharray="4 4"/><g class="travel-pin"><path d="M32 46S19 32 19 23a13 13 0 0 1 26 0c0 9-13 23-13 23z"/><circle cx="32" cy="23" r="5"/></g></svg><figcaption>Itinéraire</figcaption></figure></div>
         <footer>Les recherches externes s’ouvrent sur les plateformes partenaires. Escale ne modifie aucune réservation.</footer>
       </section>
 
       <section id="tab-nouveau" class="content"><div class="panel"><div class="section-heading"><h2>Mes voyages</h2><button class="quiet-btn" onclick="newTrip()">Nouveau voyage</button></div><label for="trip-picker">Voyage sélectionné</label><select id="trip-picker" onchange="pickTrip(this.value)"></select><p id="trip-feedback" role="status"></p></div>
         <div class="split"><div class="panel"><h3>Hôtels favoris</h3><div id="trip-hotels"></div><button class="quiet-btn" onclick="switchTab('carte')">Voir les hôtels</button></div><div class="panel"><h3>Restaurants favoris</h3><div id="trip-restaurants"></div><button class="quiet-btn" onclick="switchTab('restaurants')">Voir les restaurants</button></div></div>
-        <div class="panel"><h3>Ajouter un favori</h3><form onsubmit="event.preventDefault();addTripFavorite(this)"><label for="favorite-kind">Catégorie</label><select id="favorite-kind" name="kind"><option value="hotels">Hôtel</option><option value="restaurants">Restaurant</option></select><label for="favorite-name">Nom du lieu</label><input id="favorite-name" name="place" maxlength="100" required><label for="favorite-url">Lien Booking, TheFork ou autre (facultatif)</label><input id="favorite-url" name="link" type="url" maxlength="1500" placeholder="https://"><div class="form-grid"><div><label for="favorite-rating">Note / 10 (facultative)</label><input id="favorite-rating" name="rating" type="number" min="0" max="10" step=".1"></div><div><label for="favorite-price">Prix repéré (facultatif)</label><input id="favorite-price" name="price" maxlength="60" placeholder="Ex. 95 € / nuit"></div></div><label for="favorite-description">Résumé ou note personnelle</label><textarea id="favorite-description" name="description" maxlength="400" rows="3" placeholder="Quartier, points forts, conditions…"></textarea><button class="btn">Ajouter aux favoris</button></form></div>
+        <div class="panel"><h3>Ajouter un favori</h3><form onsubmit="event.preventDefault();addTripFavorite(this)"><label for="favorite-kind">Catégorie</label><select id="favorite-kind" name="kind"><option value="hotels">Hôtel</option><option value="restaurants">Restaurant</option></select><label for="favorite-name">Nom du lieu</label><input id="favorite-name" name="place" maxlength="100" required><label for="favorite-url">Lien Booking, TheFork ou autre (facultatif)</label><input id="favorite-url" name="link" type="url" maxlength="1500" placeholder="https://"><div class="form-grid"><div><label for="favorite-rating">Note / 10 (facultative)</label><input id="favorite-rating" name="rating" type="number" min="0" max="10" step=".1"></div><div><label for="favorite-price">Prix repéré (facultatif)</label><input id="favorite-price" name="price" maxlength="60" placeholder="Ex. 95 € / nuit"></div></div><label for="favorite-description">Résumé ou note personnelle</label><textarea id="favorite-description" name="description" maxlength="400" rows="3" placeholder="Quartier, points forts, conditions…"></textarea><label for="favorite-image">Lien vers une photo (facultatif)</label><input id="favorite-image" name="image" type="url" maxlength="1500" placeholder="https://"><label for="favorite-availability">Disponibilité repérée (facultative)</label><input id="favorite-availability" name="availability" maxlength="100" placeholder="Ex. disponible du 12 au 15 juin"><button class="btn">Ajouter aux favoris</button></form></div>
         <div class="panel" id="trip-editor"><div class="eyebrow">Nouvelle escale</div><h2>Préparer un voyage</h2><p>Entrez une destination partout dans le monde, puis retrouvez-la sur la carte et dans vos recherches.</p><div class="form-grid"><div><label for="world-destination">Destination</label><input type="text" id="world-destination" placeholder="Paris, Kyoto, Costa Rica" value="Nice"></div><div><label for="trip-travelers">Voyageurs</label><input type="number" id="trip-travelers" value="2" min="1" max="10"></div></div><label for="trip-dates">Dates du séjour</label><input type="text" id="trip-dates" value="10 au 20 juillet 2026"><button class="btn" onclick="searchWorldDestination()">Enregistrer la destination</button></div></section>
 
-      <section id="tab-carte" class="content"><div class="section-heading"><div><div class="eyebrow">Hébergement</div><h2>Hôtels et carte</h2></div><p id="booking-section-title">Préparez une recherche Booking.</p></div><div id="map"></div><div class="panel"><div id="booking-container"></div><div class="section-heading"><h2>Mes favoris</h2></div><div id="hotel-previews"></div><button class="quiet-btn" onclick="openFavoriteForm('hotels')">Ajouter un hôtel</button></div></section>
+      <section id="tab-carte" class="content"><div class="section-heading"><div><div class="eyebrow">Hébergement</div><h2>Hôtels et carte</h2></div><p id="booking-section-title">Préparez une recherche Booking.</p></div><div id="map"></div><div class="panel"><div class="stay-compare"><h2>Comparer les hébergements</h2><div class="form-grid"><div><label for="stay-checkin">Arrivée</label><input type="date" id="stay-checkin" onchange="refreshStayLinks()"></div><div><label for="stay-checkout">Départ</label><input type="date" id="stay-checkout" onchange="refreshStayLinks()"></div></div><div id="booking-container"></div><label for="place-sort">Trier mes fiches</label><select id="place-sort" onchange="renderPlacePreviews('hotels');renderPlacePreviews('restaurants')"><option value="recent">Ordre d’ajout</option><option value="rating">Meilleures notes</option><option value="price">Prix en euros croissant</option></select></div><div class="section-heading"><h2>Mes favoris</h2></div><div id="hotel-previews"></div><button class="quiet-btn" onclick="openFavoriteForm('hotels')">Ajouter un hôtel</button></div></section>
 
-      <section id="tab-restaurants" class="content"><div class="panel"><div class="eyebrow">Restaurants</div><h2 id="resto-guide-title">Guide TheFork</h2><p id="resto-filter-info">Les adresses seront adaptées à votre destination et à votre profil.</p><div id="restaurant-previews"></div><button class="quiet-btn" onclick="openFavoriteForm('restaurants')">Ajouter un restaurant</button><div id="restaurants-list" class="list"></div></div></section>
+      <section id="tab-restaurants" class="content"><div class="panel"><div class="eyebrow">Restaurants</div><h2 id="resto-guide-title">Guide TheFork</h2><p id="resto-filter-info">Les adresses seront adaptées à votre destination et à votre profil.</p><label for="restaurant-sort">Trier mes fiches</label><select id="restaurant-sort" onchange="renderPlacePreviews('restaurants')"><option value="recent">Ordre d’ajout</option><option value="rating">Meilleures notes</option><option value="price">Prix en euros croissant</option></select><div id="restaurant-previews"></div><button class="quiet-btn" onclick="openFavoriteForm('restaurants')">Ajouter un restaurant</button><div id="restaurants-list" class="list"></div></div></section>
 
       <section id="tab-plan" class="content"><div class="section-heading"><div><div class="eyebrow">Organisation</div><h2>Plan du voyage</h2></div><p>Vos tâches et vos dépenses partagées.</p></div><div class="split"><div class="panel"><h2>Liste de préparation</h2><div id="todo-list"><label class="check-row"><input type="checkbox" checked><span>Réserver l’hébergement</span></label><label class="check-row"><input type="checkbox"><span>Acheter les billets de transport</span></label></div><input type="text" id="new-task" placeholder="Ajouter une tâche"><button class="btn" onclick="addTask()">Ajouter à la liste</button></div><div class="panel"><h2>Budget du voyage</h2><label for="expense-type">Type</label><select id="expense-type"><option value="in">Ajouter de l’argent</option><option value="out">Enregistrer une dépense</option></select><label for="expense-name">Libellé</label><input type="text" id="expense-name" placeholder="Dîner, transport, activité"><label for="expense-amount">Montant en euros</label><input type="number" id="expense-amount" placeholder="0,00" min="0.01" step="0.01"><button class="btn" onclick="addExpense()">Enregistrer le montant</button><div class="balance"><span>Solde disponible</span><span id="balance-display">0,00 €</span></div><p id="budget-status" role="status"></p><ul id="budget-history"></ul></div></div></section>
 
+      <section id="tab-assistant" class="content">
+        <div class="panel"><h2>Assistant voyage</h2><p>Décris ce que tu cherches. Escale filtre tes fiches et prépare des recherches sur les plateformes.</p>
+        <form onsubmit="event.preventDefault();runTravelSearch(this)">
+        <label for="assistant-question">Que recherches-tu ?</label><textarea id="assistant-question" name="question" maxlength="240" rows="3" placeholder="Ex. Restaurant japonais à Nice, 30 € par personne" required></textarea>
+        <div class="form-grid"><div><label for="assistant-city">Ville</label><input id="assistant-city" name="city" maxlength="100" placeholder="Ville du voyage si vide"></div><div><label for="assistant-kind">Type de recherche</label><select id="assistant-kind" name="kind"><option value="restaurants">Restaurant</option><option value="hotels">Hôtel ou location</option></select></div></div>
+        <button class="btn">Préparer ma recherche</button></form>
+        <div id="assistant-results" aria-live="polite"></div></div>
+      </section>
       <section id="tab-profil" class="content"><div class="panel"><h2>Mon compte Escale</h2><div class="account-photo-row"><div id="profile-avatar" class="avatar" aria-hidden="true">S</div><div><label for="profile-photo">Photo de profil</label><input id="profile-photo" type="file" accept="image/*" onchange="selectProfilePhoto(this)"><button class="quiet-btn" onclick="removeProfilePhoto()">Retirer la photo</button></div></div><p>Ces informations servent à personnaliser les recommandations de restaurants et votre espace.</p><div class="form-grid"><div><label for="user-name-input">Pseudo</label><input type="text" id="user-name-input" maxlength="40" value="Stella"></div><div><label for="user-age-input">Âge</label><input type="number" id="user-age-input" value="24" min="12" max="120"></div></div><label for="user-travel-style">Style de voyage</label><select id="user-travel-style"><option value="Luxe et détente">Luxe et détente</option><option value="Aventure et découverte">Aventure et découverte</option><option value="Culture et gastronomie">Culture et gastronomie</option><option value="Petit budget">Petit budget</option></select><label for="user-diet">Préférences culinaires</label><select id="user-diet"><option value="Tous">Tous régimes</option><option value="Végétarien">Végétarien</option><option value="Sans gluten">Sans gluten</option><option value="Halal">Halal</option><option value="Kasher">Kasher</option><option value="Gastronomique">Gastronomique</option></select><button class="btn" onclick="updateProfile()">Enregistrer le profil</button><p id="account-status" role="status"></p><button class="quiet-btn" id="account-session" onclick="toggleProfileSession()">Se déconnecter</button></div><div class="panel"><div class="eyebrow">Ambiance</div><h2>Son de voyage</h2><p>Conservez votre ambiance sonore pendant la préparation.</p><button onclick="toggleMusic()" id="music-btn" class="btn btn-secondary">Écouter</button><audio id="bg-music" loop src="https://commondatastorage.googleapis.com/codeskulptor-assets/Epoq-Lepidoptera.ogg"></audio></div></section>
     </main>
   </div>
@@ -266,7 +289,7 @@
     }
     function renderPlacePreviews(kind){
       const ids=kind==='hotels'?['trip-hotels','hotel-previews']:['trip-restaurants','restaurant-previews'];
-      const entries=currentTrip[kind];
+      const entries=sortedPlaces(kind);
       for(const id of ids){
         const box=$(id);
         box.replaceChildren();
@@ -280,6 +303,10 @@
           const summary=document.createElement('summary');
           summary.textContent=entry.name;
           card.append(summary);
+          if(entry.image&&/^https:\/\//i.test(entry.image)){
+            const image=document.createElement('img');image.className='place-photo';image.loading='lazy';image.alt=entry.name;image.referrerPolicy='no-referrer';image.src=entry.image;card.append(image);
+          }
+          if(entry.availability){const availability=document.createElement('p');availability.textContent=entry.availability;card.append(availability);}
           const meta=document.createElement('p');
           const rating=typeof entry.rating==='number'?entry.rating+'/10':tr('Note non renseignée','No rating entered');
           meta.textContent=rating+' · '+(entry.price||tr('Prix non renseigné','No price entered'));
@@ -298,7 +325,7 @@
           actions.className='place-actions';
           if(entry.url&&/^https?:\/\//i.test(entry.url)){
             const link=document.createElement('a');
-            link.href=entry.url;
+            link.href=bookingLink(entry.url);
             link.target='_blank';
             link.rel='noopener noreferrer';
             link.textContent=tr('Réserver','Book');
@@ -353,7 +380,12 @@
       if(rating!==null&&(!Number.isFinite(rating)||rating<0||rating>10))return;
       const price=form.elements.price.value.trim();
       const description=form.elements.description.value.trim();
-      if(updateTripFavorites(kind,[...currentTrip[kind],{name,url,rating,price,description}])){
+      let image='';
+      if(form.elements.image.value.trim()){
+        try{const parsed=new URL(form.elements.image.value.trim());if(parsed.protocol==='https:')image=parsed.href;}catch{}
+      }
+      const availability=form.elements.availability.value.trim();
+      if(updateTripFavorites(kind,[...currentTrip[kind],{name,url,rating,price,description,image,availability}])){
         form.reset();
         $('trip-feedback').textContent=tr('Favori ajouté à '+currentTrip.city+'.','Favorite added to '+currentTrip.city+'.');
       }
@@ -563,7 +595,7 @@ Réserver sur Booking|Book on Booking`.split('\n').map(line=>line.split('|')));
       applyLanguage();
     }
     function toggleMusic(){ const audio=$('bg-music'),btn=$('music-btn'); if(isPlaying){audio.pause();btn.textContent=tr('Écouter');}else{audio.play().catch(()=>{});btn.textContent=tr('Mettre en pause');} isPlaying=!isPlaying; }
-    function switchTab(tabName){ document.body.dataset.escaleTab=tabName; window.scrollTo(0,0); openCompassOnScroll(); const needle=document.querySelector('.travel-needle'); needle?.getAnimations?.().forEach(animation=>{animation.currentTime=0;animation.play();}); document.querySelectorAll('.content').forEach(el=>el.classList.remove('active')); document.querySelectorAll('nav button').forEach(el=>{el.classList.remove('active');el.removeAttribute('aria-current');}); $('tab-'+tabName).classList.add('active'); const ids={accueil:'nav-home',nouveau:'nav-trip',carte:'nav-map',restaurants:'nav-resto',plan:'nav-todo',profil:'nav-profile'}; $(ids[tabName]).classList.add('active'); $(ids[tabName]).setAttribute('aria-current','page'); if(tabName==='carte'){setTimeout(()=>{if(!map){map=L.map('map').setView([currentTrip.lat,currentTrip.lng],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'OpenStreetMap'}).addTo(map);}else map.setView([currentTrip.lat,currentTrip.lng],13);generateBookingHotels();map.invalidateSize();},150);} if(tabName==='restaurants')loadTheForkRestaurants(); if(tabName==='nouveau')renderTrips(); }
+    function switchTab(tabName){ document.body.dataset.escaleTab=tabName; window.scrollTo(0,0); openCompassOnScroll(); const needle=document.querySelector('.travel-needle'); needle?.getAnimations?.().forEach(animation=>{animation.currentTime=0;animation.play();}); document.querySelectorAll('.content').forEach(el=>el.classList.remove('active')); document.querySelectorAll('nav button').forEach(el=>{el.classList.remove('active');el.removeAttribute('aria-current');}); $('tab-'+tabName).classList.add('active'); const ids={accueil:'nav-home',nouveau:'nav-trip',carte:'nav-map',restaurants:'nav-resto',plan:'nav-todo',profil:'nav-profile',assistant:'nav-assistant'}; $(ids[tabName]).classList.add('active'); $(ids[tabName]).setAttribute('aria-current','page'); if(tabName==='carte'){setTimeout(()=>{if(!map){map=L.map('map').setView([currentTrip.lat,currentTrip.lng],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'OpenStreetMap'}).addTo(map);}else map.setView([currentTrip.lat,currentTrip.lng],13);generateBookingHotels();map.invalidateSize();},150);} if(tabName==='restaurants')loadTheForkRestaurants(); if(tabName==='nouveau')renderTrips(); }
     function loadTheForkRestaurants(){
       $('resto-guide-title').textContent=tr('Restaurants à','Restaurants in')+' '+currentTrip.city;
       $('resto-filter-info').textContent=tr('Ouvre une fiche pour consulter tes notes et son lien de réservation.','Open a card to view your notes and its booking link.');
@@ -575,19 +607,90 @@ Réserver sur Booking|Book on Booking`.split('\n').map(line=>line.split('|')));
       $('restaurants-list').replaceChildren(link);
       renderPlacePreviews('restaurants');
     }
+    function euroPrice(value){
+      const match=String(value??'').match(/(?:€\s*(\d+(?:[.,]\d{1,2})?)|(\d+(?:[.,]\d{1,2})?)\s*€)/);
+      return match?Number((match[1]??match[2]).replace(',','.')):Infinity;
+    }
+    function sortedPlaces(kind){
+      const mode=$(kind==='hotels'?'place-sort':'restaurant-sort').value;
+      const entries=[...currentTrip[kind]];
+      if(mode==='rating')entries.sort((a,b)=>(b.rating??-1)-(a.rating??-1));
+      if(mode==='price')entries.sort((a,b)=>euroPrice(a.price)-euroPrice(b.price));
+      return entries;
+    }
+    function stayDates(){
+      const start=$('stay-checkin').value,end=$('stay-checkout').value;
+      return start&&end>start?{start,end}:{};
+    }
+    function bookingLink(value){
+      const url=new URL(value);
+      if(!['booking.com','www.booking.com'].includes(url.hostname))return value;
+      const {start,end}=stayDates();
+      if(start){url.searchParams.set('checkin',start);url.searchParams.set('checkout',end);}
+      url.searchParams.set('group_adults',currentTrip.travelers);
+      return url.href;
+    }
+    function stayLinks(city){
+      const {start,end}=stayDates();
+      const guests=String(currentTrip.travelers);
+      const booking=new URL('https://www.booking.com/searchresults.fr.html');
+      booking.searchParams.set('ss',city);
+      const airbnb=new URL('https://www.airbnb.fr/s/'+encodeURIComponent(city)+'/homes');
+      airbnb.searchParams.set('adults',guests);
+      const hotels=new URL('https://fr.hotels.com/Hotel-Search');
+      hotels.searchParams.set('destination',city);
+      hotels.searchParams.set('adults',guests);
+      if(start){
+        airbnb.searchParams.set('checkin',start);airbnb.searchParams.set('checkout',end);
+        hotels.searchParams.set('startDate',start);hotels.searchParams.set('endDate',end);
+      }
+      return [['Booking.com',bookingLink(booking.href)],['Airbnb',airbnb.href],['Hotels.com',hotels.href]];
+    }
+    function appendPlatformLinks(target,links){
+      for(const [name,url] of links){
+        const link=document.createElement('a');
+        link.className='quiet-btn platform-link';
+        link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+        link.textContent=name;target.append(link);
+      }
+    }
+    function refreshStayLinks(){
+      const box=$('booking-container');
+      box.replaceChildren();
+      appendPlatformLinks(box,stayLinks(currentTrip.city));
+      renderPlacePreviews('hotels');
+    }
+    function runTravelSearch(form){
+      const query=form.elements.question.value.trim();
+      const city=form.elements.city.value.trim()||currentTrip.city;
+      const kind=form.elements.kind.value;
+      const box=$('assistant-results');
+      box.replaceChildren();
+      const title=document.createElement('h3');
+      title.textContent=tr('Recherches pour ','Searches for ')+city;
+      box.append(title);
+      const budgetMatch=query.match(/(\d+(?:[,.]\d+)?)\s*(?:€|euros?)/i);
+      const cap=budgetMatch?Number(budgetMatch[1].replace(',','.')):null;
+      const queryKey=query.toLocaleLowerCase();
+      const terms=queryKey.split(/[^\p{L}]+/u).filter(word=>word.length>=4&&!['restaurant','restaurants','hôtel','hôtels','veux','cherche','euros','personne','pour','avec','dans','location','airbnb','budget','nuit'].includes(word));
+      const matches=city.toLocaleLowerCase()===currentTrip.city.toLocaleLowerCase()?sortedPlaces(kind).filter(place=>{
+        const text=(place.name+' '+(place.description??'')).toLocaleLowerCase();
+        return (cap===null||euroPrice(place.price)<=cap)&&(!terms.length||terms.some(term=>text.includes(term)));
+      }):[];
+      const note=document.createElement('p');
+      note.textContent=matches.length?tr('Dans tes favoris : ','In your favorites: ')+matches.map(place=>place.name).join(', '):tr('Aucun favori correspondant. Voici les recherches à ouvrir.','No matching favorites. Open these searches.');
+      box.append(note);
+      if(kind==='restaurants'){
+        appendPlatformLinks(box,[['TheFork','https://www.thefork.fr/search?city='+encodeURIComponent(city)],['Google Maps','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query+' '+city)]]);
+      }else appendPlatformLinks(box,stayLinks(city));
+    }
     function generateBookingHotels(){
       if(!map)return;
       if(markersLayer)map.removeLayer(markersLayer);
       markersLayer=L.layerGroup().addTo(map);
       L.marker([currentTrip.lat,currentTrip.lng]).addTo(markersLayer).bindPopup('<strong>'+htmlText(currentTrip.city)+'</strong>');
       $('booking-section-title').textContent=tr('Hébergements à','Accommodation in')+' '+currentTrip.city;
-      const link=document.createElement('a');
-      link.href='https://www.booking.com/searchresults.fr.html?ss='+encodeURIComponent(currentTrip.city)+'&group_adults='+encodeURIComponent(currentTrip.travelers);
-      link.target='_blank';
-      link.rel='noopener noreferrer';
-      link.textContent=tr('Voir les disponibilités Booking');
-      $('booking-container').replaceChildren(link);
-      renderPlacePreviews('hotels');
+      refreshStayLinks();
     }
     function toggleAccountMenu(){
       const menu=$('account-popover');
