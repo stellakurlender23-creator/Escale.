@@ -14,12 +14,12 @@ function say(target,text,klass){
 }
 function platformUrl(kind,item,city,which){
   if(kind==='restaurants'){
-    if(which==='maps')return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(item.name+' '+city);
+    if(which==='maps')return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(item.name+' '+(city==='Ma position'?item.lat+','+item.lon:city));
     return 'https://www.thefork.fr/search?city='+encodeURIComponent(city);
   }
   if(which==='hotels'){
     const link=new URL('https://fr.hotels.com/Hotel-Search');
-    link.searchParams.set('destination',item.name+', '+city);
+    link.searchParams.set('destination',item.name+', '+(city==='Ma position'?item.lat+','+item.lon:city));
     const dates=stayDates();
     if(dates.start){link.searchParams.set('startDate',dates.start);link.searchParams.set('endDate',dates.end);}
     return link.href;
@@ -171,6 +171,7 @@ function matchesLimit(item,max){
 }
 function memoryKey(kind,lat,lon,term=''){return [kind,Number(lat).toFixed(2),Number(lon).toFixed(2),term].join(':');}
 async function coordinatesFor(city){
+  if(city==='Ma position'&&window.escaleNearby)return window.escaleNearby;
   if(city.toLocaleLowerCase('fr')===String(currentTrip.city).toLocaleLowerCase('fr')&&Number.isFinite(Number(currentTrip.lat))&&Number.isFinite(Number(currentTrip.lng)))return {lat:Number(currentTrip.lat),lon:Number(currentTrip.lng)};
   const key='escale-geocode:'+city.toLocaleLowerCase('fr').trim();
   try{const item=JSON.parse(localStorage.getItem(key));if(item&&Date.now()-item.at<2592000000)return item.coords;}catch{}
@@ -294,14 +295,14 @@ async function enrichAdvice(element,context){
 }
 window.searchTravelPlaces=function(kind){
   const hotels=kind==='hotels';
-  const city=String(currentTrip.city||'Nice');
+  const city=window.escaleNearby?'Ma position':String(currentTrip.city||'Nice');
   const budget=Number($el(hotels?'hotel-budget':'restaurant-budget')?.value)||0;
   const style=$el(hotels?'hotel-taste':'restaurant-taste')?.value||'';
   return searchPlaces({kind,city,budget,style,target:$el(hotels?'discovery-hotel-results':'discovery-resto-results')});
 };
 window.runSmartTravelSearch=function(form){
   const question=form.elements.question.value.trim();
-  const city=form.elements.city.value.trim()||currentTrip.city;
+  const city=form.elements.city.value.trim()||(window.escaleNearby?'Ma position':currentTrip.city);
   const kind=form.elements.kind.value==='hotels'?'hotels':'restaurants';
   let budget=Number(form.elements.budget.value)||0;
   if(!budget){const match=question.match(/(\d+(?:[,.]\d+)?)\s*(?:€|euros?)/i);if(match)budget=Number(match[1].replace(',','.'));}
