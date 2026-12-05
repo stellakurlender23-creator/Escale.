@@ -270,7 +270,7 @@ async function searchPlaces({kind,city,question='',budget=0,style='',target}){
     if(sort==='price')available.sort((a,b)=>knownPrice(a)-knownPrice(b)||score(b,phrase)-score(a,phrase));
     else if(sort==='photo')available.sort((a,b)=>Number(Boolean(b.photo))-Number(Boolean(a.photo))||score(b,phrase)-score(a,phrase));
     else available.sort((a,b)=>score(b,phrase)-score(a,phrase)||Math.hypot(a.lat-coords.lat,(a.lon-coords.lon)*Math.cos(coords.lat*Math.PI/180))-Math.hypot(b.lat-coords.lat,(b.lon-coords.lon)*Math.cos(coords.lat*Math.PI/180)));
-    const found=available.slice(0,20);
+    const found=available.slice(0,100);
     const title=document.createElement('h3');title.className='escale-discovery-title';
     title.textContent=(kind==='hotels'?'Hébergements':'Restaurants'+(culinaryTerm?' · '+(culinaryTerm==='japanese'?'japonais':culinaryTerm):''))+' à '+city+' · '+found.length+' adresses';target.append(title);
     say(target,'Résultats issus d’OpenStreetMap. Les fiches ne confirment ni les tarifs, ni les notes clients, ni les disponibilités. Ouvre Booking, Hotels.com ou TheFork pour les vérifier avant de réserver.','escale-discovery-note');
