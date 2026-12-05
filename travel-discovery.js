@@ -171,7 +171,7 @@ function matchesLimit(item,max){
 }
 function memoryKey(kind,lat,lon,term=''){return [kind,Number(lat).toFixed(2),Number(lon).toFixed(2),term].join(':');}
 async function coordinatesFor(city){
-  if(city==='Ma position'&&window.escaleNearby)return window.escaleNearby;
+  if(city==='Ma position'){if(window.escaleNearby)return window.escaleNearby;return new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(p=>{window.escaleNearby={lat:p.coords.latitude,lon:p.coords.longitude};resolve(window.escaleNearby);},()=>reject(Error('Autorisez la localisation ou choisissez une ville.')),{timeout:12000,maximumAge:60000}));}
   if(city.toLocaleLowerCase('fr')===String(currentTrip.city).toLocaleLowerCase('fr')&&Number.isFinite(Number(currentTrip.lat))&&Number.isFinite(Number(currentTrip.lng)))return {lat:Number(currentTrip.lat),lon:Number(currentTrip.lng)};
   const key='escale-geocode:'+city.toLocaleLowerCase('fr').trim();
   try{const item=JSON.parse(localStorage.getItem(key));if(item&&Date.now()-item.at<2592000000)return item.coords;}catch{}
@@ -216,7 +216,7 @@ async function fetchPlaces(kind,coords,term=''){
   if(cached&&Date.now()-cached.at<600000)return cached.data;
   let result;
   try{
-    const c=new AbortController();const timeout=setTimeout(()=>c.abort(),16000);
+    const c=new AbortController();const timeout=setTimeout(()=>c.abort(),25000);
     try{
       const response=await fetch('/api/travel-search?kind='+kind+'&lat='+coords.lat+'&lon='+coords.lon+(term?'&term='+encodeURIComponent(term):''),{signal:c.signal,headers:{'Accept':'application/json'}});
       if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))throw Error('API indisponible');
@@ -259,7 +259,7 @@ async function searchPlaces({kind,city,question='',budget=0,style='',target}){
     const sort=$el(sortId)?.value||'relevance';
     if(sort==='price')available.sort((a,b)=>knownPrice(a)-knownPrice(b)||score(b,phrase)-score(a,phrase));
     else if(sort==='photo')available.sort((a,b)=>Number(Boolean(b.photo))-Number(Boolean(a.photo))||score(b,phrase)-score(a,phrase));
-    else available.sort((a,b)=>score(b,phrase)-score(a,phrase));
+    else available.sort((a,b)=>score(b,phrase)-score(a,phrase)||Math.hypot(a.lat-coords.lat,(a.lon-coords.lon)*Math.cos(coords.lat*Math.PI/180))-Math.hypot(b.lat-coords.lat,(b.lon-coords.lon)*Math.cos(coords.lat*Math.PI/180)));
     const found=available.slice(0,20);
     const title=document.createElement('h3');title.className='escale-discovery-title';
     title.textContent=(kind==='hotels'?'Hébergements':'Restaurants'+(culinaryTerm?' · '+(culinaryTerm==='japanese'?'japonais':culinaryTerm):''))+' à '+city+' · '+found.length+' adresses';target.append(title);
@@ -281,7 +281,7 @@ async function searchPlaces({kind,city,question='',budget=0,style='',target}){
     if(target.dataset.requestId!==requestId)return;
     target.replaceChildren();
     say(target,'La recherche connectée est momentanément indisponible : '+(error.message||'source externe inaccessible')+'. Les plateformes ci-dessous restent accessibles.');
-    externalLinks(target,kind,city);
+    externalLinks(target,kind,city==='Ma position'&&window.escaleNearby?window.escaleNearby.lat+','+window.escaleNearby.lon:city);
   }
 }
 async function enrichAdvice(element,context){
