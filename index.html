@@ -152,6 +152,11 @@
     @media(min-width:700px) and (min-height:500px){:root{--dock-button:90px;--dock-icon:36px}.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(orientation:landscape) and (max-height:500px){:root{--dock-button:60px;--dock-icon:26px}.content{padding-top:14px}.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:350px){.app-shell>aside nav button{font-size:.58rem}}
+  
+    .account-menu{position:relative}.account-popover{position:absolute;right:0;top:calc(100% + 10px);width:min(235px,75vw);padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);z-index:5}
+    .account-popover strong{display:block;overflow-wrap:anywhere;margin-bottom:8px}.account-popover button{width:100%;text-align:left;min-height:44px}
+    .avatar{overflow:hidden;flex:none}.avatar img{width:100%;height:100%;object-fit:cover}.account-photo-row{display:flex;align-items:center;gap:14px}.account-photo-row #profile-avatar{width:68px;height:68px}
+    .account-photo-row>div:last-child{min-width:0}.account-photo-row input{max-width:100%}#account-session{margin-top:8px;min-height:44px}
   </style>
 </head>
 <body data-escale-tab="accueil" onload="initUserLocation()">
@@ -178,7 +183,7 @@
     <main>
       <header>
         <div class="escale-identity"><svg class="travel-mark" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="21" opacity=".45"/><path d="M32 6v5m26 21h-5M32 58v-5M6 32h5"/><g opacity=".6"><path class="compass-leaf" style="--spread:-66deg" d="M32 29V15"/><path class="compass-leaf" style="--spread:-44deg" d="M32 29V15"/><path class="compass-leaf" style="--spread:-22deg" d="M32 29V15"/><path class="compass-leaf" style="--spread:22deg" d="M32 29V15"/><path class="compass-leaf" style="--spread:44deg" d="M32 29V15"/><path class="compass-leaf" style="--spread:66deg" d="M32 29V15"/></g><g class="travel-needle"><g class="compass-pointer"><path d="m43 21-7 15-15 7 7-15z"/><path d="m43 21-7 15-8-8z" fill="currentColor"/></g></g></svg><div><div class="eyebrow">Escale</div><div class="header-title">Tout votre voyage, au même endroit.</div></div></div>
-        <div class="header-actions"><button class="quiet-btn" onclick="toggleTheme()" id="theme-toggle">Mode sombre</button><button class="quiet-btn" onclick="toggleLanguage()" id="lang-toggle">English</button><button class="avatar" id="user-initial" aria-label="Ouvrir le profil">S</button></div>
+        <div class="header-actions"><button class="quiet-btn" onclick="toggleTheme()" id="theme-toggle">Mode sombre</button><button class="quiet-btn" onclick="toggleLanguage()" id="lang-toggle">English</button><div class="account-menu"><button class="avatar" id="user-initial" aria-label="Ouvrir le profil" aria-expanded="false" aria-controls="account-popover" onclick="toggleAccountMenu()">S</button><div id="account-popover" class="account-popover" hidden><strong id="account-preview-name"></strong><button class="quiet-btn" onclick="openAccount()">Accéder à mon compte</button></div></div></div>
       </header>
 
       <section id="tab-accueil" class="content active">
@@ -195,7 +200,7 @@
 
       <section id="tab-plan" class="content"><div class="section-heading"><div><div class="eyebrow">Organisation</div><h2>Plan du voyage</h2></div><p>Vos tâches et vos dépenses partagées.</p></div><div class="split"><div class="panel"><h2>Liste de préparation</h2><div id="todo-list"><label class="check-row"><input type="checkbox" checked><span>Réserver l’hébergement</span></label><label class="check-row"><input type="checkbox"><span>Acheter les billets de transport</span></label></div><input type="text" id="new-task" placeholder="Ajouter une tâche"><button class="btn" onclick="addTask()">Ajouter à la liste</button></div><div class="panel"><h2>Budget du voyage</h2><label for="expense-type">Type</label><select id="expense-type"><option value="in">Ajouter de l’argent</option><option value="out">Enregistrer une dépense</option></select><label for="expense-name">Libellé</label><input type="text" id="expense-name" placeholder="Dîner, transport, activité"><label for="expense-amount">Montant en euros</label><input type="number" id="expense-amount" placeholder="0,00" min="0.01" step="0.01"><button class="btn" onclick="addExpense()">Enregistrer le montant</button><div class="balance"><span>Solde disponible</span><span id="balance-display">0,00 €</span></div><p id="budget-status" role="status"></p><ul id="budget-history"></ul></div></div></section>
 
-      <section id="tab-profil" class="content"><div class="panel"><div class="eyebrow">Préférences</div><h2>Mon profil de voyage</h2><p>Ces informations servent à personnaliser les recommandations de restaurants et votre espace.</p><div class="form-grid"><div><label for="user-name-input">Prénom</label><input type="text" id="user-name-input" value="Stella"></div><div><label for="user-age-input">Âge</label><input type="number" id="user-age-input" value="24" min="12" max="120"></div></div><label for="user-travel-style">Style de voyage</label><select id="user-travel-style"><option>Luxe et détente</option><option>Aventure et découverte</option><option>Culture et gastronomie</option><option>Petit budget</option></select><label for="user-diet">Préférences culinaires</label><select id="user-diet"><option value="Tous">Tous régimes</option><option value="Végétarien">Végétarien</option><option value="Sans gluten">Sans gluten</option><option value="Halal">Halal</option><option value="Kasher">Kasher</option><option value="Gastronomique">Gastronomique</option></select><button class="btn" onclick="updateProfile()">Enregistrer le profil</button></div><div class="panel"><div class="eyebrow">Ambiance</div><h2>Son de voyage</h2><p>Conservez votre ambiance sonore pendant la préparation.</p><button onclick="toggleMusic()" id="music-btn" class="btn btn-secondary">Écouter</button><audio id="bg-music" loop src="https://commondatastorage.googleapis.com/codeskulptor-assets/Epoq-Lepidoptera.ogg"></audio></div></section>
+      <section id="tab-profil" class="content"><div class="panel"><h2>Mon compte Escale</h2><div class="account-photo-row"><div id="profile-avatar" class="avatar" aria-hidden="true">S</div><div><label for="profile-photo">Photo de profil</label><input id="profile-photo" type="file" accept="image/*" onchange="selectProfilePhoto(this)"><button class="quiet-btn" onclick="removeProfilePhoto()">Retirer la photo</button></div></div><p>Ces informations servent à personnaliser les recommandations de restaurants et votre espace.</p><div class="form-grid"><div><label for="user-name-input">Pseudo</label><input type="text" id="user-name-input" maxlength="40" value="Stella"></div><div><label for="user-age-input">Âge</label><input type="number" id="user-age-input" value="24" min="12" max="120"></div></div><label for="user-travel-style">Style de voyage</label><select id="user-travel-style"><option value="Luxe et détente">Luxe et détente</option><option value="Aventure et découverte">Aventure et découverte</option><option value="Culture et gastronomie">Culture et gastronomie</option><option value="Petit budget">Petit budget</option></select><label for="user-diet">Préférences culinaires</label><select id="user-diet"><option value="Tous">Tous régimes</option><option value="Végétarien">Végétarien</option><option value="Sans gluten">Sans gluten</option><option value="Halal">Halal</option><option value="Kasher">Kasher</option><option value="Gastronomique">Gastronomique</option></select><button class="btn" onclick="updateProfile()">Enregistrer le profil</button><p id="account-status" role="status"></p><button class="quiet-btn" id="account-session" onclick="toggleProfileSession()">Se déconnecter</button></div><div class="panel"><div class="eyebrow">Ambiance</div><h2>Son de voyage</h2><p>Conservez votre ambiance sonore pendant la préparation.</p><button onclick="toggleMusic()" id="music-btn" class="btn btn-secondary">Écouter</button><audio id="bg-music" loop src="https://commondatastorage.googleapis.com/codeskulptor-assets/Epoq-Lepidoptera.ogg"></audio></div></section>
     </main>
   </div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -208,6 +213,15 @@
     function readLocal(key,fallback){
       try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}
     }
+    let profileActive=readLocal('escale-profile-active',true);
+    let pendingPhoto;
+    userProfile={...userProfile,...readLocal('escale-profile',{})};
+    currentLang=readLocal('escale-language','fr')==='en'?'en':'fr';
+    window.addEventListener('load',()=>{
+      applyLanguage();
+      document.addEventListener('click',event=>{if(!event.target.closest('.account-menu')&&!$('account-popover').hidden)toggleAccountMenu();});
+      document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('account-popover').hidden){toggleAccountMenu();$('user-initial').focus();}});
+    });
     const savedTrip=readLocal('escale-trip',null);
     if(savedTrip)currentTrip=savedTrip;
     let budget=readLocal('escale-budget',[]);
@@ -244,17 +258,204 @@
     });
     function closeLaunchScreen(){ const screen=$('launch-screen'); if(!screen)return; const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true; if(!standalone){screen.classList.add('is-hidden');return;} window.setTimeout(()=>screen.classList.add('is-hidden'),1900); }
     window.addEventListener('load',closeLaunchScreen);
-    function initUserLocation(){ if(!navigator.geolocation){ updateTripSummary(); return; } navigator.geolocation.getCurrentPosition(position=>{ currentTrip.lat=position.coords.latitude; currentTrip.lng=position.coords.longitude; fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${currentTrip.lat}&lon=${currentTrip.lng}&zoom=10`).then(r=>r.json()).then(data=>{ currentTrip.city=data.address.city||data.address.town||data.address.village||data.address.state||'Ma position'; updateTripSummary(); }).catch(updateTripSummary); },updateTripSummary); }
-    function updateTripSummary(){ $('current-trip-title').textContent=currentTrip.city; $('current-trip-details').textContent=`${currentTrip.travelers} voyageurs · ${currentTrip.dates}`; }
+    function initUserLocation(){ if(savedTrip||!navigator.geolocation){ updateTripSummary(); return; } navigator.geolocation.getCurrentPosition(position=>{ currentTrip.lat=position.coords.latitude; currentTrip.lng=position.coords.longitude; fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${currentTrip.lat}&lon=${currentTrip.lng}&zoom=10`).then(r=>r.json()).then(data=>{ currentTrip.city=data.address.city||data.address.town||data.address.village||data.address.state||'Ma position'; updateTripSummary(); }).catch(updateTripSummary); },updateTripSummary); }
+    function updateTripSummary(){ $('current-trip-title').textContent=currentTrip.city; $('current-trip-details').textContent=`${currentTrip.travelers} ${tr('voyageurs','travelers')} · ${currentTrip.dates}`; }
     function searchWorldDestination(){ const query=$('world-destination').value.trim(); if(!query){ alert('Veuillez entrer une destination.'); return; } fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`).then(r=>r.json()).then(data=>{ if(!data.length){alert('Destination introuvable.');return;} currentTrip.city=query.charAt(0).toUpperCase()+query.slice(1); currentTrip.lat=parseFloat(data[0].lat); currentTrip.lng=parseFloat(data[0].lon); currentTrip.dates=$('trip-dates').value; currentTrip.travelers=$('trip-travelers').value; try{localStorage.setItem('escale-trip',JSON.stringify(currentTrip));}catch{} updateTripSummary(); switchTab('carte'); }).catch(()=>alert('La recherche est momentanément indisponible.')); }
-    function toggleTheme(){ isDarkMode=!isDarkMode; document.body.classList.toggle('dark-mode',isDarkMode); $('theme-toggle').textContent=isDarkMode?'Mode clair':'Mode sombre'; }
-    function toggleLanguage(){ currentLang=currentLang==='fr'?'en':'fr'; $('lang-toggle').textContent=currentLang==='fr'?'English':'Français'; document.documentElement.lang=currentLang; }
-    function toggleMusic(){ const audio=$('bg-music'),btn=$('music-btn'); if(isPlaying){audio.pause();btn.textContent='Écouter';}else{audio.play().catch(()=>{});btn.textContent='Mettre en pause';} isPlaying=!isPlaying; }
+    function toggleTheme(){ isDarkMode=!isDarkMode; document.body.classList.toggle('dark-mode',isDarkMode); $('theme-toggle').textContent=tr(isDarkMode?'Mode clair':'Mode sombre'); }
+    const english = Object.fromEntries(`Votre voyage commence ici|Your journey starts here
+Votre espace voyage|Your travel space
+Accueil|Home
+Voyage|Trip
+Hôtels|Hotels
+Restaurants|Restaurants
+Plan|Planner
+Profil|Profile
+Préparer un voyage, réserver au bon endroit et garder une vue claire sur chaque étape.|Plan your trip and keep track of every step.
+Tout votre voyage, au même endroit.|Your whole trip in one place.
+Mode sombre|Dark mode
+Mode clair|Light mode
+Voyage en préparation|Trip in planning
+Préparer votre prochaine escale|Plan your next trip
+Votre destination, vos réservations et vos listes sont réunies dans un même espace.|Your destination, bookings and lists in one place.
+Ouvrir mon voyage|Open my trip
+Budget disponible|Available budget
+Suivez vos apports et vos dépenses.|Track your contributions and expenses.
+Gérer mon budget|Manage my budget
+Mon espace voyage|My travel space
+Préparer un voyage|Plan a trip
+Destination, dates et voyageurs.|Destination, dates and travelers.
+Hôtels et carte|Hotels and map
+Carte et disponibilités sur Booking.|Map and availability on Booking.
+Guide TheFork|TheFork guide
+Adresses et préférences culinaires.|Restaurants and dietary preferences.
+Plan et budget|Planner and budget
+Liste de préparation, apports et dépenses.|Checklist, contributions and expenses.
+Les recherches externes s’ouvrent sur les plateformes partenaires. Escale ne modifie aucune réservation.|External searches open on partner sites. Escale does not change bookings.
+Nouvelle escale|New trip
+Entrez une destination partout dans le monde, puis retrouvez-la sur la carte et dans vos recherches.|Enter a destination to find it on the map and in your searches.
+Destination|Destination
+Voyageurs|Travelers
+Dates du séjour|Travel dates
+Rechercher cette destination|Find this destination
+Hébergement|Accommodation
+Préparez une recherche Booking.|Start a Booking search.
+Mes favoris|My favorites
+Aucun favori pour le moment.|No favorites yet.
+Les adresses seront adaptées à votre destination et à votre profil.|Find options for your destination and preferences.
+Organisation|Organization
+Plan du voyage|Trip planner
+Vos tâches et vos dépenses partagées.|Your tasks and shared expenses.
+Liste de préparation|Trip checklist
+Réserver l’hébergement|Book accommodation
+Acheter les billets de transport|Buy travel tickets
+Ajouter à la liste|Add to the list
+Budget du voyage|Trip budget
+Type|Type
+Ajouter de l’argent|Add funds
+Enregistrer une dépense|Record an expense
+Libellé|Description
+Montant en euros|Amount in euros
+Enregistrer le montant|Save amount
+Solde disponible|Available balance
+Mon compte Escale|My Escale account
+Photo de profil|Profile photo
+Retirer la photo|Remove photo
+Ces informations servent à personnaliser les recommandations de restaurants et votre espace.|These details personalize your travel space and restaurant suggestions.
+Pseudo|Display name
+Âge|Age
+Style de voyage|Travel style
+Luxe et détente|Luxury and relaxation
+Aventure et découverte|Adventure and discovery
+Culture et gastronomie|Culture and food
+Petit budget|Budget travel
+Préférences culinaires|Dietary preferences
+Tous régimes|All diets
+Végétarien|Vegetarian
+Sans gluten|Gluten-free
+Kasher|Kosher
+Gastronomique|Fine dining
+Enregistrer le profil|Save profile
+Ambiance|Atmosphere
+Son de voyage|Travel soundtrack
+Conservez votre ambiance sonore pendant la préparation.|Listen while planning your trip.
+Écouter|Play
+Mettre en pause|Pause
+Accéder à mon compte|Open my account
+Se déconnecter|Sign out
+Rouvrir mon profil|Reopen my profile
+Ouvrir le profil|Open profile
+Navigation principale|Main navigation
+Ajouter une tâche|Add a task
+Dîner, transport, activité|Dinner, transport, activity
+Voir les disponibilités Booking|Check availability on Booking
+Rechercher sur TheFork|Search on TheFork
+Réserver|Book
+Réserver sur Booking|Book on Booking`.split('\n').map(line=>line.split('|')));
+    const tr=(fr,en=english[fr]??fr)=>currentLang==='en'?en:fr;
+    const originalText=new WeakMap();
+    const labelAttrs=['aria-label','placeholder'];
+    function applyLanguage(){
+      document.documentElement.lang=currentLang;
+      $('lang-toggle').textContent=tr('English','Français');
+      const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{
+        acceptNode:node=>node.parentElement.closest('script,style,#lang-toggle,#account-preview-name,#user-initial,#profile-avatar,#budget-history,#todo-list label[data-user-task]')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT
+      });
+      for(let node=walker.nextNode();node;node=walker.nextNode()){
+        const value=node.textContent.trim();
+        if(english[value])originalText.set(node,value);
+        const original=originalText.get(node);
+        if(original)node.textContent=tr(original);
+      }
+      document.querySelectorAll('[aria-label],[placeholder]').forEach(el=>{
+        for(const attr of labelAttrs){
+          const value=el.getAttribute(attr);
+          const key='data-fr-'+attr;
+          if(english[value])el.setAttribute(key,value);
+          if(el.hasAttribute(key))el.setAttribute(attr,tr(el.getAttribute(key)));
+        }
+      });
+      $('theme-toggle').textContent=tr(isDarkMode?'Mode clair':'Mode sombre');
+      $('music-btn').textContent=tr(isPlaying?'Mettre en pause':'Écouter');
+      renderProfile();
+      if(savedTrip||$('current-trip-title').textContent===currentTrip.city)updateTripSummary();
+      if(document.body.dataset.escaleTab==='restaurants')loadTheForkRestaurants();
+      if(document.body.dataset.escaleTab==='carte'&&map)generateBookingHotels();
+    }
+    function toggleLanguage(){
+      currentLang=currentLang==='fr'?'en':'fr';
+      try{localStorage.setItem('escale-language',JSON.stringify(currentLang));}catch{}
+      applyLanguage();
+    }
+    function toggleMusic(){ const audio=$('bg-music'),btn=$('music-btn'); if(isPlaying){audio.pause();btn.textContent=tr('Écouter');}else{audio.play().catch(()=>{});btn.textContent=tr('Mettre en pause');} isPlaying=!isPlaying; }
     function switchTab(tabName){ document.body.dataset.escaleTab=tabName; window.scrollTo(0,0); openCompassOnScroll(); const needle=document.querySelector('.travel-needle'); needle?.getAnimations?.().forEach(animation=>{animation.currentTime=0;animation.play();}); document.querySelectorAll('.content').forEach(el=>el.classList.remove('active')); document.querySelectorAll('nav button').forEach(el=>{el.classList.remove('active');el.removeAttribute('aria-current');}); $('tab-'+tabName).classList.add('active'); const ids={accueil:'nav-home',nouveau:'nav-trip',carte:'nav-map',restaurants:'nav-resto',plan:'nav-todo',profil:'nav-profile'}; $(ids[tabName]).classList.add('active'); $(ids[tabName]).setAttribute('aria-current','page'); if(tabName==='carte'){setTimeout(()=>{if(!map){map=L.map('map').setView([currentTrip.lat,currentTrip.lng],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'OpenStreetMap'}).addTo(map);}else map.setView([currentTrip.lat,currentTrip.lng],13);generateBookingHotels();map.invalidateSize();},150);} if(tabName==='restaurants')loadTheForkRestaurants(); }
-    function loadTheForkRestaurants(){ const list=$('restaurants-list'); $('resto-guide-title').textContent=`Guide TheFork à ${currentTrip.city}`; $('resto-filter-info').textContent=`Préférence : ${userProfile.diet} · ${currentTrip.travelers} voyageurs`; const restos=[{name:`Le Gourmet de ${currentTrip.city}`,type:'Gastronomique',rating:'4,9',diet:'Gastronomique',dist:'Centre-ville'},{name:'Green Garden Bio et Local',type:'Végétarien',rating:'4,8',diet:'Végétarien',dist:'Quartier historique'},{name:'Pure Kitchen',type:'Sans gluten',rating:'4,7',diet:'Sans gluten',dist:'Proche du centre'},{name:'Le Medina Palace',type:'Cuisine halal',rating:'4,9',diet:'Halal',dist:'Centre-ville'},{name:'Maison Kasher',type:'Cuisine kasher',rating:'4,8',diet:'Kasher',dist:'Quartier central'},{name:`Bistrot du Coin à ${currentTrip.city}`,type:'Brasserie',rating:'4,6',diet:'Tous',dist:'Vue panoramique'}]; const filtered=restos.filter(r=>userProfile.diet==='Tous'||r.diet===userProfile.diet); const url=`https://www.thefork.fr/search?city=${encodeURIComponent(currentTrip.city)}`; list.innerHTML=`<a href="${url}" target="_blank" class="btn" style="display:block;text-align:center;text-decoration:none">Rechercher sur TheFork</a>`+filtered.map(r=>`<div class="list-item"><div><strong>${htmlText(r.name)}</strong><p>${r.type} · ${r.dist} · Note ${r.rating}</p></div><a href="${url}" target="_blank">Réserver</a></div>`).join(''); }
-    function generateBookingHotels(){ if(!map)return; if(markersLayer)map.removeLayer(markersLayer); markersLayer=L.layerGroup().addTo(map); const url=`https://www.booking.com/searchresults.fr.html?ss=${encodeURIComponent(currentTrip.city)}&group_adults=${currentTrip.travelers}`; L.marker([currentTrip.lat,currentTrip.lng]).addTo(markersLayer).bindPopup(`<strong>${htmlText(currentTrip.city)}</strong>`).openPopup(); $('booking-section-title').textContent=`Disponibilités à ${currentTrip.city}`; $('booking-container').innerHTML=`<a href="${url}" target="_blank" class="btn" style="display:block;text-align:center;text-decoration:none;background:#d8c4f0">Voir les disponibilités Booking</a>`; [{dLat:.008,dLng:.006,name:'Grand Hôtel et Spa',price:'180 € par nuit',rating:'4,9'},{dLat:-.006,dLng:.009,name:'Design Loft',price:'110 € par nuit',rating:'4,8'},{dLat:.005,dLng:-.008,name:'Boutique Hôtel',price:'140 € par nuit',rating:'4,7'}].forEach(h=>L.marker([currentTrip.lat+h.dLat,currentTrip.lng+h.dLng]).addTo(markersLayer).bindPopup(`<strong>${h.name}</strong><br>Note ${h.rating}<br>${h.price}<br><br><a href="${url}" target="_blank">Réserver sur Booking</a>`)); }
-    function updateProfile(){ userProfile={name:$('user-name-input').value||'Stella',age:$('user-age-input').value,travelStyle:$('user-travel-style').value,diet:$('user-diet').value}; $('user-initial').textContent=userProfile.name.charAt(0).toUpperCase(); loadTheForkRestaurants(); alert('Profil enregistré.'); }
-    function addTask(){ const input=$('new-task'); const value=input.value.trim(); if(!value)return; const row=document.createElement('label'); row.className='check-row'; row.innerHTML=`<input type="checkbox"><span></span>`; row.querySelector('span').textContent=value; $('todo-list').appendChild(row); input.value=''; }
+    function loadTheForkRestaurants(){ const list=$('restaurants-list'); $('resto-guide-title').textContent=`${tr('Guide TheFork à','TheFork guide in')} ${currentTrip.city}`; $('resto-filter-info').textContent=`${tr('Préférence','Preference')} : ${tr(profileActive?userProfile.diet:'Tous régimes')} · ${currentTrip.travelers} ${tr('voyageurs','travelers')}`; const restos=[{name:`Le Gourmet de ${currentTrip.city}`,type:'Gastronomique',rating:'4,9',diet:'Gastronomique',dist:'Centre-ville'},{name:'Green Garden Bio et Local',type:'Végétarien',rating:'4,8',diet:'Végétarien',dist:'Quartier historique'},{name:'Pure Kitchen',type:'Sans gluten',rating:'4,7',diet:'Sans gluten',dist:'Proche du centre'},{name:'Le Medina Palace',type:'Cuisine halal',rating:'4,9',diet:'Halal',dist:'Centre-ville'},{name:'Maison Kasher',type:'Cuisine kasher',rating:'4,8',diet:'Kasher',dist:'Quartier central'},{name:`Bistrot du Coin à ${currentTrip.city}`,type:'Brasserie',rating:'4,6',diet:'Tous',dist:'Vue panoramique'}]; const diet=profileActive?userProfile.diet:'Tous'; const filtered=restos.filter(r=>diet==='Tous'||r.diet===diet); const url=`https://www.thefork.fr/search?city=${encodeURIComponent(currentTrip.city)}`; list.innerHTML=`<a href="${url}" target="_blank" class="btn" style="display:block;text-align:center;text-decoration:none">${tr('Rechercher sur TheFork')}</a>`+filtered.map(r=>`<div class="list-item"><div><strong>${htmlText(r.name)}</strong><p>${r.type} · ${r.dist} · Note ${r.rating}</p></div><a href="${url}" target="_blank">${tr('Réserver')}</a></div>`).join(''); }
+    function generateBookingHotels(){ if(!map)return; if(markersLayer)map.removeLayer(markersLayer); markersLayer=L.layerGroup().addTo(map); const url=`https://www.booking.com/searchresults.fr.html?ss=${encodeURIComponent(currentTrip.city)}&group_adults=${currentTrip.travelers}`; L.marker([currentTrip.lat,currentTrip.lng]).addTo(markersLayer).bindPopup(`<strong>${htmlText(currentTrip.city)}</strong>`).openPopup(); $('booking-section-title').textContent=`${tr('Disponibilités à','Availability in')} ${currentTrip.city}`; $('booking-container').innerHTML=`<a href="${url}" target="_blank" class="btn" style="display:block;text-align:center;text-decoration:none;background:#d8c4f0">${tr('Voir les disponibilités Booking')}</a>`; [{dLat:.008,dLng:.006,name:'Grand Hôtel et Spa',price:'180 € par nuit',rating:'4,9'},{dLat:-.006,dLng:.009,name:'Design Loft',price:'110 € par nuit',rating:'4,8'},{dLat:.005,dLng:-.008,name:'Boutique Hôtel',price:'140 € par nuit',rating:'4,7'}].forEach(h=>L.marker([currentTrip.lat+h.dLat,currentTrip.lng+h.dLng]).addTo(markersLayer).bindPopup(`<strong>${h.name}</strong><br>Note ${h.rating}<br>${h.price}<br><br><a href="${url}" target="_blank">${tr('Réserver sur Booking')}</a>`)); }
+    function toggleAccountMenu(){
+      const menu=$('account-popover');
+      menu.hidden=!menu.hidden;
+      $('user-initial').setAttribute('aria-expanded',String(!menu.hidden));
+    }
+    function openAccount(){
+      if(!$('account-popover').hidden)toggleAccountMenu();
+      switchTab('profil');
+    }
+    function paintAvatar(element,photo,name){
+      element.textContent=(name.trim().charAt(0)||'S').toUpperCase();
+      if(!photo)return;
+      const image=document.createElement('img');
+      image.alt='';
+      image.src=photo;
+      element.replaceChildren(image);
+    }
+    function renderProfile(){
+      const photo=profileActive?userProfile.photo:null;
+      const name=profileActive?userProfile.name:tr('Invité','Guest');
+      paintAvatar($('user-initial'),photo,name);
+      paintAvatar($('profile-avatar'),photo,name);
+      $('account-preview-name').textContent=name;
+      $('account-session').textContent=tr(profileActive?'Se déconnecter':'Rouvrir mon profil');
+      $('user-name-input').value=profileActive?userProfile.name:'';
+      $('user-age-input').value=profileActive?userProfile.age:'';
+      $('user-travel-style').value=profileActive?userProfile.travelStyle:'Luxe et détente';
+      $('user-diet').value=profileActive?userProfile.diet:'Tous';
+    }
+    async function selectProfilePhoto(input){
+      const file=input.files[0];
+      if(!file)return;
+      try{
+        const bitmap=await createImageBitmap(file);
+        const canvas=document.createElement('canvas');
+        const size=Math.min(bitmap.width,bitmap.height);
+        canvas.width=canvas.height=256;
+        canvas.getContext('2d').drawImage(bitmap,(bitmap.width-size)/2,(bitmap.height-size)/2,size,size,0,0,256,256);
+        bitmap.close();
+        pendingPhoto=canvas.toDataURL('image/jpeg',.86);
+        paintAvatar($('profile-avatar'),pendingPhoto,$('user-name-input').value);
+      }catch{$('account-status').textContent=tr('Photo illisible.','This photo could not be opened.');}
+    }
+    function removeProfilePhoto(){
+      pendingPhoto=null;
+      $('profile-photo').value='';
+      paintAvatar($('profile-avatar'),null,$('user-name-input').value);
+    }
+    function updateProfile(){
+      const next={name:$('user-name-input').value.trim()||'Stella',age:$('user-age-input').value,travelStyle:$('user-travel-style').value,diet:$('user-diet').value,photo:pendingPhoto===undefined?userProfile.photo:pendingPhoto};
+      try{localStorage.setItem('escale-profile',JSON.stringify(next));localStorage.setItem('escale-profile-active','true');}
+      catch{$('account-status').textContent=tr('Enregistrement impossible sur cet appareil.','Unable to save on this device.');return;}
+      userProfile=next;profileActive=true;pendingPhoto=undefined;
+      renderProfile();
+      $('account-status').textContent=tr('Profil enregistré.','Profile saved.');
+    }
+    function toggleProfileSession(){
+      const next=!profileActive;
+      try{localStorage.setItem('escale-profile-active',JSON.stringify(next));}catch{return;}
+      profileActive=next;pendingPhoto=undefined;
+      $('profile-photo').value='';
+      renderProfile();
+      $('account-status').textContent=profileActive?tr('Profil rouvert.','Profile reopened.'):tr('Profil déconnecté sur cet appareil.','Profile signed out on this device.');
+      if(!profileActive)switchTab('accueil');
+    }
+    function addTask(){ const input=$('new-task'); const value=input.value.trim(); if(!value)return; const row=document.createElement('label'); row.className='check-row'; row.dataset.userTask=''; row.innerHTML=`<input type="checkbox"><span></span>`; row.querySelector('span').textContent=value; $('todo-list').appendChild(row); input.value=''; }
     function addExpense(){
       const name=$('expense-name').value.trim();
       const cents=Math.round(Number($('expense-amount').value)*100);
