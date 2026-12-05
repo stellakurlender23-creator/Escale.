@@ -30,13 +30,23 @@ module.exports=async function handler(req,res){
     :base+around+';';
   const query='[out:json][timeout:9];('+clauses+');out center 100;';
   let lastError;
-  const attempts=sources.map(async endpoint=>{
+  const wiki=async()=>{
+ const q=new URLSearchParams({action:'query',generator:'geosearch',ggscoord:lat+'|'+lon,ggsradius:String(Math.min(radius,10000)),ggslimit:'100',prop:'coordinates|pageimages|description',piprop:'thumbnail',pithumbsize:'640',format:'json',formatversion:'2'});
+ const response=await fetch('https://en.wikipedia.org/w/api.php?'+q,{signal:AbortSignal.timeout(8000),headers:{'User-Agent':'Escale/1.0 (travel discovery; www.escale.app)'}});
+ if(!response.ok)throw Error('Wikipedia '+response.status);
+ const data=await response.json();const re=kind==='hotels'?/\b(hotel|resort|hostel|inn)\b/i:/\b(restaurant|cafe|café|bistro|pizzeria|steakhouse)\b/i;
+ const places=(data.query?.pages||[]).filter(p=>re.test(p.title+' '+(p.description||''))&&p.coordinates?.length&&(!term||new RegExp(term,'i').test(p.title+' '+(p.description||'')))).map(p=>({id:'wiki/'+p.pageid,name:p.title,lat:p.coordinates[0].lat,lon:p.coordinates[0].lon,photo:p.thumbnail?.source||'',description:p.description||'',price:null,cuisine:'',stars:'',source:'Wikipedia',sourceUrl:'https://en.wikipedia.org/?curid='+p.pageid}));
+ if(!places.length)throw Error('No matching Wikipedia venues');
+ return {places,source:'Wikipedia',checkedAt:new Date().toISOString(),pricingAvailable:false,availabilityAvailable:false};
+ };
+ const attempts=sources.map(async endpoint=>{
     const controller=new AbortController();
     const timeout=setTimeout(()=>controller.abort(),11000);
     try {
       const response=await fetch(endpoint+'?data='+encodeURIComponent(query),{signal:controller.signal,headers:{'Accept':'application/json','User-Agent':'Escale-Travel-Discovery/1.0 (travel search)'}});
       if(!response.ok)throw Error('La source des lieux ne répond pas ('+response.status+').');
       const data=await response.json();
+      if(!Array.isArray(data.elements)||data.remark)throw Error('Incomplete Overpass response');
       const places=(data.elements||[]).map(el=>{
         const t=el.tags||{},lat=el.lat??el.center?.lat,lon=el.lon??el.center?.lon;
         if(!t.name||!Number.isFinite(lat)||!Number.isFinite(lon))return null;
@@ -58,7 +68,7 @@ module.exports=async function handler(req,res){
       return result;
     } finally{clearTimeout(timeout);}
   });
-  try{const result=await Promise.any(attempts);res.status(200).json(result);return;}catch(e){lastError=e;}
+  try{const result=await Promise.any([...attempts,wiki()]);res.status(200).json(result);return;}catch(e){lastError=e;}
   
-  res.status(503).json({error:'Recherche temporairement indisponible',detail:String(lastError?.message||'')});
+  res.status(503).json({error:'Recherche temporairement indisponible',detail:(lastError?.errors||[]).map(e=>String(e.message)).join('; ')});
 };
