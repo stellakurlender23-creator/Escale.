@@ -16,7 +16,7 @@ module.exports=async function handler(req,res){
   const radius=Math.min(8000,Math.max(1000,Number(req.query.radius)||5500));
   // Recherche ciblée : cuisine ou nom identifiés (liste blanche, jamais du code Overpass libre).
   const requested=String(req.query.term||'').trim().toLowerCase();
-  const allowed=new Set(['sushi','ramen','pizza','italian','japanese','thai','indian','burger','vegan','vegetarian','mexican','chinese','kebab','seafood','tapas','steak','halal','kosher']);
+  const allowed=new Set(['sushi','ramen','pizza','italian','japanese','thai','indian','burger','vegan','vegetarian','mexican','chinese','kebab','seafood','tapas','steak','halal','kosher','french','lebanese','greek','korean','vietnamese','moroccan','spanish']);
   const term=kind==='restaurants'&&allowed.has(requested)?requested:'';
   const key=[lat.toFixed(2),lon.toFixed(2),kind,radius,term].join(':');
   const cached=store.get(key);
