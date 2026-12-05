@@ -48,7 +48,7 @@ function cuisineFilter(text,kind){
     [/\bburger(s)?\b/,'burger'],[/\bvegetarien(ne)?\b|\bvegetarian\b/,'vegetarian'],
     [/\bvegan\b|\bvegane\b/,'vegan'],[/\bmexicain(e)?\b/,'mexican'],
     [/\bchinois(e)?\b|\bchinese\b/,'chinese'],[/\bkebab(s)?\b/,'kebab'],
-    [/\bfruit(s)? de mer\b|\bseafood\b/,'seafood'],[/\btapas\b/,'tapas']
+    [/\bfruit(s)? de mer\b|\bseafood\b/,'seafood'],[/\btapas\b/,'tapas'],[/\bfrancais(e)?\b/,'french'],[/\blibanais(e)?\b/,'lebanese'],[/\bhalal\b/,'halal'],[/\bkasher\b|\bcasher\b|\bkosher\b/,'kosher'],[/\bgrec(que)?\b/,'greek'],[/\bcoreen(ne)?\b/,'korean'],[/\bvietnamien(ne)?\b/,'vietnamese'],[/\bmarocain(e)?\b/,'moroccan'],[/\bespagnol(e)?\b/,'spanish'],[/\bsteak\b/,'steak']
   ];
   return known.find(([regex])=>regex.test(t))?.[1]||'';
 }
