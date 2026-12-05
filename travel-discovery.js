@@ -1,0 +1,231 @@
+/* Escale — recherche de lieux reliée aux données ouvertes, sans faux prix. */
+(function(){
+'use strict';
+const lookupCache=new Map();
+const $el=id=>document.getElementById(id);
+const isUrl=url=>{try{return /^https?:$/.test(new URL(url).protocol);}catch{return false;}};
+const euro=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(n);
+const message=(kind,english)=>currentLang==='en'?english:kind;
+const emojiFreeIcon=kind=>kind==='hotels'
+  ?'<svg width="37" height="37" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 21V5l9-3 9 3v16M3 21h18M8 21v-6h8v6M7 8h2m6 0h2M7 12h2m6 0h2"/></svg>'
+  :'<svg width="37" height="37" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18m10-18v18m0-18c-4 4-4 9 0 9"/></svg>';
+function say(target,text,klass){
+  const node=document.createElement('p');node.className=klass||'escale-discovery-note';node.textContent=text;target.append(node);return node;
+}
+function platformUrl(kind,item,city,which){
+  if(kind==='restaurants'){
+    if(which==='maps')return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(item.name+' '+city);
+    return 'https://www.thefork.fr/search?city='+encodeURIComponent(city);
+  }
+  if(which==='hotels'){
+    const link=new URL('https://fr.hotels.com/Hotel-Search');
+    link.searchParams.set('destination',item.name+', '+city);
+    const dates=stayDates();
+    if(dates.start){link.searchParams.set('startDate',dates.start);link.searchParams.set('endDate',dates.end);}
+    return link.href;
+  }
+  const link=new URL('https://www.booking.com/searchresults.fr.html');
+  link.searchParams.set('ss',item.name+', '+city);
+  link.searchParams.set('group_adults',String(currentTrip.travelers||2));
+  const dates=stayDates();
+  if(dates.start){link.searchParams.set('checkin',dates.start);link.searchParams.set('checkout',dates.end);}
+  return link.href;
+}
+function actionLink(label,url){
+  const a=document.createElement('a');a.textContent=label;a.href=url;
+  a.className='escale-result-link';a.target='_blank';a.rel='noopener noreferrer';
+  return a;
+}
+function cardFor(item,kind,city,budget){
+  const card=document.createElement('article');card.className='escale-result-card';
+  const picture=document.createElement('div');picture.className='escale-result-media';
+  if(item.photo&&isUrl(item.photo)){
+    const img=document.createElement('img');img.src=item.photo;img.loading='lazy';img.alt='Photo référencée pour '+item.name;img.referrerPolicy='no-referrer';
+    img.addEventListener('error',()=>{picture.replaceChildren();picture.innerHTML=emojiFreeIcon(kind);picture.classList.add('escale-media-empty');},{once:true});
+    picture.append(img);
+  }else{picture.innerHTML=emojiFreeIcon(kind);picture.classList.add('escale-media-empty');}
+  const body=document.createElement('div');body.className='escale-result-body';
+  const name=document.createElement('h3');name.textContent=item.name;body.append(name);
+  if(item.description)say(body,item.description,'escale-result-description');
+  const price=document.createElement('p');price.className='escale-result-price';
+  const priced=typeof item.price==='string'&&/[€$£]/.test(item.price);
+  price.textContent=priced?'Tarif indiqué dans la fiche : '+item.price:'Prix et disponibilité : à vérifier sur la plateforme';
+  body.append(price);
+  const links=document.createElement('div');links.className='escale-result-actions';
+  const favorite=document.createElement('button');favorite.className='escale-result-save';favorite.type='button';
+  favorite.textContent='Enregistrer en favoris';
+  const saved=()=>currentTrip[kind].some(x=>x.sourceId===item.id);
+  if(saved()){favorite.textContent='Déjà dans mes favoris';favorite.disabled=true;}
+  favorite.addEventListener('click',()=>{
+    if(saved())return;
+    if(city.toLowerCase()!==currentTrip.city.toLowerCase()&&!window.confirm('Enregistrer cette adresse dans le voyage '+currentTrip.city+' ?'))return;
+    const savedItem={
+      name:item.name,url:item.website||item.sourceUrl,rating:null,
+      price:priced?item.price:'',description:[item.description,'Adresse à '+city].filter(Boolean).join(' · '),
+      image:item.photo||'',availability:'Prix et disponibilité à vérifier pour les dates choisies',
+      source:'OpenStreetMap',sourceId:item.id
+    };
+    if(updateTripFavorites(kind,[...currentTrip[kind],savedItem])){
+      favorite.textContent='Enregistré dans mes favoris';favorite.disabled=true;
+    }
+  });
+  links.append(favorite);
+  if(kind==='hotels'){
+    links.append(actionLink('Voir sur Booking',platformUrl(kind,item,city,'booking')));
+    links.append(actionLink('Comparer sur Hotels.com',platformUrl(kind,item,city,'hotels')));
+  }else{
+    links.append(actionLink('Chercher sur TheFork',platformUrl(kind,item,city,'thefork')));
+    links.append(actionLink('Voir sur la carte',platformUrl(kind,item,city,'maps')));
+  }
+  if(item.website&&isUrl(item.website))links.append(actionLink('Site officiel',item.website));
+  const source=document.createElement('a');source.href=item.sourceUrl;source.target='_blank';source.rel='noopener noreferrer';source.className='escale-source';source.textContent='Fiche OpenStreetMap';
+  body.append(links,source);card.append(picture,body);return card;
+}
+function words(text){
+  return String(text||'').toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(w=>w.length>=4&&![
+    'hotel','hotels','restaurant','restaurants','cherche','trouve','pour','avec','dans',
+    'euros','budget','nuit','nuits','personne','personnes','veux','avoir','prix',
+    'moins','plus','ville','voyage','jour','jours','localisation','disponible',
+    'propose','autour','bien','bonne','bonnes','faire','selon','beaucoup'
+  ].includes(w));
+}
+function score(item,text){
+  const terms=words(text);const searchable=(item.name+' '+item.description+' '+item.cuisine).toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  let score=0;for(const w of terms){if(searchable.includes(w))score+=5;}
+  if(item.photo)score+=2;if(item.website)score+=2;
+  if(item.stars&&Number(item.stars)>=4&&/luxe|haut de gamme|prestige/i.test(text))score+=7;
+  return score;
+}
+function matchesLimit(item,max){
+  if(!max)return true;
+  const price=String(item.price||'');
+  const euroValue=price.match(/(?:€\s*(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?)\s*€)/);
+  if(!euroValue)return true; // Prix inconnu : pas une preuve qu'il dépasse le budget.
+  return Number((euroValue[1]||euroValue[2]).replace(',','.'))<=max;
+}
+function memoryKey(kind,lat,lon){return [kind,Number(lat).toFixed(2),Number(lon).toFixed(2)].join(':');}
+async function coordinatesFor(city){
+  if(city.toLocaleLowerCase('fr')===String(currentTrip.city).toLocaleLowerCase('fr')&&Number.isFinite(Number(currentTrip.lat))&&Number.isFinite(Number(currentTrip.lng)))return {lat:Number(currentTrip.lat),lon:Number(currentTrip.lng)};
+  const key='escale-geocode:'+city.toLocaleLowerCase('fr').trim();
+  try{const item=JSON.parse(localStorage.getItem(key));if(item&&Date.now()-item.at<2592000000)return item.coords;}catch{}
+  const response=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(city),{headers:{'Accept':'application/json'}});
+  if(!response.ok)throw Error('Localisation indisponible');
+  const results=await response.json();if(!results.length)throw Error('Ville introuvable');
+  const coords={lat:Number(results[0].lat),lon:Number(results[0].lon)};
+  try{localStorage.setItem(key,JSON.stringify({coords,at:Date.now()}));}catch{}
+  return coords;
+}
+async function fromOpenData(kind,lat,lon){
+  const tag=kind==='hotels'?'["tourism"~"^(hotel|motel|guest_house|hostel|apartment|resort)$"]':'["amenity"~"^(restaurant|cafe)$"]';
+  const query='[out:json][timeout:17];(nwr'+tag+'(around:5500,'+lat.toFixed(5)+','+lon.toFixed(5)+'););out center 130;';
+  const hosts=['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter'];
+  let error;
+  for(const host of hosts){
+    try{
+      const response=await fetch(host+'?data='+encodeURIComponent(query));
+      if(!response.ok)throw Error('Source indisponible');
+      const data=await response.json();
+      return {places:(data.elements||[]).map(el=>{
+        const t=el.tags||{};if(!t.name)return null;
+        const photo=t.image||t['image:0']||t.wikimedia_commons||'';
+        let image='';
+        if(/^https:\/\//i.test(photo))image=photo;
+        else if(/^(File:|Image:)/i.test(photo))image='https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(photo.replace(/^(File:|Image:)/i,''));
+        let website='';try{const u=new URL(t.website||t['contact:website']||t.url||'');if(isUrl(u.href))website=u.href;}catch{}
+        return {id:el.type+'/'+el.id,name:t.name,lat:el.lat||el.center?.lat,lon:el.lon||el.center?.lon,photo:image,website,
+          description:[t.description,t.cuisine?'Cuisine : '+t.cuisine.replace(/;/g,', '):'',t.stars?'Catégorie : '+t.stars+' étoiles':''].filter(Boolean).join(' · '),
+          cuisine:t.cuisine||'',stars:t.stars||'',price:t['price:range']||t.price_range||null,source:'OpenStreetMap',sourceUrl:'https://www.openstreetmap.org/'+el.type+'/'+el.id};
+      }).filter(Boolean),source:'OpenStreetMap'};
+    }catch(e){error=e;}
+  }
+  throw error||Error('Recherche des lieux indisponible');
+}
+async function fetchPlaces(kind,coords){
+  const key=memoryKey(kind,coords.lat,coords.lon);
+  const cached=lookupCache.get(key);
+  if(cached&&Date.now()-cached.at<600000)return cached.data;
+  let result;
+  try{
+    const c=new AbortController();const timeout=setTimeout(()=>c.abort(),16000);
+    try{
+      const response=await fetch('/api/travel-search?kind='+kind+'&lat='+coords.lat+'&lon='+coords.lon,{signal:c.signal,headers:{'Accept':'application/json'}});
+      if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))throw Error('API indisponible');
+      result=await response.json();
+      if(!Array.isArray(result.places))throw Error('Réponse invalide');
+    }finally{clearTimeout(timeout);}
+  }catch{result=await fromOpenData(kind,coords.lat,coords.lon);}
+  lookupCache.set(key,{at:Date.now(),data:result});return result;
+}
+function externalLinks(box,kind,city){
+  const section=document.createElement('div');section.className='escale-discovery-platforms';
+  if(kind==='hotels'){
+    const urls=stayLinks(city);
+    for(const entry of urls)section.append(actionLink(entry[0],entry[1]));
+  }else{
+    section.append(actionLink('TheFork','https://www.thefork.fr/search?city='+encodeURIComponent(city)));
+    section.append(actionLink('Google Maps','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('restaurants '+city)));
+  }
+  box.append(section);
+}
+async function searchPlaces({kind,city,question='',budget=0,style='',target}){
+  if(!target)return;
+  const requestId=String(Date.now())+Math.random();
+  target.dataset.requestId=requestId;target.replaceChildren();
+  say(target,'Recherche d’adresses réelles autour de '+city+'…','escale-discovery-note');
+  try{
+    const coords=await coordinatesFor(city);
+    const data=await fetchPlaces(kind,coords);
+    if(target.dataset.requestId!==requestId)return;
+    target.replaceChildren();
+    const available=data.places.filter(p=>matchesLimit(p,budget));
+    const phrase=[question,style].filter(Boolean).join(' ');
+    available.sort((a,b)=>score(b,phrase)-score(a,phrase));
+    const found=available.slice(0,20);
+    const title=document.createElement('h3');title.className='escale-discovery-title';
+    title.textContent=(kind==='hotels'?'Hébergements':'Restaurants')+' à '+city+' · '+found.length+' adresses';target.append(title);
+    say(target,'Résultats issus d’OpenStreetMap. Les fiches ne confirment ni les tarifs, ni les notes clients, ni les disponibilités. Ouvre Booking, Hotels.com ou TheFork pour les vérifier avant de réserver.','escale-discovery-note');
+    if(budget)say(target,'Budget recherché : '+euro(budget)+(kind==='hotels'?' par nuit':' par personne')+'. Les adresses sans tarif connu restent visibles et doivent être vérifiées.','escale-discovery-budget');
+    if(!found.length)say(target,'Aucune adresse référencée pour cette recherche. Essaie une ville plus proche ou consulte les plateformes directement.');
+    const grid=document.createElement('div');grid.className='escale-discovery-grid';
+    for(const item of found)grid.append(cardFor(item,kind,city,budget));
+    target.append(grid);externalLinks(target,kind,city);
+    if(target.id==='assistant-results'){
+      const advisor=document.createElement('div');advisor.className='escale-advice';
+      const detailed=phrase.trim()?'Critères pris en compte : '+phrase.slice(0,200)+'. ':'';
+      advisor.textContent='Assistant Escale — '+detailed+'Les adresses sont classées selon leur correspondance avec tes goûts, et selon les informations publiques disponibles. Tu peux modifier tes critères et relancer la recherche.';
+      target.insertBefore(advisor,grid);
+      enrichAdvice(advisor,{city,kind,question:phrase,budget,places:found.slice(0,8)});
+    }
+  }catch(error){
+    if(target.dataset.requestId!==requestId)return;
+    target.replaceChildren();
+    say(target,'La recherche connectée est momentanément indisponible : '+(error.message||'source externe inaccessible')+'. Les plateformes ci-dessous restent accessibles.');
+    externalLinks(target,kind,city);
+  }
+}
+async function enrichAdvice(element,context){
+  // Conseils génératifs facultatifs : activés uniquement si une clé est configurée côté serveur.
+  try{
+    const response=await fetch('/api/travel-advisor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(context)});
+    if(!response.ok)return;
+    const data=await response.json();
+    if(data?.mode==='ai'&&data.advice)element.textContent=data.advice;
+  }catch{}
+}
+window.searchTravelPlaces=function(kind){
+  const hotels=kind==='hotels';
+  const city=String(currentTrip.city||'Nice');
+  const budget=Number($el(hotels?'hotel-budget':'restaurant-budget')?.value)||0;
+  const style=$el(hotels?'hotel-taste':'restaurant-taste')?.value||'';
+  return searchPlaces({kind,city,budget,style,target:$el(hotels?'discovery-hotel-results':'discovery-resto-results')});
+};
+window.runSmartTravelSearch=function(form){
+  const question=form.elements.question.value.trim();
+  const city=form.elements.city.value.trim()||currentTrip.city;
+  const kind=form.elements.kind.value==='hotels'?'hotels':'restaurants';
+  let budget=Number(form.elements.budget.value)||0;
+  if(!budget){const match=question.match(/(\d+(?:[,.]\d+)?)\s*(?:€|euros?)/i);if(match)budget=Number(match[1].replace(',','.'));}
+  const style=form.elements.style.value||'';
+  return searchPlaces({kind,city,question,budget,style,target:$el('assistant-results')});
+};
+})();
