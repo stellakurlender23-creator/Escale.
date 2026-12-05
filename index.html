@@ -194,6 +194,12 @@
     .escale-result-card{border:1px solid var(--line);background:var(--surface);border-radius:17px;overflow:hidden;min-width:0;box-shadow:0 6px 21px rgba(58,41,43,.035)}
     .escale-result-media{aspect-ratio:16/9;width:100%;background:var(--surface-soft);color:var(--lilac-dark);display:grid;place-items:center;overflow:hidden}
     .escale-result-media img{width:100%;height:100%;object-fit:cover}
+    .escale-result-media{position:relative}
+    .escale-photo-credit{position:absolute;bottom:9px;left:9px;right:9px;width:max-content;max-width:calc(100% - 18px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(22,28,30,.76);color:#fff;font-size:.61rem;font-weight:450;border-radius:20px;padding:5px 9px;text-decoration:none;backdrop-filter:blur(8px)}
+    .escale-photo-credit:hover{text-decoration:underline}
+    .escale-photo-placeholder{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:var(--muted);font-size:.76rem;letter-spacing:.01em}
+    .escale-result-card{transition:transform .18s ease,box-shadow .18s ease}
+    @media(hover:hover){.escale-result-card:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(58,41,43,.08)}}
     .escale-result-body{padding:16px}
     .escale-result-body h3{font:500 1.22rem Georgia,serif;line-height:1.3;color:var(--ink)}
     .escale-result-description{font-size:.8rem;color:var(--muted);line-height:1.5;margin:10px 0}
@@ -825,6 +831,6 @@ Réserver sur Booking|Book on Booking`.split('\n').map(line=>line.split('|')));
       status.textContent='Montant enregistré.';
     }
   </script>
-<script src="travel-discovery.js?v=20261205c"></script>
+<script src="travel-discovery.js?v=20261205photos"></script>
 </body>
 </html>
