@@ -28,11 +28,11 @@ module.exports=async function handler(req,res){
   const clauses=term
     ?base+'["cuisine"~"'+term+'",i]'+around+';'+base+'["name"~"'+term+'",i]'+around+';'
     :base+around+';';
-  const query='[out:json][timeout:17];('+clauses+');out center 130;';
+  const query='[out:json][timeout:9];('+clauses+');out center 100;';
   let lastError;
-  for(const endpoint of sources){
+  const attempts=sources.map(async endpoint=>{
     const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),19000);
+    const timeout=setTimeout(()=>controller.abort(),11000);
     try {
       const response=await fetch(endpoint+'?data='+encodeURIComponent(query),{signal:controller.signal,headers:{'Accept':'application/json','User-Agent':'Escale-Travel-Discovery/1.0 (travel search)'}});
       if(!response.ok)throw Error('La source des lieux ne répond pas ('+response.status+').');
@@ -55,8 +55,10 @@ module.exports=async function handler(req,res){
       const result={places:[...unique.values()],source:'OpenStreetMap',checkedAt:new Date().toISOString(),pricingAvailable:false,availabilityAvailable:false};
       store.set(key,{at:Date.now(),data:result});
       if(store.size>100)store.delete(store.keys().next().value);
-      res.status(200).json(result);return;
-    } catch(e){lastError=e;}finally{clearTimeout(timeout);}
-  }
+      return result;
+    } finally{clearTimeout(timeout);}
+  });
+  try{const result=await Promise.any(attempts);res.status(200).json(result);return;}catch(e){lastError=e;}
+  
   res.status(503).json({error:'Recherche temporairement indisponible',detail:String(lastError?.message||'')});
 };
