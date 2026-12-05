@@ -1,0 +1,53 @@
+'use strict';
+// Catalogue vivant des lieux via OpenStreetMap/Overpass.
+// Ne fournit pas de tarifs, notes de clients ou disponibilités non vérifiés.
+const sources=[
+  'https://overpass.private.coffee/api/interpreter',
+  'https://overpass-api.de/api/interpreter'
+];
+const store=new Map();
+module.exports=async function handler(req,res){
+  if(req.method!=='GET'){res.status(405).json({error:'Méthode non autorisée'});return;}
+  const lat=Number(req.query.lat),lon=Number(req.query.lon);
+  const kind=req.query.kind==='restaurants'?'restaurants':req.query.kind==='hotels'?'hotels':null;
+  if(!Number.isFinite(lat)||Math.abs(lat)>90||!Number.isFinite(lon)||Math.abs(lon)>180||!kind){
+    res.status(400).json({error:'Localisation ou catégorie invalide'});return;
+  }
+  const radius=Math.min(8000,Math.max(1000,Number(req.query.radius)||5500));
+  const key=[lat.toFixed(2),lon.toFixed(2),kind,radius].join(':');
+  const cached=store.get(key);
+  res.setHeader('Cache-Control','public, s-maxage=600, stale-while-revalidate=1800');
+  if(cached&&Date.now()-cached.at<600000){res.status(200).json(cached.data);return;}
+  const tag=kind==='hotels'?'["tourism"~"^(hotel|motel|guest_house|hostel|apartment|resort)$"]':'["amenity"~"^(restaurant|cafe)$"]';
+  const query='[out:json][timeout:17];(nwr'+tag+'(around:'+radius+','+lat.toFixed(5)+','+lon.toFixed(5)+'););out center 130;';
+  let lastError;
+  for(const endpoint of sources){
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),19000);
+    try {
+      const response=await fetch(endpoint+'?data='+encodeURIComponent(query),{signal:controller.signal,headers:{'Accept':'application/json','User-Agent':'Escale-Travel-Discovery/1.0 (travel search)'}});
+      if(!response.ok)throw Error('La source des lieux ne répond pas ('+response.status+').');
+      const data=await response.json();
+      const places=(data.elements||[]).map(el=>{
+        const t=el.tags||{},lat=el.lat??el.center?.lat,lon=el.lon??el.center?.lon;
+        if(!t.name||!Number.isFinite(lat)||!Number.isFinite(lon))return null;
+        const photo=t.image||t['image:0']||t.wikimedia_commons||'';
+        let image='';
+        if(/^https:\/\//i.test(photo))image=photo;
+        else if(/^(File:|Image:)/i.test(photo))image='https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(photo.replace(/^(File:|Image:)/i,''));
+        let website='';
+        try {const u=new URL(t.website||t['contact:website']||t.url||'');if(['http:','https:'].includes(u.protocol))website=u.href;}catch{}
+        const description=[t.description,t.cuisine?'Cuisine : '+t.cuisine.replace(/;/g,', '):'',t.stars?'Catégorie : '+t.stars+' étoiles':'',t['addr:street']?[t['addr:housenumber'],t['addr:street']].filter(Boolean).join(' '):''].filter(Boolean).join(' · ');
+        const price=(t['price:range']||t['price_range']||'').trim();
+        return {id:el.type+'/'+el.id,name:t.name,lat,lon,photo:image,website,description,cuisine:t.cuisine||'',stars:t.stars||'',price:price||null,source:'OpenStreetMap',sourceUrl:'https://www.openstreetmap.org/'+el.type+'/'+el.id};
+      }).filter(Boolean);
+      const unique=new Map();
+      for(const p of places){const key=p.name.toLocaleLowerCase().trim()+'|'+p.lat.toFixed(3)+'|'+p.lon.toFixed(3);if(!unique.has(key))unique.set(key,p);}
+      const result={places:[...unique.values()],source:'OpenStreetMap',checkedAt:new Date().toISOString(),pricingAvailable:false,availabilityAvailable:false};
+      store.set(key,{at:Date.now(),data:result});
+      if(store.size>100)store.delete(store.keys().next().value);
+      res.status(200).json(result);return;
+    } catch(e){lastError=e;}finally{clearTimeout(timeout);}
+  }
+  res.status(503).json({error:'Recherche temporairement indisponible',detail:String(lastError?.message||'')});
+};
