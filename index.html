@@ -3,16 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#b7a0d9">
+  <meta name="theme-color" content="#B3856C">
   <meta name="description" content="Escale, votre espace pour préparer, organiser et vivre vos voyages.">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="escale-icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="escale-apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="escale-icon-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Escale">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <title>Escale — plateforme de voyage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root { --bg:#f7f3ee; --surface:#fffdfa; --surface-soft:#efe8e1; --ink:#2f2935; --muted:#756d78; --line:#e4dcd7; --lilac:#b7a0d9; --lilac-dark:#775695; --beige:#dbc8b8; --green:#62836d; --shadow:0 18px 45px rgba(82,63,93,.08); }
     body.dark-mode { --bg:#201d25; --surface:#2c2832; --surface-soft:#37313e; --ink:#f5eff8; --muted:#c0b6c5; --line:#494151; --lilac:#c8a8eb; --lilac-dark:#eadbfb; --beige:#675b67; --shadow:0 18px 45px rgba(0,0,0,.2); }
@@ -96,6 +99,26 @@
     footer { color:var(--muted); font-size:.78rem; margin-top:24px; }
     @media (max-width:850px) { aside { width:84px; flex-basis:84px; padding:18px 9px; align-items:center; } .brand { padding:0; text-align:center; } .brand-name { font-size:1.45rem; } .brand-note,.side-footer,nav button span { display:none; } nav { width:100%; } nav button { text-align:center; padding:12px 4px; font-size:.72rem; } nav button.active { box-shadow:inset 0 -3px var(--lilac-dark); } .intro { grid-template-columns:1fr; } .feature-grid { grid-template-columns:1fr; } .split { grid-template-columns:1fr; } }
     @media (max-width:600px) { .app-shell { display:block; } aside { position:fixed; bottom:0; left:0; right:0; width:100%; height:68px; padding:6px 8px; z-index:50; flex-direction:row; justify-content:center; border-right:0; border-top:1px solid var(--line); } .brand,.side-footer { display:none; } nav { flex-direction:row; justify-content:space-around; gap:2px; } nav button { flex:1; font-size:.65rem; } main { padding-bottom:68px; } header { height:70px; padding:14px 18px; } .header-title { font-size:.9rem; } .quiet-btn { padding:8px; font-size:.7rem; } .content { padding:20px 16px 34px; } .hero h1 { font-size:2.5rem; } .form-grid { grid-template-columns:1fr; } #map { min-height:360px; } }
+  
+    :root{--bg:#f8f3ee;--surface:#fffdfa;--surface-soft:#f1e7de;--ink:#2b211b;--muted:#715e53;--line:#e6d8cc;--lilac:#b3856c;--lilac-dark:#80543d;--beige:#dcc3b0;--shadow:0 12px 35px #61453212}
+    body.dark-mode{--bg:#211b18;--surface:#2e2420;--surface-soft:#3c2f28;--ink:#fff5ee;--muted:#dfc7b9;--line:#58433a;--lilac:#d3a68e;--lilac-dark:#f1c8b3;--beige:#634735}
+    body{font-family:'Plus Jakarta Sans',sans-serif}
+    .brand-name,.hero h1,.header-title,.panel h2,.feature-card h3{font-family:'Playfair Display',Georgia,serif}
+    .hero{background:linear-gradient(125deg,var(--surface) 30%,var(--surface-soft));border-radius:24px}
+    .escale-identity{display:flex;align-items:center;gap:12px;min-width:0}
+    .travel-mark{width:42px;height:42px;color:var(--lilac-dark);flex:none}
+    .travel-needle{transform-origin:32px 32px;animation:travel-unfold 900ms cubic-bezier(.2,.8,.2,1) both}
+    @keyframes travel-unfold{from{transform:rotate(-85deg) scale(.5);opacity:.2}to{transform:rotate(0) scale(1);opacity:1}}
+    nav button.active{box-shadow:inset 2px 0 var(--lilac-dark)}
+    @media(max-width:850px){nav button span{display:inline}}
+    @media(max-width:600px){
+      header{height:auto;min-height:64px;padding:8px 12px;gap:6px}
+      .header-title{display:none}.escale-identity{gap:5px}.travel-mark{width:33px;height:33px}
+      aside{height:auto;min-height:68px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+      nav button{min-height:44px;font-size:clamp(.53rem,2.1vw,.72rem);padding:4px 1px}
+      nav button.active{box-shadow:inset 0 -2px var(--lilac-dark)}
+    }
+    @media(prefers-reduced-motion:reduce){.travel-needle{animation:none}}
   </style>
 </head>
 <body onload="initUserLocation()">
@@ -121,7 +144,7 @@
     </aside>
     <main>
       <header>
-        <div><div class="eyebrow">Escale</div><div class="header-title">Tout votre voyage, au même endroit.</div></div>
+        <div class="escale-identity"><svg class="travel-mark" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="21" opacity=".45"/><path d="M32 6v5m26 21h-5M32 58v-5M6 32h5"/><g class="travel-needle"><path d="m43 21-7 15-15 7 7-15z"/><path d="m43 21-7 15-8-8z" fill="currentColor"/></g></svg><div><div class="eyebrow">Escale</div><div class="header-title">Tout votre voyage, au même endroit.</div></div></div>
         <div class="header-actions"><button class="quiet-btn" onclick="toggleTheme()" id="theme-toggle">Mode sombre</button><button class="quiet-btn" onclick="toggleLanguage()" id="lang-toggle">English</button><button class="avatar" id="user-initial" aria-label="Ouvrir le profil">S</button></div>
       </header>
 
@@ -157,7 +180,7 @@
     function toggleTheme(){ isDarkMode=!isDarkMode; document.body.classList.toggle('dark-mode',isDarkMode); $('theme-toggle').textContent=isDarkMode?'Mode clair':'Mode sombre'; }
     function toggleLanguage(){ currentLang=currentLang==='fr'?'en':'fr'; $('lang-toggle').textContent=currentLang==='fr'?'English':'Français'; document.documentElement.lang=currentLang; }
     function toggleMusic(){ const audio=$('bg-music'),btn=$('music-btn'); if(isPlaying){audio.pause();btn.textContent='Écouter';}else{audio.play().catch(()=>{});btn.textContent='Mettre en pause';} isPlaying=!isPlaying; }
-    function switchTab(tabName){ document.querySelectorAll('.content').forEach(el=>el.classList.remove('active')); document.querySelectorAll('nav button').forEach(el=>el.classList.remove('active')); $('tab-'+tabName).classList.add('active'); const ids={accueil:'nav-home',nouveau:'nav-trip',carte:'nav-map',restaurants:'nav-resto',plan:'nav-todo',profil:'nav-profile'}; $(ids[tabName]).classList.add('active'); if(tabName==='carte'){setTimeout(()=>{if(!map){map=L.map('map').setView([currentTrip.lat,currentTrip.lng],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'OpenStreetMap'}).addTo(map);}else map.setView([currentTrip.lat,currentTrip.lng],13);generateBookingHotels();map.invalidateSize();},150);} if(tabName==='restaurants')loadTheForkRestaurants(); }
+    function switchTab(tabName){ const needle=document.querySelector('.travel-needle'); needle?.getAnimations?.().forEach(animation=>{animation.currentTime=0;animation.play();}); document.querySelectorAll('.content').forEach(el=>el.classList.remove('active')); document.querySelectorAll('nav button').forEach(el=>el.classList.remove('active')); $('tab-'+tabName).classList.add('active'); const ids={accueil:'nav-home',nouveau:'nav-trip',carte:'nav-map',restaurants:'nav-resto',plan:'nav-todo',profil:'nav-profile'}; $(ids[tabName]).classList.add('active'); if(tabName==='carte'){setTimeout(()=>{if(!map){map=L.map('map').setView([currentTrip.lat,currentTrip.lng],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'OpenStreetMap'}).addTo(map);}else map.setView([currentTrip.lat,currentTrip.lng],13);generateBookingHotels();map.invalidateSize();},150);} if(tabName==='restaurants')loadTheForkRestaurants(); }
     function loadTheForkRestaurants(){ const list=$('restaurants-list'); $('resto-guide-title').textContent=`Guide TheFork à ${currentTrip.city}`; $('resto-filter-info').textContent=`Préférence : ${userProfile.diet} · ${currentTrip.travelers} voyageurs`; const restos=[{name:`Le Gourmet de ${currentTrip.city}`,type:'Gastronomique',rating:'4,9',diet:'Gastronomique',dist:'Centre-ville'},{name:'Green Garden Bio et Local',type:'Végétarien',rating:'4,8',diet:'Végétarien',dist:'Quartier historique'},{name:'Pure Kitchen',type:'Sans gluten',rating:'4,7',diet:'Sans gluten',dist:'Proche du centre'},{name:'Le Medina Palace',type:'Cuisine halal',rating:'4,9',diet:'Halal',dist:'Centre-ville'},{name:'Maison Kasher',type:'Cuisine kasher',rating:'4,8',diet:'Kasher',dist:'Quartier central'},{name:`Bistrot du Coin à ${currentTrip.city}`,type:'Brasserie',rating:'4,6',diet:'Tous',dist:'Vue panoramique'}]; const filtered=restos.filter(r=>userProfile.diet==='Tous'||r.diet===userProfile.diet); const url=`https://www.thefork.fr/search?city=${encodeURIComponent(currentTrip.city)}`; list.innerHTML=`<a href="${url}" target="_blank" class="btn" style="display:block;text-align:center;text-decoration:none">Rechercher sur TheFork</a>`+filtered.map(r=>`<div class="list-item"><div><strong>${r.name}</strong><p>${r.type} · ${r.dist} · Note ${r.rating}</p></div><a href="${url}" target="_blank">Réserver</a></div>`).join(''); }
     function generateBookingHotels(){ if(!map)return; if(markersLayer)map.removeLayer(markersLayer); markersLayer=L.layerGroup().addTo(map); const url=`https://www.booking.com/searchresults.fr.html?ss=${encodeURIComponent(currentTrip.city)}&group_adults=${currentTrip.travelers}`; L.marker([currentTrip.lat,currentTrip.lng]).addTo(markersLayer).bindPopup(`<strong>${currentTrip.city}</strong>`).openPopup(); $('booking-section-title').textContent=`Disponibilités à ${currentTrip.city}`; $('booking-container').innerHTML=`<a href="${url}" target="_blank" class="btn" style="display:block;text-align:center;text-decoration:none;background:#d8c4f0">Voir les disponibilités Booking</a>`; [{dLat:.008,dLng:.006,name:'Grand Hôtel et Spa',price:'180 € par nuit',rating:'4,9'},{dLat:-.006,dLng:.009,name:'Design Loft',price:'110 € par nuit',rating:'4,8'},{dLat:.005,dLng:-.008,name:'Boutique Hôtel',price:'140 € par nuit',rating:'4,7'}].forEach(h=>L.marker([currentTrip.lat+h.dLat,currentTrip.lng+h.dLng]).addTo(markersLayer).bindPopup(`<strong>${h.name}</strong><br>Note ${h.rating}<br>${h.price}<br><br><a href="${url}" target="_blank">Réserver sur Booking</a>`)); }
     function updateProfile(){ userProfile={name:$('user-name-input').value||'Stella',age:$('user-age-input').value,travelStyle:$('user-travel-style').value,diet:$('user-diet').value}; $('user-initial').textContent=userProfile.name.charAt(0).toUpperCase(); loadTheForkRestaurants(); alert('Profil enregistré.'); }
