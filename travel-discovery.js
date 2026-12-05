@@ -96,6 +96,10 @@ function score(item,text){
   if(item.stars&&Number(item.stars)>=4&&/luxe|haut de gamme|prestige/i.test(text))score+=7;
   return score;
 }
+function knownPrice(item){
+  const found=String(item.price||'').match(/(?:€\s*(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?)\s*€)/);
+  return found?Number((found[1]||found[2]).replace(',','.')):Infinity;
+}
 function matchesLimit(item,max){
   if(!max)return true;
   const price=String(item.price||'');
@@ -178,8 +182,12 @@ async function searchPlaces({kind,city,question='',budget=0,style='',target}){
     if(target.dataset.requestId!==requestId)return;
     target.replaceChildren();
     const available=data.places.filter(p=>matchesLimit(p,budget));
-    const phrase=[question,style].filter(Boolean).join(' ');
-    available.sort((a,b)=>score(b,phrase)-score(a,phrase));
+    const phrase=[question,style,kind==='restaurants'?userProfile.diet||'':''].filter(Boolean).join(' ');
+    const sortId=kind==='hotels'?'hotel-discovery-sort':'restaurant-discovery-sort';
+    const sort=$el(sortId)?.value||'relevance';
+    if(sort==='price')available.sort((a,b)=>knownPrice(a)-knownPrice(b)||score(b,phrase)-score(a,phrase));
+    else if(sort==='photo')available.sort((a,b)=>Number(Boolean(b.photo))-Number(Boolean(a.photo))||score(b,phrase)-score(a,phrase));
+    else available.sort((a,b)=>score(b,phrase)-score(a,phrase));
     const found=available.slice(0,20);
     const title=document.createElement('h3');title.className='escale-discovery-title';
     title.textContent=(kind==='hotels'?'Hébergements':'Restaurants')+' à '+city+' · '+found.length+' adresses';target.append(title);
