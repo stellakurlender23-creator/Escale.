@@ -137,7 +137,7 @@ async function fromOpenData(kind,lat,lon){
         else if(/^(File:|Image:)/i.test(photo))image='https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(photo.replace(/^(File:|Image:)/i,''));
         let website='';try{const u=new URL(t.website||t['contact:website']||t.url||'');if(isUrl(u.href))website=u.href;}catch{}
         return {id:el.type+'/'+el.id,name:t.name,lat:el.lat||el.center?.lat,lon:el.lon||el.center?.lon,photo:image,website,
-          description:[t.description,t.cuisine?'Cuisine : '+t.cuisine.replace(/;/g,', '):'',t.stars?'Catégorie : '+t.stars+' étoiles':''].filter(Boolean).join(' · '),
+          description:[t.description,t.cuisine?'Cuisine : '+t.cuisine.replace(/;/g,', '):'',t.stars?'Catégorie : '+t.stars+' étoiles':'',t['diet:vegetarian']==='yes'?'Options végétariennes':'',t['diet:vegan']==='yes'?'Options véganes':'',t['diet:halal']==='yes'?'Options halal':'',t['diet:kosher']==='yes'?'Options kasher':'',t.spa==='yes'?'Spa':'',t.swimming_pool==='yes'?'Piscine':''].filter(Boolean).join(' · '),
           cuisine:t.cuisine||'',stars:t.stars||'',price:t['price:range']||t.price_range||null,source:'OpenStreetMap',sourceUrl:'https://www.openstreetmap.org/'+el.type+'/'+el.id};
       }).filter(Boolean),source:'OpenStreetMap'};
     }catch(e){error=e;}
