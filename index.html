@@ -146,8 +146,8 @@
     @keyframes compass-sway{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(22deg)}}
     @keyframes compass-unfold-loop{0%,100%{transform:rotate(var(--closed))}50%{transform:rotate(var(--spread))}}
     @media(prefers-reduced-motion:no-preference){
-      body:is([data-escale-tab="accueil"],[data-escale-tab="nouveau"]) .compass-pointer{animation:compass-sway 5s ease-in-out infinite}
-      body:is([data-escale-tab="accueil"],[data-escale-tab="nouveau"]) .compass-leaf{--closed:calc(var(--spread)*(.22 + var(--opening,0)*.55));animation:compass-unfold-loop 5s ease-in-out infinite}
+      .escale-identity .compass-pointer{animation:compass-sway 5s ease-in-out infinite}
+      .escale-identity .compass-leaf{--closed:calc(var(--spread)*(.22 + var(--opening,0)*.55));animation:compass-unfold-loop 5s ease-in-out infinite}
     }
     @media(min-width:700px) and (min-height:500px){:root{--dock-button:90px;--dock-icon:36px}.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(orientation:landscape) and (max-height:500px){:root{--dock-button:60px;--dock-icon:26px}.content{padding-top:14px}.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
