@@ -1,7 +1,7 @@
 /* Escale — recherche de lieux reliée aux données ouvertes, sans faux prix. */
 (function(){
 'use strict';
-const lookupCache=new Map();
+const lookupCache=new Map();const pendingPlaces=new Map();
 const $el=id=>document.getElementById(id);
 const isUrl=url=>{try{return /^https?:$/.test(new URL(url).protocol);}catch{return false;}};
 const euro=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(n);
@@ -101,6 +101,15 @@ function venuePhoto(picture,item,kind,city){
   }else load();
 }
 
+function openVenue(card){
+  const panel=document.createElement('div');panel.className='escale-venue-detail';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
+  const bar=document.createElement('header');const back=document.createElement('button');back.textContent='‹  Retour aux résultats';back.type='button';bar.append(back);panel.append(bar);
+  const detail=card.cloneNode(true);detail.querySelectorAll('button').forEach(b=>b.remove());detail.querySelectorAll('img').forEach(i=>i.loading='eager');panel.append(detail);
+  const previous=document.body.style.overflow;document.body.style.overflow='hidden';document.body.append(panel);
+  const close=()=>{panel.remove();document.body.style.overflow=previous;window.removeEventListener('popstate',close);};
+  history.pushState({escaleVenue:true},'');window.addEventListener('popstate',close,{once:true});back.onclick=()=>history.back();
+  let x=0,y=0;panel.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY;},{passive:true});panel.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(Math.abs(t.clientX-x)>85&&Math.abs(t.clientY-y)<45){e.stopPropagation();history.back();}},{passive:true});
+}
 function cardFor(item,kind,city,budget){
   const card=document.createElement('article');card.className='escale-result-card';
   const picture=document.createElement('div');picture.className='escale-result-media';
@@ -141,7 +150,7 @@ function cardFor(item,kind,city,budget){
   links.append(actionLink('Photos et avis', 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(item.name+' '+city)));
   if(item.website&&isUrl(item.website))links.append(actionLink('Site officiel',item.website));
   const source=document.createElement('a');source.href=item.sourceUrl;source.target='_blank';source.rel='noopener noreferrer';source.className='escale-source';source.textContent='Fiche OpenStreetMap';
-  body.append(links,source);card.append(picture,body);return card;
+  body.append(links,source);card.append(picture,body);const open=document.createElement('button');open.type='button';open.className='escale-result-save';open.textContent='Voir la fiche';open.onclick=()=>openVenue(card);body.prepend(open);picture.onclick=e=>{if(!e.target.closest('a'))openVenue(card);};return card;
 }
 function words(text){
   return String(text||'').toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(w=>w.length>=4&&![
@@ -214,7 +223,8 @@ async function fetchPlaces(kind,coords,term=''){
   const key=memoryKey(kind,coords.lat,coords.lon,term);
   const cached=lookupCache.get(key);
   if(cached&&Date.now()-cached.at<600000)return cached.data;
-  let result;
+  if(pendingPlaces.has(key))return pendingPlaces.get(key);
+  const task=(async()=>{let result;
   try{
     const c=new AbortController();const timeout=setTimeout(()=>c.abort(),25000);
     try{
@@ -224,7 +234,7 @@ async function fetchPlaces(kind,coords,term=''){
       if(!Array.isArray(result.places))throw Error('Réponse invalide');
     }finally{clearTimeout(timeout);}
   }catch{result=await fromOpenData(kind,coords.lat,coords.lon,term);}
-  lookupCache.set(key,{at:Date.now(),data:result});return result;
+  lookupCache.set(key,{at:Date.now(),data:result});return result;})();pendingPlaces.set(key,task);try{return await task;}finally{pendingPlaces.delete(key);}
 }
 function externalLinks(box,kind,city){
   const section=document.createElement('div');section.className='escale-discovery-platforms';
