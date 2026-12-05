@@ -157,6 +157,7 @@
     .account-popover strong{display:block;overflow-wrap:anywhere;margin-bottom:8px}.account-popover button{width:100%;text-align:left;min-height:44px}
     .avatar{overflow:hidden;flex:none}.avatar img{width:100%;height:100%;object-fit:cover}.account-photo-row{display:flex;align-items:center;gap:14px}.account-photo-row #profile-avatar{width:68px;height:68px}
     .account-photo-row>div:last-child{min-width:0}.account-photo-row input{max-width:100%}#account-session{margin-top:8px;min-height:44px}
+  .trip-favorite{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.trip-favorite a{overflow-wrap:anywhere;color:var(--lilac-dark)}#trip-editor{scroll-margin-top:100px}
   </style>
 </head>
 <body data-escale-tab="accueil" onload="initUserLocation()">
@@ -192,7 +193,10 @@
         <footer>Les recherches externes s’ouvrent sur les plateformes partenaires. Escale ne modifie aucune réservation.</footer>
       </section>
 
-      <section id="tab-nouveau" class="content"><div class="panel"><div class="eyebrow">Nouvelle escale</div><h2>Préparer un voyage</h2><p>Entrez une destination partout dans le monde, puis retrouvez-la sur la carte et dans vos recherches.</p><div class="form-grid"><div><label for="world-destination">Destination</label><input type="text" id="world-destination" placeholder="Paris, Kyoto, Costa Rica" value="Nice"></div><div><label for="trip-travelers">Voyageurs</label><input type="number" id="trip-travelers" value="2" min="1" max="10"></div></div><label for="trip-dates">Dates du séjour</label><input type="text" id="trip-dates" value="10 au 20 juillet 2026"><button class="btn" onclick="searchWorldDestination()">Rechercher cette destination</button></div></section>
+      <section id="tab-nouveau" class="content"><div class="panel"><div class="section-heading"><h2>Mes voyages</h2><button class="quiet-btn" onclick="newTrip()">Nouveau voyage</button></div><label for="trip-picker">Voyage sélectionné</label><select id="trip-picker" onchange="pickTrip(this.value)"></select><p id="trip-feedback" role="status"></p></div>
+        <div class="split"><div class="panel"><h3>Hôtels favoris</h3><div id="trip-hotels"></div><button class="quiet-btn" onclick="switchTab('carte')">Voir les hôtels</button></div><div class="panel"><h3>Restaurants favoris</h3><div id="trip-restaurants"></div><button class="quiet-btn" onclick="switchTab('restaurants')">Voir les restaurants</button></div></div>
+        <div class="panel"><h3>Ajouter un favori</h3><form onsubmit="event.preventDefault();addTripFavorite(this)"><label for="favorite-kind">Catégorie</label><select id="favorite-kind" name="kind"><option value="hotels">Hôtel</option><option value="restaurants">Restaurant</option></select><label for="favorite-name">Nom du lieu</label><input id="favorite-name" name="place" maxlength="100" required><label for="favorite-url">Lien Booking, TheFork ou autre (facultatif)</label><input id="favorite-url" name="link" type="url" maxlength="1500" placeholder="https://"><button class="btn">Ajouter aux favoris</button></form></div>
+        <div class="panel" id="trip-editor"><div class="eyebrow">Nouvelle escale</div><h2>Préparer un voyage</h2><p>Entrez une destination partout dans le monde, puis retrouvez-la sur la carte et dans vos recherches.</p><div class="form-grid"><div><label for="world-destination">Destination</label><input type="text" id="world-destination" placeholder="Paris, Kyoto, Costa Rica" value="Nice"></div><div><label for="trip-travelers">Voyageurs</label><input type="number" id="trip-travelers" value="2" min="1" max="10"></div></div><label for="trip-dates">Dates du séjour</label><input type="text" id="trip-dates" value="10 au 20 juillet 2026"><button class="btn" onclick="searchWorldDestination()">Enregistrer la destination</button></div></section>
 
       <section id="tab-carte" class="content"><div class="section-heading"><div><div class="eyebrow">Hébergement</div><h2>Hôtels et carte</h2></div><p id="booking-section-title">Préparez une recherche Booking.</p></div><div id="map"></div><div class="panel"><div id="booking-container"></div><div class="section-heading"><h2>Mes favoris</h2></div><ul id="favorites-list" class="list" style="list-style:none"><li class="empty">Aucun favori pour le moment.</li></ul></div></section>
 
@@ -222,8 +226,87 @@
       document.addEventListener('click',event=>{if(!event.target.closest('.account-menu')&&!$('account-popover').hidden)toggleAccountMenu();});
       document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('account-popover').hidden){toggleAccountMenu();$('user-initial').focus();}});
     });
-    const savedTrip=readLocal('escale-trip',null);
-    if(savedTrip)currentTrip=savedTrip;
+    const legacyTrip=readLocal('escale-trip',null);
+    const tripSeed={...(legacyTrip??currentTrip),id:'initial',hotels:[],restaurants:[]};
+    let tripBook=readLocal('escale-trip-book',{selectedId:'initial',trips:[tripSeed]});
+    let tripDraft=false;
+    const savedTrip=tripBook.trips.find(trip=>trip.id===tripBook.selectedId)??tripBook.trips[0];
+    currentTrip=savedTrip;
+    function saveTripBook(next){
+      try{localStorage.setItem('escale-trip-book',JSON.stringify(next));}
+      catch{$('trip-feedback').textContent=tr('Sauvegarde indisponible sur cet appareil.','Unable to save on this device.');return false;}
+      tripBook=next;
+      currentTrip=next.trips.find(trip=>trip.id===next.selectedId);
+      return true;
+    }
+    function renderTrips(){
+      $('trip-picker').replaceChildren(...tripBook.trips.map(trip=>{
+        const option=document.createElement('option');
+        option.value=trip.id;
+        option.textContent=[trip.city,trip.dates].filter(Boolean).join(' · ');
+        return option;
+      }));
+      $('trip-picker').value=currentTrip.id;
+      for(const kind of ['hotels','restaurants']){
+        const box=$('trip-'+kind);
+        box.replaceChildren();
+        const entries=currentTrip[kind];
+        if(!entries.length){box.textContent=tr('Aucun favori pour ce voyage.','No favorites for this trip.');continue;}
+        for(const entry of entries){
+          const line=document.createElement('div');
+          line.className='trip-favorite';
+          const title=document.createElement(entry.url?'a':'span');
+          title.textContent=entry.name;
+          if(entry.url){title.href=entry.url;title.target='_blank';title.rel='noopener noreferrer';}
+          const remove=document.createElement('button');
+          remove.className='quiet-btn';
+          remove.textContent=tr('Retirer','Remove');
+          remove.onclick=()=>updateTripFavorites(kind,entries.filter(item=>item!==entry));
+          line.append(title,remove);
+          box.append(line);
+        }
+      }
+    }
+    function pickTrip(id){
+      if(!tripBook.trips.some(trip=>trip.id===id)||!saveTripBook({...tripBook,selectedId:id}))return;
+      tripDraft=false;
+      $('world-destination').value=currentTrip.city;
+      $('trip-travelers').value=currentTrip.travelers;
+      $('trip-dates').value=currentTrip.dates;
+      $('trip-feedback').textContent='';
+      renderTrips();
+      updateTripSummary();
+    }
+    function newTrip(){
+      tripDraft=true;
+      $('world-destination').value='';
+      $('trip-travelers').value='1';
+      $('trip-dates').value='';
+      $('trip-feedback').textContent=tr('Renseigne la destination pour créer ton voyage.','Enter a destination to create your trip.');
+      $('trip-editor').scrollIntoView({block:'start'});
+      $('world-destination').focus();
+    }
+    function updateTripFavorites(kind,items){
+      const updated={...currentTrip,[kind]:items};
+      if(!saveTripBook({...tripBook,trips:tripBook.trips.map(trip=>trip.id===updated.id?updated:trip)}))return false;
+      renderTrips();
+      return true;
+    }
+    function addTripFavorite(form){
+      const name=form.elements.place.value.trim();
+      const link=form.elements.link.value.trim();
+      const kind=form.elements.kind.value;
+      if(!name||!['hotels','restaurants'].includes(kind))return;
+      let url='';
+      if(link){
+        try{const parsed=new URL(link);if(!['http:','https:'].includes(parsed.protocol))throw Error();url=parsed.href;}
+        catch{$('trip-feedback').textContent=tr('Ajoute un lien web valide.','Enter a valid website URL.');return;}
+      }
+      if(updateTripFavorites(kind,[...currentTrip[kind],{name,url}])){
+        form.reset();
+        $('trip-feedback').textContent=tr('Favori ajouté à '+currentTrip.city+'.','Favorite added to '+currentTrip.city+'.');
+      }
+    }
     let budget=readLocal('escale-budget',[]);
     const euro=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'});
     function drawBudget(){
@@ -260,7 +343,27 @@
     window.addEventListener('load',closeLaunchScreen);
     function initUserLocation(){ if(savedTrip||!navigator.geolocation){ updateTripSummary(); return; } navigator.geolocation.getCurrentPosition(position=>{ currentTrip.lat=position.coords.latitude; currentTrip.lng=position.coords.longitude; fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${currentTrip.lat}&lon=${currentTrip.lng}&zoom=10`).then(r=>r.json()).then(data=>{ currentTrip.city=data.address.city||data.address.town||data.address.village||data.address.state||'Ma position'; updateTripSummary(); }).catch(updateTripSummary); },updateTripSummary); }
     function updateTripSummary(){ $('current-trip-title').textContent=currentTrip.city; $('current-trip-details').textContent=`${currentTrip.travelers} ${tr('voyageurs','travelers')} · ${currentTrip.dates}`; }
-    function searchWorldDestination(){ const query=$('world-destination').value.trim(); if(!query){ alert('Veuillez entrer une destination.'); return; } fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`).then(r=>r.json()).then(data=>{ if(!data.length){alert('Destination introuvable.');return;} currentTrip.city=query.charAt(0).toUpperCase()+query.slice(1); currentTrip.lat=parseFloat(data[0].lat); currentTrip.lng=parseFloat(data[0].lon); currentTrip.dates=$('trip-dates').value; currentTrip.travelers=$('trip-travelers').value; try{localStorage.setItem('escale-trip',JSON.stringify(currentTrip));}catch{} updateTripSummary(); switchTab('carte'); }).catch(()=>alert('La recherche est momentanément indisponible.')); }
+    async function searchWorldDestination(){
+      const city=$('world-destination').value.trim();
+      if(!city){$('trip-feedback').textContent=tr('Veuillez entrer une destination.','Enter a destination.');return;}
+      const initial=currentTrip;
+      const isNew=tripDraft;
+      const dates=$('trip-dates').value.trim();
+      const travelers=Math.max(1,Math.min(10,Number($('trip-travelers').value)||1));
+      try{
+        const response=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(city));
+        if(!response.ok)throw Error();
+        const [place]=await response.json();
+        if(!place){$('trip-feedback').textContent=tr('Destination introuvable.','Destination not found.');return;}
+        if(initial.id!==currentTrip.id||isNew!==tripDraft)return;
+        const trip={...(isNew?{id:crypto.randomUUID(),hotels:[],restaurants:[]}:currentTrip),city,dates,travelers,lat:Number(place.lat),lng:Number(place.lon)};
+        const trips=isNew?[...tripBook.trips,trip]:tripBook.trips.map(item=>item.id===trip.id?trip:item);
+        if(saveTripBook({trips,selectedId:trip.id})){
+          pickTrip(trip.id);
+          $('trip-feedback').textContent=tr('Voyage enregistré.','Trip saved.');
+        }
+      }catch{$('trip-feedback').textContent=tr('La recherche est momentanément indisponible.','Search is temporarily unavailable.');}
+    }
     function toggleTheme(){ isDarkMode=!isDarkMode; document.body.classList.toggle('dark-mode',isDarkMode); $('theme-toggle').textContent=tr(isDarkMode?'Mode clair':'Mode sombre'); }
     const english = Object.fromEntries(`Votre voyage commence ici|Your journey starts here
 Votre espace voyage|Your travel space
@@ -335,6 +438,21 @@ Sans gluten|Gluten-free
 Kasher|Kosher
 Gastronomique|Fine dining
 Enregistrer le profil|Save profile
+Mes voyages|My trips
+Nouveau voyage|New trip
+Voyage sélectionné|Selected trip
+Hôtels favoris|Favorite hotels
+Restaurants favoris|Favorite restaurants
+Voir les hôtels|See hotels
+Voir les restaurants|See restaurants
+Ajouter un favori|Add a favorite
+Catégorie|Category
+Hôtel|Hotel
+Restaurant|Restaurant
+Nom du lieu|Place name
+Lien Booking, TheFork ou autre (facultatif)|Booking, TheFork or other link (optional)
+Ajouter aux favoris|Add to favorites
+Enregistrer la destination|Save destination
 Ambiance|Atmosphere
 Son de voyage|Travel soundtrack
 Conservez votre ambiance sonore pendant la préparation.|Listen while planning your trip.
@@ -377,6 +495,7 @@ Réserver sur Booking|Book on Booking`.split('\n').map(line=>line.split('|')));
       $('theme-toggle').textContent=tr(isDarkMode?'Mode clair':'Mode sombre');
       $('music-btn').textContent=tr(isPlaying?'Mettre en pause':'Écouter');
       renderProfile();
+      renderTrips();
       if(savedTrip||$('current-trip-title').textContent===currentTrip.city)updateTripSummary();
       if(document.body.dataset.escaleTab==='restaurants')loadTheForkRestaurants();
       if(document.body.dataset.escaleTab==='carte'&&map)generateBookingHotels();
@@ -387,7 +506,7 @@ Réserver sur Booking|Book on Booking`.split('\n').map(line=>line.split('|')));
       applyLanguage();
     }
     function toggleMusic(){ const audio=$('bg-music'),btn=$('music-btn'); if(isPlaying){audio.pause();btn.textContent=tr('Écouter');}else{audio.play().catch(()=>{});btn.textContent=tr('Mettre en pause');} isPlaying=!isPlaying; }
-    function switchTab(tabName){ document.body.dataset.escaleTab=tabName; window.scrollTo(0,0); openCompassOnScroll(); const needle=document.querySelector('.travel-needle'); needle?.getAnimations?.().forEach(animation=>{animation.currentTime=0;animation.play();}); document.querySelectorAll('.content').forEach(el=>el.classList.remove('active')); document.querySelectorAll('nav button').forEach(el=>{el.classList.remove('active');el.removeAttribute('aria-current');}); $('tab-'+tabName).classList.add('active'); const ids={accueil:'nav-home',nouveau:'nav-trip',carte:'nav-map',restaurants:'nav-resto',plan:'nav-todo',profil:'nav-profile'}; $(ids[tabName]).classList.add('active'); $(ids[tabName]).setAttribute('aria-current','page'); if(tabName==='carte'){setTimeout(()=>{if(!map){map=L.map('map').setView([currentTrip.lat,currentTrip.lng],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'OpenStreetMap'}).addTo(map);}else map.setView([currentTrip.lat,currentTrip.lng],13);generateBookingHotels();map.invalidateSize();},150);} if(tabName==='restaurants')loadTheForkRestaurants(); }
+    function switchTab(tabName){ document.body.dataset.escaleTab=tabName; window.scrollTo(0,0); openCompassOnScroll(); const needle=document.querySelector('.travel-needle'); needle?.getAnimations?.().forEach(animation=>{animation.currentTime=0;animation.play();}); document.querySelectorAll('.content').forEach(el=>el.classList.remove('active')); document.querySelectorAll('nav button').forEach(el=>{el.classList.remove('active');el.removeAttribute('aria-current');}); $('tab-'+tabName).classList.add('active'); const ids={accueil:'nav-home',nouveau:'nav-trip',carte:'nav-map',restaurants:'nav-resto',plan:'nav-todo',profil:'nav-profile'}; $(ids[tabName]).classList.add('active'); $(ids[tabName]).setAttribute('aria-current','page'); if(tabName==='carte'){setTimeout(()=>{if(!map){map=L.map('map').setView([currentTrip.lat,currentTrip.lng],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'OpenStreetMap'}).addTo(map);}else map.setView([currentTrip.lat,currentTrip.lng],13);generateBookingHotels();map.invalidateSize();},150);} if(tabName==='restaurants')loadTheForkRestaurants(); if(tabName==='nouveau')renderTrips(); }
     function loadTheForkRestaurants(){ const list=$('restaurants-list'); $('resto-guide-title').textContent=`${tr('Guide TheFork à','TheFork guide in')} ${currentTrip.city}`; $('resto-filter-info').textContent=`${tr('Préférence','Preference')} : ${tr(profileActive?userProfile.diet:'Tous régimes')} · ${currentTrip.travelers} ${tr('voyageurs','travelers')}`; const restos=[{name:`Le Gourmet de ${currentTrip.city}`,type:'Gastronomique',rating:'4,9',diet:'Gastronomique',dist:'Centre-ville'},{name:'Green Garden Bio et Local',type:'Végétarien',rating:'4,8',diet:'Végétarien',dist:'Quartier historique'},{name:'Pure Kitchen',type:'Sans gluten',rating:'4,7',diet:'Sans gluten',dist:'Proche du centre'},{name:'Le Medina Palace',type:'Cuisine halal',rating:'4,9',diet:'Halal',dist:'Centre-ville'},{name:'Maison Kasher',type:'Cuisine kasher',rating:'4,8',diet:'Kasher',dist:'Quartier central'},{name:`Bistrot du Coin à ${currentTrip.city}`,type:'Brasserie',rating:'4,6',diet:'Tous',dist:'Vue panoramique'}]; const diet=profileActive?userProfile.diet:'Tous'; const filtered=restos.filter(r=>diet==='Tous'||r.diet===diet); const url=`https://www.thefork.fr/search?city=${encodeURIComponent(currentTrip.city)}`; list.innerHTML=`<a href="${url}" target="_blank" class="btn" style="display:block;text-align:center;text-decoration:none">${tr('Rechercher sur TheFork')}</a>`+filtered.map(r=>`<div class="list-item"><div><strong>${htmlText(r.name)}</strong><p>${r.type} · ${r.dist} · Note ${r.rating}</p></div><a href="${url}" target="_blank">${tr('Réserver')}</a></div>`).join(''); }
     function generateBookingHotels(){ if(!map)return; if(markersLayer)map.removeLayer(markersLayer); markersLayer=L.layerGroup().addTo(map); const url=`https://www.booking.com/searchresults.fr.html?ss=${encodeURIComponent(currentTrip.city)}&group_adults=${currentTrip.travelers}`; L.marker([currentTrip.lat,currentTrip.lng]).addTo(markersLayer).bindPopup(`<strong>${htmlText(currentTrip.city)}</strong>`).openPopup(); $('booking-section-title').textContent=`${tr('Disponibilités à','Availability in')} ${currentTrip.city}`; $('booking-container').innerHTML=`<a href="${url}" target="_blank" class="btn" style="display:block;text-align:center;text-decoration:none;background:#d8c4f0">${tr('Voir les disponibilités Booking')}</a>`; [{dLat:.008,dLng:.006,name:'Grand Hôtel et Spa',price:'180 € par nuit',rating:'4,9'},{dLat:-.006,dLng:.009,name:'Design Loft',price:'110 € par nuit',rating:'4,8'},{dLat:.005,dLng:-.008,name:'Boutique Hôtel',price:'140 € par nuit',rating:'4,7'}].forEach(h=>L.marker([currentTrip.lat+h.dLat,currentTrip.lng+h.dLng]).addTo(markersLayer).bindPopup(`<strong>${h.name}</strong><br>Note ${h.rating}<br>${h.price}<br><br><a href="${url}" target="_blank">${tr('Réserver sur Booking')}</a>`)); }
     function toggleAccountMenu(){
