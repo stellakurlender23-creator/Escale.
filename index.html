@@ -184,9 +184,9 @@
     .escale-discovery-panel{margin:18px 0 24px;padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}
     .escale-discovery-panel h3{font-family:Georgia,serif;font-size:1.35rem;font-weight:500;letter-spacing:-.02em;margin:8px 0}
     .escale-discovery-panel>p,.escale-discovery-note,.escale-discovery-disclaimer{font-size:.83rem;color:var(--muted);line-height:1.6;margin:8px 0 13px}
-    .escale-discovery-filters{display:grid;grid-template-columns:1fr 1.5fr auto;align-items:end;gap:12px;margin:17px 0}
+    .escale-discovery-filters{display:grid;grid-template-columns:1fr 1.4fr 1.2fr auto;align-items:end;gap:12px;margin:17px 0}
     .escale-discovery-filters label{display:grid;gap:7px;font-size:.78rem;color:var(--muted)}
-    .escale-discovery-filters input{min-width:0;width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;padding:12px}
+    .escale-discovery-filters input,.escale-discovery-filters select{min-width:0;width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;padding:12px}
     .escale-discovery-filters .btn{min-height:45px;padding:12px 16px}
     .escale-discovery-title{font:500 1.3rem Georgia,serif;color:var(--ink);margin:18px 0 9px}
     .escale-discovery-budget{color:var(--lilac-dark);font-size:.8rem;margin:10px 0}
@@ -254,7 +254,7 @@
           <p>Découvre les établissements référencés autour de ta destination, puis compare les tarifs et les disponibilités sur les plateformes.</p>
           <div class="escale-discovery-filters">
             <label>Budget maximum par nuit (€)<input type="number" id="hotel-budget" min="0" step="10" inputmode="decimal" placeholder="Ex. 180"></label>
-            <label>Ambiance et équipements<input id="hotel-taste" type="text" maxlength="120" placeholder="Ex. bord de mer, spa, luxe"></label>
+            <label>Ambiance et équipements<input id="hotel-taste" type="text" maxlength="120" placeholder="Ex. bord de mer, spa, luxe"></label><label>Trier les résultats<select id="hotel-discovery-sort"><option value="relevance">Selon mes préférences</option><option value="price">Prix renseigné croissant</option><option value="photo">Avec photo en premier</option></select></label>
             <button type="button" class="btn" onclick="searchTravelPlaces('hotels')">Rechercher des hôtels</button>
           </div>
           <div id="discovery-hotel-results" aria-live="polite"></div>
@@ -265,7 +265,7 @@
           <p>Découvre les restaurants à proximité, consulte leur fiche et vérifie les disponibilités sur TheFork.</p>
           <div class="escale-discovery-filters">
             <label>Budget maximum par personne (€)<input type="number" id="restaurant-budget" min="0" step="5" inputmode="decimal" placeholder="Ex. 35"></label>
-            <label>Cuisine et ambiance<input id="restaurant-taste" type="text" maxlength="120" placeholder="Ex. japonais, végétarien, terrasse"></label>
+            <label>Cuisine et ambiance<input id="restaurant-taste" type="text" maxlength="120" placeholder="Ex. japonais, végétarien, terrasse"></label><label>Trier les résultats<select id="restaurant-discovery-sort"><option value="relevance">Selon mes préférences</option><option value="price">Prix renseigné croissant</option><option value="photo">Avec photo en premier</option></select></label>
             <button type="button" class="btn" onclick="searchTravelPlaces('restaurants')">Trouver des restaurants</button>
           </div>
           <div id="discovery-resto-results" aria-live="polite"></div>
@@ -825,6 +825,6 @@ Réserver sur Booking|Book on Booking`.split('\n').map(line=>line.split('|')));
       status.textContent='Montant enregistré.';
     }
   </script>
-<script src="travel-discovery.js?v=20261205a"></script>
+<script src="travel-discovery.js?v=20261205b"></script>
 </body>
 </html>
