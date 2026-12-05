@@ -11,7 +11,7 @@
   "description": "Préparer, organiser et vivre ses voyages depuis un seul espace.",
   "icons": [
     {
-      "src": "icons/escale-icon.svg",
+      "src": "escale-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
