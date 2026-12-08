@@ -285,7 +285,7 @@ body.dark-mode{background:#1b2430}body.dark-mode::before{background:radial-gradi
 @keyframes escaleWave{to{background-position-x:120px}}
 @media(prefers-reduced-motion:reduce){.app-shell>aside,.app-shell>aside::before,.app-shell>aside::after{animation:none}body::before{transform:none}}
 </style>
-<script>(function(){var r=document.documentElement,t=0,last=0,a;function on(e){var y=e.target&&e.target.scrollTop!=null&&e.target!==document?e.target.scrollTop:window.scrollY;if(t)return;t=requestAnimationFrame(function(){t=0;r.style.setProperty('--sy',y);a=a||document.querySelector('.app-shell>aside');if(a&&Math.abs(y-last)>120){last=y;a.classList.remove('splash');void a.offsetWidth;a.classList.add('splash')}})}document.addEventListener('scroll',on,{capture:true,passive:true})})();</script></head>
+<script>(function(){var r=document.documentElement,t=0,last=0,a;function on(e){var y=e.target&&e.target.scrollTop!=null&&e.target!==document?e.target.scrollTop:window.scrollY;if(t)return;t=requestAnimationFrame(function(){t=0;r.style.setProperty('--sy',y);if(!a){a=document.querySelector('.app-shell>aside');a&&a.addEventListener('animationend',function(e){if(e.animationName==='escaleSplash')a.classList.remove('splash')})}if(a&&Math.abs(y-last)>120){last=y;a.classList.remove('splash');void a.offsetWidth;a.classList.add('splash')}})}document.addEventListener('scroll',on,{capture:true,passive:true})})();</script></head>
 <body data-escale-tab="accueil" onload="initUserLocation()">
   <div id="launch-screen" class="launch-screen" aria-label="Ouverture d’Escale">
     <div class="launch-content">
