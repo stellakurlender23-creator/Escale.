@@ -8,6 +8,8 @@ const sources=[
 ];
 const {googlePlaces}=require('../lib/google-places.js');
 const {mergeCurated}=require('../lib/curated-hotels.js');
+const {mergeRestaurants}=require('../lib/curated-restaurants.js');
+const mergeAll=(list,lat,lon,kind,term)=>kind==='restaurants'?mergeRestaurants(list,lat,lon,term):mergeCurated(list,lat,lon,kind);
 const store=new Map();
 module.exports=async function handler(req,res){
   if(req.method!=='GET'){res.status(405).json({error:'Méthode non autorisée'});return;}
@@ -19,7 +21,7 @@ module.exports=async function handler(req,res){
   const radius=Math.min(15000,Math.max(1000,Number(req.query.radius)||10000));
   // Recherche ciblée : cuisine ou nom identifiés (liste blanche, jamais du code Overpass libre).
   const requested=String(req.query.term||'').trim().toLowerCase();
-  const allowed=new Set(['sushi','ramen','pizza','italian','japanese','thai','indian','burger','vegan','vegetarian','mexican','chinese','kebab','seafood','tapas','steak','halal','kosher','french','lebanese','greek','korean','vietnamese','moroccan','spanish']);
+  const allowed=new Set(['sushi','ramen','pizza','italian','japanese','thai','indian','burger','vegan','vegetarian','mexican','chinese','kebab','seafood','tapas','steak','halal','kosher','french','lebanese','greek','korean','vietnamese','moroccan','spanish','gluten_free']);
   const term=kind==='restaurants'&&allowed.has(requested)?requested:'';
   const key=[lat.toFixed(2),lon.toFixed(2),kind,radius,term].join(':');
   const cached=store.get(key);
@@ -29,7 +31,7 @@ module.exports=async function handler(req,res){
   const around='(around:'+radius+','+lat.toFixed(5)+','+lon.toFixed(5)+')';
   const base='nwr'+tag;
   const clauses=term
-    ?base+'["cuisine"~"'+term+'",i]'+around+';'+base+'["name"~"'+term+'",i]'+around+';'
+    ?base+'["cuisine"~"'+term+'",i]'+around+';'+base+'["name"~"'+term+'",i]'+around+';'+(['vegan','vegetarian','halal','kosher','gluten_free'].includes(term)?base+'["diet:'+term+'"~"yes|only"]'+around+';':'')
     :base+around+';';
   const query='[out:json][timeout:9];('+clauses+');out center 350;';
   let lastError;
@@ -45,7 +47,7 @@ module.exports=async function handler(req,res){
   const nominatim=async()=>{
     const d=Math.min(.12,radius/90000);
     const out=[];
-    for(const q of (kind==='hotels'?['hotel','guest house','hostel']:[term?term+' restaurant':'restaurant'])){
+    for(const q of (kind==='hotels'?['hotel','guest house','hostel']:[term?term.replace('_',' ')+' restaurant':'restaurant'])){
       const u=new URLSearchParams({q,format:'jsonv2',limit:'50',bounded:'1',extratags:'1',addressdetails:'0',viewbox:[lon-d,lat+d,lon+d,lat-d].join(','),'accept-language':'fr'});
       const r=await fetch('https://nominatim.openstreetmap.org/search?'+u,{signal:AbortSignal.timeout(7000),headers:{'User-Agent':'Escale/1.0 (travel discovery; www.escale.app)','Accept':'application/json'}});
       if(!r.ok)throw Error('Nominatim '+r.status);
@@ -55,7 +57,7 @@ module.exports=async function handler(req,res){
         if(kind==='hotels'&&!/^(hotel|motel|guest_house|hostel|apartment|resort)$/.test(e.type))continue;
         if(kind==='restaurants'&&!/^(restaurant|cafe)$/.test(e.type))continue;
         let website='';try{const w=new URL(t.website||t['contact:website']||'');if(/^https?:$/.test(w.protocol))website=w.href;}catch{}
-        out.push({id:'osm/'+e.osm_type+'/'+e.osm_id,name,lat:Number(e.lat),lon:Number(e.lon),photo:'',website,description:[t.stars?'Catégorie : '+t.stars+' étoiles':'',t.cuisine?'Cuisine : '+t.cuisine.replace(/;/g,', '):'',e.display_name?.split(',').slice(1,3).join(',').trim()].filter(Boolean).join(' · '),cuisine:t.cuisine||'',stars:t.stars||'',price:null,source:'OpenStreetMap',sourceUrl:'https://www.openstreetmap.org/'+e.osm_type+'/'+e.osm_id});
+        out.push({id:'osm/'+e.osm_type+'/'+e.osm_id,name,lat:Number(e.lat),lon:Number(e.lon),photo:'',website,description:[t.stars?'Catégorie : '+t.stars+' étoiles':'',t.cuisine?'Cuisine : '+t.cuisine.replace(/;/g,', '):'',/yes|only/.test(t['diet:vegetarian']||'')?'Options végétariennes':'',/yes|only/.test(t['diet:vegan']||'')?'Options véganes':'',/yes|only/.test(t['diet:halal']||'')?'Halal':'',/yes|only/.test(t['diet:kosher']||'')?'Kasher':'',/yes|only/.test(t['diet:gluten_free']||'')?'Options sans gluten':'',e.display_name?.split(',').slice(1,3).join(',').trim()].filter(Boolean).join(' · '),cuisine:t.cuisine||'',stars:t.stars||'',price:null,source:'OpenStreetMap',sourceUrl:'https://www.openstreetmap.org/'+e.osm_type+'/'+e.osm_id});
       }
     }
     if(!out.length)throw Error('Nominatim vide');
@@ -97,9 +99,9 @@ module.exports=async function handler(req,res){
   const norm=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
   const osmByName=new Map(osm.map(p=>[norm(p.name),p]));
   for(const p of g){const o=osmByName.get(norm(p.name));if(o){p.stars=o.stars||'';p.cuisine=o.cuisine||'';if(!p.website)p.website=o.website||'';}}
-  const merged=[...g,...osm];const unique=new Map();for(const p of merged){const k=p.name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');const old=unique.get(k);if(!old||(!old.photo&&p.photo))unique.set(k,p);}const result={...first,source:g.length?'Google Maps + OpenStreetMap':first.source,places:mergeCurated([...unique.values()],lat,lon,kind)};store.set(key,{at:Date.now(),data:result});res.status(200).json(result);return;}catch(e){lastError=e;}
+  const merged=[...g,...osm];const unique=new Map();for(const p of merged){const k=p.name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');const old=unique.get(k);if(!old||(!old.photo&&p.photo))unique.set(k,p);}const result={...first,source:g.length?'Google Maps + OpenStreetMap':first.source,places:mergeAll([...unique.values()],lat,lon,kind,term)};store.set(key,{at:Date.now(),data:result});res.status(200).json(result);return;}catch(e){lastError=e;}
   
-  const curated=mergeCurated([],lat,lon,kind);
+  const curated=mergeAll([],lat,lon,kind,term);
   if(curated.length){res.status(200).json({places:curated,source:'Web',checkedAt:new Date().toISOString(),pricingAvailable:true,availabilityAvailable:false});return;}
   res.status(503).json({error:'Recherche temporairement indisponible',detail:(lastError?.errors||[]).map(e=>String(e.message)).join('; ')});
 };

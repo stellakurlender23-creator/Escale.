@@ -48,7 +48,7 @@ function cuisineFilter(text,kind){
     [/\bburger(s)?\b/,'burger'],[/\bvegetarien(ne)?\b|\bvegetarian\b/,'vegetarian'],
     [/\bvegan\b|\bvegane\b/,'vegan'],[/\bmexicain(e)?\b/,'mexican'],
     [/\bchinois(e)?\b|\bchinese\b/,'chinese'],[/\bkebab(s)?\b/,'kebab'],
-    [/\bfruit(s)? de mer\b|\bseafood\b/,'seafood'],[/\btapas\b/,'tapas'],[/\bfrancais(e)?\b/,'french'],[/\blibanais(e)?\b/,'lebanese'],[/\bhalal\b/,'halal'],[/\bkasher\b|\bcasher\b|\bkosher\b/,'kosher'],[/\bgrec(que)?\b/,'greek'],[/\bcoreen(ne)?\b/,'korean'],[/\bvietnamien(ne)?\b/,'vietnamese'],[/\bmarocain(e)?\b/,'moroccan'],[/\bespagnol(e)?\b/,'spanish'],[/\bsteak\b/,'steak']
+    [/\bfruit(s)? de mer\b|\bseafood\b/,'seafood'],[/\btapas\b/,'tapas'],[/\bfrancais(e)?\b/,'french'],[/\blibanais(e)?\b/,'lebanese'],[/\bhalal\b/,'halal'],[/\bkasher\b|\bcasher\b|\bkosher\b/,'kosher'],[/\bsans gluten\b|\bgluten\b/,'gluten_free'],[/\bgrec(que)?\b/,'greek'],[/\bcoreen(ne)?\b/,'korean'],[/\bvietnamien(ne)?\b/,'vietnamese'],[/\bmarocain(e)?\b/,'moroccan'],[/\bespagnol(e)?\b/,'spanish'],[/\bsteak\b/,'steak']
   ];
   return known.find(([regex])=>regex.test(t))?.[1]||'';
 }
@@ -273,7 +273,9 @@ async function searchPlaces({kind,city,question='',budget=0,style='',target}){
     const available=data.places.filter(p=>{
       if(!matchesLimit(p,budget))return false;
       if(!culinaryTerm)return true;
-      const searchable=normalizeSearch([p.name,p.cuisine].join(' '));
+      const searchable=normalizeSearch([p.name,p.cuisine,p.description].join(' '));
+      const dietLabel={vegetarian:'vegetarien',vegan:'vegan',halal:'halal',kosher:'kasher',gluten_free:'sans gluten'}[culinaryTerm];
+      if(dietLabel)return searchable.includes(dietLabel)||searchable.includes(culinaryTerm);
       return searchable.includes(culinaryTerm)||(culinaryTerm==='japanese'&&searchable.includes('japon'));
     });
     const phrase=[question,style,kind==='restaurants'?userProfile.diet||'':''].filter(Boolean).join(' ');
@@ -320,7 +322,8 @@ window.searchTravelPlaces=function(kind){
   const hotels=kind==='hotels';
   const city=window.escaleNearby?'Ma position':String(currentTrip.city||'Nice');
   const budget=Number($el(hotels?'hotel-budget':'restaurant-budget')?.value)||0;
-  const style=$el(hotels?'hotel-taste':'restaurant-taste')?.value||'';
+  const diet=hotels?'':($el('restaurant-diet')?.value||'');
+  const style=[$el(hotels?'hotel-taste':'restaurant-taste')?.value||'',diet].filter(Boolean).join(' ');
   return searchPlaces({kind,city,budget,style,target:$el(hotels?'discovery-hotel-results':'discovery-resto-results')});
 };
 window.runSmartTravelSearch=function(form){

@@ -397,7 +397,7 @@ body::before{inset:-12vh -6vw!important;background:linear-gradient(rgba(255,248,
           <p>Découvre les restaurants à proximité, consulte leur fiche et vérifie les disponibilités sur TheFork.</p>
           <div class="escale-discovery-filters">
             <label>Budget maximum par personne (€)<input type="number" id="restaurant-budget" min="0" step="5" inputmode="decimal" placeholder="Ex. 35"></label>
-            <label>Cuisine et ambiance<input id="restaurant-taste" type="text" maxlength="120" placeholder="Ex. japonais, végétarien, terrasse"></label><label>Trier les résultats<select id="restaurant-discovery-sort"><option value="relevance">Selon mes préférences</option><option value="rating">Mieux notés</option><option value="price">Prix renseigné croissant</option><option value="photo">Avec photo en premier</option></select></label>
+            <label>Régime alimentaire<select id="restaurant-diet"><option value="">Tous</option><option value="végétarien">Végétarien</option><option value="vegan">Végan</option><option value="halal">Halal</option><option value="kasher">Kasher</option><option value="sans gluten">Sans gluten</option></select></label><label>Cuisine et ambiance<input id="restaurant-taste" type="text" maxlength="120" placeholder="Ex. japonais, végétarien, terrasse"></label><label>Trier les résultats<select id="restaurant-discovery-sort"><option value="relevance">Selon mes préférences</option><option value="rating">Mieux notés</option><option value="price">Prix renseigné croissant</option><option value="photo">Avec photo en premier</option></select></label>
             <button type="button" class="btn" onclick="searchTravelPlaces('restaurants')">Trouver des restaurants</button>
           </div>
           <div id="discovery-resto-results" aria-live="polite"></div>
@@ -961,7 +961,7 @@ Réserver sur Booking|Book on Booking`.split('\n').map(line=>line.split('|')));
       status.textContent='Montant enregistré.';
     }
   </script>
-<script src="travel-discovery.js?v=20261208amis"></script>
+<script src="travel-discovery.js?v=20261208resto"></script>
 <style>button,a,input,select{touch-action:manipulation}button:active{transform:scale(.98)}#room-panel{padding:18px;border:1px solid var(--line);border-radius:18px;margin-top:16px}#room-list article{padding:12px;border-bottom:1px solid var(--line)}@media(prefers-reduced-motion:no-preference){.content.active{animation:escaleEnter .2s ease-out}@keyframes escaleEnter{from{opacity:.6;transform:translateX(7px)}to{opacity:1;transform:none}}}</style><script>
 let roomId='',roomTimer=null;
 async function roomRequest(body){const response=await fetch('/api/trip-room'+(roomId?'?room='+roomId:''),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});const data=await response.json();if(!response.ok)throw Error(data.error||'Connexion indisponible');return data;}
