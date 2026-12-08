@@ -1,6 +1,6 @@
 // Escale — mode hors ligne : réseau d'abord, copie de secours en cache (pages, scripts, données, réponses des recherches).
-const CACHE='escale-v1';
-const SHELL=['/','/index.html','/travel-discovery.js','/extras.js','/fun.js','/manifest.json','/escale-icon-192.png','/data/hotels.json','/data/restaurants.json'];
+const CACHE='escale-v2';
+const SHELL=['/','/index.html','/travel-discovery.js','/extras.js','/fun.js','/plus.js','/manifest.json','/escale-icon-192.png','/data/hotels.json','/data/restaurants.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
