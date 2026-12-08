@@ -148,6 +148,7 @@ function cardFor(item,kind,city,budget){
     if(updateTripFavorites(kind,[...currentTrip[kind],savedItem])){
       favorite.textContent='Enregistré dans mes favoris';favorite.disabled=true;
       shareToRoom(kind,savedItem);
+      planBudget(kind,item);
     }
   });
   links.append(favorite);
@@ -272,6 +273,7 @@ async function searchPlaces({kind,city,question='',budget=0,style='',target}){
     target.replaceChildren();
     const available=data.places.filter(p=>{
       if(!matchesLimit(p,budget))return false;
+      if(kind==='restaurants'&&$el('restaurant-open-now')?.checked&&isOpenNow(p.openingHours)!==true)return false;
       if(!culinaryTerm)return true;
       const searchable=normalizeSearch([p.name,p.cuisine,p.description].join(' '));
       const dietLabel={vegetarian:'vegetarien',vegan:'vegan',halal:'halal',kosher:'kasher',gluten_free:'sans gluten'}[culinaryTerm];
@@ -344,4 +346,38 @@ async function shareToRoom(kind,item){
     await fetch('/api/trip-room?room='+roomId,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({author:author||'Moi',kind:kind==='hotels'?'hotel':'restaurant',name:(item.name+(item.price?' · '+item.price:'')).slice(0,200),url:/^https?:\/\//.test(item.url||'')?item.url:''})});
     if(typeof refreshRoom==='function')refreshRoom();
   }catch{}
+}
+
+// Budget partagé : le prix d'un favori devient une dépense prévue (après confirmation).
+function planBudget(kind,item){
+  const euros=knownPrice(item);if(!Number.isFinite(euros))return;
+  const travelers=Math.max(1,Number(currentTrip.travelers)||1);
+  let nights=1;try{const d=typeof stayDates==='function'?stayDates():{};if(d.start)nights=Math.max(1,Math.round((new Date(d.end)-new Date(d.start))/864e5));}catch{}
+  const total=kind==='hotels'?euros*nights:euros*travelers;
+  const label=kind==='hotels'?(nights+' nuit'+(nights>1?'s':'')+' à partir de '+euros+' €'):(travelers+' couvert'+(travelers>1?'s':'')+' à '+euros+' €');
+  if(!window.confirm('Ajouter environ '+total.toFixed(0)+' € au budget du voyage ?\n'+item.name+' : '+label+(travelers>1?'\nSoit environ '+(total/travelers).toFixed(0)+' € par personne.':'')))return;
+  if(typeof window.addPlannedExpense==='function'&&window.addPlannedExpense('Prévu : '+item.name,total)&&typeof roomId!=='undefined'&&roomId){
+    let author='';try{author=localStorage.getItem('escale-room-author')||'';}catch{}
+    fetch('/api/trip-room?room='+roomId,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({author:author||'Moi',kind:'expense',name:('Prévu : '+item.name).slice(0,200),amount:Math.round(total*100)/100})}).then(()=>typeof refreshRoom==='function'&&refreshRoom()).catch(()=>{});
+  }
+}
+// « Ouvert maintenant » : lecture simple du format d'horaires OpenStreetMap (ex. « Mo-Fr 12:00-14:30,19:00-22:30; Su off »).
+function isOpenNow(oh,now=new Date()){
+  if(!oh||typeof oh!=='string')return null;
+  if(/24\/7/.test(oh))return true;
+  const D=['Su','Mo','Tu','We','Th','Fr','Sa'];const today=now.getDay(),mins=now.getHours()*60+now.getMinutes();
+  let state=null,parsed=false;
+  for(const rule of oh.split(';').map(r=>r.trim()).filter(Boolean)){
+    const m=rule.match(/^((?:Mo|Tu|We|Th|Fr|Sa|Su|PH)(?:[-,](?:Mo|Tu|We|Th|Fr|Sa|Su|PH))*)?\s*(.*)$/);if(!m)continue;
+    let days=[0,1,2,3,4,5,6];
+    if(m[1]){days=[];for(const part of m[1].split(',')){const [a,b]=part.split('-');const ia=D.indexOf(a),ib=b?D.indexOf(b):ia;if(ia<0||ib<0)continue;for(let k=ia;;k=(k+1)%7){days.push(k);if(k===ib)break;}}}
+    const times=m[2].trim();
+    const yday=(today+6)%7;
+    if(/^off|closed$/i.test(times)){parsed=true;if(days.includes(today))state=false;continue;}
+    for(const span of times.split(',')){const t=span.match(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/);if(!t)continue;
+      parsed=true;const s=+t[1]*60+ +t[2];let e=+t[3]*60+ +t[4];if(e<=s)e+=1440;
+      if(days.includes(today)){if(state===null)state=false;if(mins>=s&&mins<e)state=true;}
+      if(days.includes(yday)&&e>1440&&mins<e-1440)state=true;}
+  }
+  return state===null&&parsed?false:state;
 }

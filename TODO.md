@@ -19,3 +19,8 @@
 - Le manifeste PWA reste présent et cohérent avec Escale.
 - La route d’accueil est déclarée dans `manus-routes.json`.
 - Le site statique reste compatible avec GitHub Pages et ne nécessite pas de nouveau service.
+
+## Idées validées par Stella pour plus tard (08/12/2026)
+- Météo à destination sur les dates du voyage (accueil)
+- Mode hors ligne : favoris, plan et budget consultables sans réseau
+- Activités et visites (musées, plages, excursions) avec prix, comme les hôtels
