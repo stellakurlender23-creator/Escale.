@@ -324,6 +324,21 @@ body.dark-mode::before{filter:brightness(.38) saturate(.8)}
 @keyframes escaleFoam{to{background-position:-300px 0}}
 body.dark-mode .app-shell>aside::before{filter:brightness(.55)}
 @media(prefers-reduced-motion:reduce){.app-shell>aside::before,.app-shell>aside::after{animation:none!important}}
+</style><style id="escale-plage3">
+/* Version photo : vrai sable (dunes ridées) + vraie mer vue du ciel, animées */
+body::before{inset:-12vh -6vw!important;background:linear-gradient(rgba(255,248,236,.30),rgba(255,248,236,.30)),url("https://images.unsplash.com/photo-1596486935250-3ca1fb5c45b8?auto=format&fit=crop&w=1800&q=70") center/cover,#e9cfa6!important;transform:none!important;translate:0 calc(var(--sy) * -.1px);animation:escaleDune 38s ease-in-out infinite alternate}
+@keyframes escaleDune{0%{scale:1;rotate:0deg}100%{scale:1.09;rotate:.6deg}}
+.app-shell>aside::before{top:calc(-78px - var(--tide))!important;transform:scaleY(-1);
+ background:url("https://images.unsplash.com/photo-1501696461415-6bd6660c6742?auto=format&fit=crop&w=1800&q=70") 50% 52%/cover,#0e86b8!important;
+ -webkit-mask:linear-gradient(to top,transparent 0,rgba(0,0,0,.35) 16px,#000 46px)!important;mask:linear-gradient(to top,transparent 0,rgba(0,0,0,.35) 16px,#000 46px)!important;
+ animation:escaleSwell 11s ease-in-out infinite alternate!important}
+@keyframes escaleSwell{0%{background-position:46% 49%}50%{background-position:52% 55%}100%{background-position:58% 50%}}
+.app-shell>aside::after{top:calc(-60px - var(--tide))!important;height:auto!important;bottom:0!important;opacity:1!important;filter:none!important;-webkit-mask:none!important;mask:none!important;
+ background:radial-gradient(circle,rgba(255,255,255,.9) 0 1.2px,transparent 2.5px) 0 0/97px 41px,radial-gradient(circle,rgba(255,255,255,.7) 0 1px,transparent 2px) 30px 20px/61px 29px!important;
+ animation:escaleGlint 5s ease-in-out infinite alternate!important;mix-blend-mode:screen}
+@keyframes escaleGlint{0%{opacity:.15;background-position:0 0,30px 20px}50%{opacity:.7}100%{opacity:.2;background-position:40px 6px,-10px 26px}}
+.app-shell>aside nav button{text-shadow:0 1px 6px rgba(0,40,80,.6)}
+@media(prefers-reduced-motion:reduce){body::before,.app-shell>aside::before,.app-shell>aside::after{animation:none!important}}
 </style></head>
 <body data-escale-tab="accueil" onload="initUserLocation()">
   <div id="launch-screen" class="launch-screen" aria-label="Ouverture d’Escale">

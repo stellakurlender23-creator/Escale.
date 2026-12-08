@@ -3,7 +3,8 @@
 // Ne fournit pas de tarifs, notes de clients ou disponibilités non vérifiés.
 const sources=[
   'https://overpass.private.coffee/api/interpreter',
-  'https://overpass-api.de/api/interpreter'
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter'
 ];
 const {googlePlaces}=require('../lib/google-places.js');
 const store=new Map();
@@ -70,7 +71,7 @@ module.exports=async function handler(req,res){
     } finally{clearTimeout(timeout);}
   });
   const google=googlePlaces({kind,lat,lon,radius,term}).catch(e=>{console.error(e.message);return null;});
-  try{const jobs=[...attempts,wiki()];const first=await Promise.any(jobs).catch(async e=>{const g=await google;if(g&&g.length)return {places:[],source:'Google Maps',checkedAt:new Date().toISOString()};throw e;});const settled=await Promise.race([Promise.allSettled(jobs),new Promise(resolve=>setTimeout(()=>resolve([]),2200))]);const g=await google||[];
+  try{const jobs=[...attempts,wiki()];const first=await Promise.any(jobs).catch(async e=>{const g=await google;if(g&&g.length)return {places:[],source:'Google Maps',checkedAt:new Date().toISOString()};throw e;});const settled=await Promise.race([Promise.allSettled(jobs),new Promise(resolve=>setTimeout(()=>resolve([]),first.places.length>=10?2500:9000))]);const g=await google||[];
   // Fiches Google en tête ; on garde la catégorie d'étoiles OSM de l'hôtel si elle existe.
   const osm=[...first.places,...settled.flatMap(x=>x.status==='fulfilled'?x.value.places:[])];
   const norm=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
