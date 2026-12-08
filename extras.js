@@ -1,0 +1,138 @@
+'use strict';
+// Escale — compte à rebours, inspiration du mois, valise intelligente, infos pratiques, phrases utiles, qui doit quoi.
+(function(){
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const trip=()=>window.currentTrip||(typeof currentTrip!=='undefined'?currentTrip:{})||{};
+
+// ---------- Pays de la destination ----------
+const CITY={nice:'FR',cannes:'FR',antibes:'FR',menton:'FR',paris:'FR',marseille:'FR',lyon:'FR',bordeaux:'FR',monaco:'MC','monte-carlo':'MC',
+ santorin:'GR',santorini:'GR',athenes:'GR',mykonos:'GR',bali:'ID',ubud:'ID',kyoto:'JP',tokyo:'JP',osaka:'JP',maldives:'MV',male:'MV',
+ 'new york':'US','new-york':'US','los angeles':'US',miami:'US','las vegas':'US',rome:'IT',milan:'IT',venise:'IT',florence:'IT',naples:'IT',
+ barcelone:'ES',madrid:'ES',seville:'ES',ibiza:'ES',londres:'GB',london:'GB',lisbonne:'PT',porto:'PT',marrakech:'MA',casablanca:'MA',
+ bangkok:'TH',phuket:'TH',dubai:'AE','abu dhabi':'AE'};
+function country(city){const c=norm(city);if(CITY[c])return CITY[c];for(const k of Object.keys(CITY))if(c.includes(k))return CITY[k];return '';}
+
+const INFO={
+ FR:{name:'France',money:'Euro (€)',plug:'Prises C/E, 230 V',tip:'Service compris ; arrondir ou laisser quelques euros si vous êtes contents.',sos:'112 (urgences), 15 SAMU, 17 police, 18 pompiers'},
+ MC:{name:'Monaco',money:'Euro (€)',plug:'Prises comme en France, 230 V',tip:'Service compris ; un petit pourboire est apprécié.',sos:'112 (urgences)'},
+ GR:{name:'Grèce',money:'Euro (€)',plug:'Prises C/F, 230 V (comme en France)',tip:'Environ 5 à 10 % au restaurant si le service vous a plu.',sos:'112 (urgences)',lang:'Grec',phr:[['Bonjour','Γειά σας','Yia sas'],['Merci','Ευχαριστώ','Efcharistó'],['S’il vous plaît','Παρακαλώ','Parakaló'],['L’addition, s’il vous plaît','Τον λογαριασμό, παρακαλώ','Ton logariasmó, parakaló'],['Combien ça coûte ?','Πόσο κάνει;','Póso kánei ?']]},
+ ID:{name:'Indonésie',money:'Roupie indonésienne (IDR)',plug:'Prises C/F, 230 V (comme en France)',tip:'5 à 10 % apprécié si le service n’est pas inclus.',sos:'112 (urgences), 110 police, 118 ambulance',lang:'Indonésien',phr:[['Bonjour (le matin)','Selamat pagi',''],['Merci','Terima kasih',''],['S’il vous plaît','Tolong',''],['L’addition, s’il vous plaît','Minta bon',''],['Combien ?','Berapa ?','']]},
+ JP:{name:'Japon',money:'Yen (¥)',plug:'Prises A/B, 100 V : adaptateur nécessaire',tip:'Pas de pourboire, ce n’est pas l’usage.',sos:'110 police, 119 ambulance et pompiers',lang:'Japonais',phr:[['Bonjour','こんにちは','Konnichiwa'],['Merci beaucoup','ありがとうございます','Arigatō gozaimasu'],['S’il vous plaît','お願いします','Onegaishimasu'],['L’addition, s’il vous plaît','お会計お願いします','Okaikei onegaishimasu'],['Combien ça coûte ?','いくらですか？','Ikura desu ka ?']]},
+ MV:{name:'Maldives',money:'Rufiyaa (MVR) ; dollars US acceptés dans les resorts',plug:'Prises G (et D), 230 V : adaptateur conseillé',tip:'Frais de service (souvent 10 %) en général déjà inclus.',sos:'119 police, 102 ambulance',lang:'Dhivehi (l’anglais est très parlé)',phr:[['Bonjour','Assalaamu alaikum',''],['Merci','Shukuriyaa','']]},
+ US:{name:'États-Unis',money:'Dollar US ($)',plug:'Prises A/B, 120 V : adaptateur nécessaire',tip:'18 à 20 % au restaurant, c’est attendu.',sos:'911',lang:'Anglais',phr:[['Bonjour','Hello',''],['Merci','Thank you',''],['S’il vous plaît','Please',''],['L’addition, s’il vous plaît','The check, please',''],['Combien ça coûte ?','How much is it ?','']]},
+ IT:{name:'Italie',money:'Euro (€)',plug:'Prises C/F/L, 230 V',tip:'Le « coperto » est souvent compté ; pourboire facultatif.',sos:'112 (urgences)',lang:'Italien',phr:[['Bonjour','Buongiorno',''],['Merci','Grazie',''],['S’il vous plaît','Per favore',''],['L’addition, s’il vous plaît','Il conto, per favore',''],['Combien ça coûte ?','Quanto costa ?','']]},
+ ES:{name:'Espagne',money:'Euro (€)',plug:'Prises C/F, 230 V',tip:'Facultatif, 5 à 10 % si vous êtes contents.',sos:'112 (urgences)',lang:'Espagnol',phr:[['Bonjour','Hola',''],['Merci','Gracias',''],['S’il vous plaît','Por favor',''],['L’addition, s’il vous plaît','La cuenta, por favor',''],['Combien ça coûte ?','¿Cuánto cuesta?','']]},
+ GB:{name:'Royaume-Uni',money:'Livre sterling (£)',plug:'Prises G, 230 V : adaptateur nécessaire',tip:'Environ 10 à 12,5 % si le service n’est pas inclus.',sos:'999 ou 112',lang:'Anglais',phr:[['Bonjour','Hello',''],['Merci','Thank you',''],['S’il vous plaît','Please',''],['L’addition, s’il vous plaît','The bill, please',''],['Combien ça coûte ?','How much is it ?','']]},
+ PT:{name:'Portugal',money:'Euro (€)',plug:'Prises C/F, 230 V',tip:'Facultatif, autour de 5 à 10 %.',sos:'112 (urgences)',lang:'Portugais',phr:[['Bonjour','Olá',''],['Merci','Obrigado / Obrigada',''],['S’il vous plaît','Por favor',''],['L’addition, s’il vous plaît','A conta, por favor',''],['Combien ça coûte ?','Quanto custa ?','']]},
+ MA:{name:'Maroc',money:'Dirham marocain (MAD)',plug:'Prises C/E, 220 V (comme en France)',tip:'Environ 10 % apprécié.',sos:'19 police, 15 pompiers et ambulance',lang:'Arabe dialectal (le français est très parlé)',phr:[['Bonjour','Salam',''],['Merci','Choukran',''],['S’il te plaît','Afak',''],['L’addition, s’il te plaît','L’hsab afak',''],['Combien ?','Bchhal ?','']]},
+ TH:{name:'Thaïlande',money:'Baht (฿)',plug:'Prises A/B/C/O, 220 V',tip:'Petit pourboire apprécié, pas obligatoire.',sos:'191 police, 1669 ambulance, 1155 police touristique',lang:'Thaï',phr:[['Bonjour','Sawasdee (ka / krap)',''],['Merci','Khop khun (ka / krap)',''],['L’addition','Check bin',''],['Combien ?','Tao rai ?','']]},
+ AE:{name:'Émirats arabes unis',money:'Dirham (AED)',plug:'Prises G, 230 V : adaptateur nécessaire',tip:'10 à 15 % si le service n’est pas inclus.',sos:'999 police, 998 ambulance',lang:'Arabe (l’anglais est très parlé)',phr:[['Bonjour','Marhaba',''],['Merci','Shukran',''],['S’il vous plaît','Min fadlak',''],['L’addition, s’il vous plaît','Al-hisab, min fadlak',''],['Combien ?','Bikam ?','']]}
+};
+
+// ---------- Dates du voyage ----------
+const MONTHS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
+function tripDates(){
+  const ci=$('stay-checkin')?.value,co=$('stay-checkout')?.value;
+  if(ci&&co&&co>ci)return {start:new Date(ci+'T12:00:00'),end:new Date(co+'T12:00:00')};
+  const t=norm(trip().dates);if(!t)return null;
+  const iso=t.match(/(\d{4})-(\d{2})-(\d{2})/g);if(iso&&iso.length)return {start:new Date(iso[0]+'T12:00:00'),end:new Date((iso[1]||iso[0])+'T12:00:00')};
+  const year=(t.match(/\b(20\d{2})\b/)||[])[1]||String(new Date().getFullYear());
+  const parts=[...t.matchAll(/(?<!\d)(\d{1,2})(?!\d)(?:er)?\s*(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)?/g)].filter(m=>+m[1]<=31);
+  if(!parts.length)return null;
+  const lastMonth=[...parts].reverse().find(m=>m[2]);if(!lastMonth)return null;
+  const mk=m=>new Date(+year,MONTHS.indexOf(m[2]||lastMonth[2]),+m[1],12);
+  const start=mk(parts[0]),end=mk(parts[parts.length-1]);
+  return isNaN(start)?null:{start,end:end>=start?end:start};
+}
+const days=(a,b)=>Math.round((b-a)/864e5);
+
+// ---------- Accueil : compte à rebours + inspiration ----------
+const INSPI=[
+ {m:[11,0,1],list:[['Maldives','saison sèche, mer à 28 °C'],['New York','ambiance des fêtes et patinoires'],['Paris','marchés de Noël et musées']]},
+ {m:[2,3,4],list:[['Kyoto','cerisiers en fleurs fin mars – début avril'],['Santorin','avant la foule de l’été'],['Antibes','printemps doux sur la Riviera']]},
+ {m:[5,6,7],list:[['Bali','saison sèche'],['Nice','plages et Promenade des Anglais'],['Cannes','Croisette et îles de Lérins']]},
+ {m:[8,9,10],list:[['Santorin','mer encore chaude en septembre'],['Kyoto','érables rouges en novembre'],['New York','couleurs d’automne à Central Park']]}];
+let hotelData=null;
+async function cheapest(city){
+  try{if(!hotelData)hotelData=await (await fetch('/data/hotels.json')).json();const c=Object.values(hotelData.cities).find(x=>norm(x.name)===norm(city));if(!c)return null;return Math.min(...c.hotels.map(h=>h.priceFrom));}catch{return null;}
+}
+async function renderHome(){
+  const home=$('tab-accueil');if(!home)return;
+  let box=$('escale-extras-home');
+  if(!box){box=el('div','escale-extras');box.id='escale-extras-home';const anchor=home.querySelector('.intro');(anchor?.nextSibling)?home.insertBefore(box,anchor.nextSibling):home.append(box);}
+  box.replaceChildren();
+  const d=tripDates(),city=trip().city;
+  if(d&&city){const now=new Date();const n=days(new Date(now.getFullYear(),now.getMonth(),now.getDate(),12),d.start);
+    const card=el('div','escale-countdown');
+    if(n>0){card.append(el('div','cd-num',String(n)),el('div','cd-txt','jour'+(n>1?'s':'')+' avant '+city+' ✈️'));}
+    else if(days(d.start,now)<=days(d.start,d.end)){card.append(el('div','cd-num','🌴'),el('div','cd-txt','Bon voyage à '+city+' !'));}
+    if(card.childNodes.length)box.append(card);}
+  const month=new Date().getMonth(),season=INSPI.find(s=>s.m.includes(month));
+  const ins=el('div','escale-inspi');ins.append(el('h3',null,'Inspiration du mois'));
+  const row=el('div','inspi-row');
+  for(const [name,why] of season.list){const b=el('button','inspi-card');b.type='button';b.append(el('strong',null,name),el('span',null,why));const p=el('em',null,'');b.append(p);
+    cheapest(name).then(v=>{if(v)p.textContent='Hôtels dès '+v+' € / nuit';});
+    b.onclick=()=>{if(typeof switchTab==='function')switchTab('nouveau');const f=document.getElementById('world-destination');if(f){f.value=name;f.focus();}};
+    row.append(b);}
+  ins.append(row);box.append(ins);
+}
+
+// ---------- Plan : valise, infos pratiques, phrases ----------
+const BASE=['Passeport ou carte d’identité','Chargeur et batterie externe','Assurance voyage et carte vitale / européenne','Trousse de toilette','Médicaments habituels','Copie des réservations (hors ligne)'];
+const BEACH=['Maillot de bain','Crème solaire','Lunettes de soleil','Chapeau ou casquette','Sandales','Serviette de plage'];
+const COLD=['Manteau chaud','Bonnet, gants et écharpe','Pull','Chaussures fermées confortables'];
+const CITYL=['Chaussures de marche','Petit sac à dos de journée','Tenue pour sortir le soir'];
+const SEA={FR:'beach',MC:'beach',GR:'beach',ID:'beach',MV:'beach',ES:'beach',PT:'beach',TH:'beach',AE:'beach',IT:'beach',MA:'beach'};
+function packingList(){
+  const c=country(trip().city),d=tripDates(),m=d?d.start.getMonth():new Date().getMonth();
+  const n=d?Math.max(1,days(d.start,d.end)):5;const summer=[4,5,6,7,8,9].includes(m);
+  const list=[...BASE,`Tenues pour ${n} jour${n>1?'s':''} (+1 de rechange)`,...CITYL];
+  if(SEA[c]&&(summer||['ID','MV','TH','AE'].includes(c)))list.push(...BEACH);
+  if(!summer&&['FR','US','JP','GB','IT','ES','PT','GR','MC'].includes(c))list.push(...COLD);
+  if(INFO[c]&&/adaptateur/.test(INFO[c].plug))list.push('Adaptateur de prise ('+INFO[c].plug.split(',')[0].replace('Prises ','')+')');
+  if(c&&!['FR','MC','IT','ES','PT','GR'].includes(c))list.push('Un peu de monnaie locale : '+INFO[c]?.money);
+  return [...new Set(list)];
+}
+function renderPlan(){
+  const plan=$('tab-plan');if(!plan)return;
+  let box=$('escale-extras-plan');if(!box){box=el('div','escale-extras');box.id='escale-extras-plan';plan.append(box);}
+  box.replaceChildren();
+  const t=trip(),key='escale-valise-'+(t.id||'x');let done={};try{done=JSON.parse(localStorage.getItem(key)||'{}');}catch{}
+  const pack=el('div','panel');pack.append(el('h2',null,'Valise intelligente'),el('p','escale-muted','Préparée selon '+(t.city||'ta destination')+', la saison et la durée du séjour.'));
+  for(const item of packingList()){const l=el('label','check-row');const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!done[item];cb.onchange=()=>{done[item]=cb.checked;try{localStorage.setItem(key,JSON.stringify(done));}catch{}};l.append(cb,el('span',null,item));pack.append(l);}
+  box.append(pack);
+  const c=country(t.city),info=INFO[c];
+  const inf=el('div','panel');inf.append(el('h2',null,'Infos pratiques'+(info?' · '+info.name:'')));
+  if(info){for(const [k,v] of [['💶 Monnaie',info.money],['🔌 Prises',info.plug],['🍽️ Pourboire',info.tip],['🚨 Urgences',info.sos]]){const p=el('p');p.append(el('strong',null,k+' : '),document.createTextNode(v));inf.append(p);}}
+  else inf.append(el('p','escale-muted','Infos pas encore disponibles pour cette destination.'));
+  box.append(inf);
+  if(info?.phr){const ph=el('div','panel');ph.append(el('h2',null,'Phrases utiles · '+info.lang));
+    for(const [fr,loc,pron] of info.phr){const r=el('div','phrase-row');r.append(el('span',null,fr),el('strong',null,loc));if(pron)r.append(el('em',null,pron));ph.append(r);}
+    box.append(ph);}
+}
+
+// ---------- Entre amis : qui doit quoi ----------
+function settle(entries){
+  const paid={},people=new Set();for(const e of entries){people.add(e.author);if(e.kind==='expense'&&e.amount>0)paid[e.author]=(paid[e.author]||0)+e.amount;}
+  const list=[...people];if(list.length<2)return [];
+  const total=Object.values(paid).reduce((a,b)=>a+b,0),share=total/list.length;
+  const bal=list.map(p=>({p,v:Math.round(((paid[p]||0)-share)*100)/100}));
+  const deb=bal.filter(x=>x.v<0).sort((a,b)=>a.v-b.v),cre=bal.filter(x=>x.v>0).sort((a,b)=>b.v-a.v),out=[];
+  let i=0,j=0;while(i<deb.length&&j<cre.length){const x=Math.min(-deb[i].v,cre[j].v);if(x>=0.01)out.push([deb[i].p,cre[j].p,x]);deb[i].v+=x;cre[j].v-=x;if(Math.abs(deb[i].v)<0.01)i++;if(Math.abs(cre[j].v)<0.01)j++;}
+  return out;
+}
+window.addEventListener('escale-room',ev=>{
+  const panel=$('room-panel');if(!panel)return;let box=$('room-settle');if(!box){box=el('div','room-settle');box.id='room-settle';$('room-itinerary')?.before(box);}
+  box.replaceChildren();const s=settle(ev.detail.entries||[]);
+  if(!s.length)return;box.append(el('h4',null,'Qui doit quoi'));
+  for(const [from,to,x] of s)box.append(el('p',null,from+' doit '+x.toFixed(2)+' € à '+to));
+});
+
+// ---------- Rafraîchissement ----------
+function renderAll(){try{renderHome();}catch(e){console.error(e);}try{renderPlan();}catch(e){console.error(e);}}
+const orig=window.renderTrips;if(typeof orig==='function')window.renderTrips=function(){const r=orig.apply(this,arguments);renderAll();return r;};
+document.addEventListener('change',e=>{if(['stay-checkin','stay-checkout'].includes(e.target.id))renderAll();});
+renderAll();
+})();
