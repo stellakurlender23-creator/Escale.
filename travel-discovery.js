@@ -147,6 +147,7 @@ function cardFor(item,kind,city,budget){
     };
     if(updateTripFavorites(kind,[...currentTrip[kind],savedItem])){
       favorite.textContent='Enregistré dans mes favoris';favorite.disabled=true;
+      shareToRoom(kind,savedItem);
     }
   });
   links.append(favorite);
@@ -332,3 +333,12 @@ window.runSmartTravelSearch=function(form){
   return searchPlaces({kind,city,question,budget,style,target:$el('assistant-results')});
 };
 })();
+// Favoris partagés : si un voyage entre amis est ouvert, le favori est aussi proposé au groupe.
+async function shareToRoom(kind,item){
+  try{
+    if(typeof roomId==='undefined'||!roomId)return;
+    let author='';try{author=localStorage.getItem('escale-room-author')||JSON.parse(localStorage.getItem('escale-profile')||'{}').name||'';}catch{}
+    await fetch('/api/trip-room?room='+roomId,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({author:author||'Moi',kind:kind==='hotels'?'hotel':'restaurant',name:(item.name+(item.price?' · '+item.price:'')).slice(0,200),url:/^https?:\/\//.test(item.url||'')?item.url:''})});
+    if(typeof refreshRoom==='function')refreshRoom();
+  }catch{}
+}
