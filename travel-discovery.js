@@ -77,6 +77,7 @@ function venuePhoto(picture,item,kind,city){
     }
     return true;
   };
+  if(item.photo&&item.source==='Google Maps'){const img=document.createElement('img');img.loading='lazy';img.src=item.photo;img.alt='Photo de '+item.name;img.addEventListener('error',blank,{once:true});picture.replaceChildren(img);if(item.photoCredit){const c=document.createElement(isUrl(item.photoCreditUrl)?'a':'span');c.className='escale-photo-credit';if(c.tagName==='A'){c.href=item.photoCreditUrl;c.target='_blank';c.rel='noopener noreferrer';}c.textContent='Photo : '+item.photoCredit.slice(0,80)+' · Google Maps';picture.append(c);}return;}
   if(item.photo&&display(item.photo,'Photo référencée · OpenStreetMap',item.sourceUrl))return;
   blank();
   const load=async()=>{
@@ -116,10 +117,19 @@ function cardFor(item,kind,city,budget){
   venuePhoto(picture,item,kind,city);
   const body=document.createElement('div');body.className='escale-result-body';
   const name=document.createElement('h3');name.textContent=item.name;body.append(name);
+  const meta=document.createElement('div');meta.className='escale-result-meta';
+  const chip=(text,cls)=>{const c=document.createElement('span');c.className='escale-chip '+(cls||'');c.textContent=text;meta.append(c);};
+  if(typeof item.rating==='number'){const full=Math.round(item.rating);chip('★'.repeat(full)+'☆'.repeat(5-full)+' '+item.rating.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+(item.ratingCount?' ('+item.ratingCount.toLocaleString('fr-FR')+' avis)':''),'escale-chip-rating');}
+  if(kind==='hotels'&&/^[1-5]/.test(String(item.stars)))chip('Hôtel '+parseInt(item.stars,10)+' étoiles','escale-chip-class');
+  if(item.priceLevel)chip(item.priceLevel,'escale-chip-price');
+  if(meta.childElementCount)body.append(meta);
   if(item.description)say(body,item.description,'escale-result-description');
   const price=document.createElement('p');price.className='escale-result-price';
   const priced=typeof item.price==='string'&&/[€$£]/.test(item.price);
-  price.textContent=priced?'Tarif indiqué dans la fiche : '+item.price:'Prix et disponibilité : à vérifier sur la plateforme';
+  const levelText={'€':'économique','€€':'modéré','€€€':'élevé','€€€€':'très élevé','Gratuit':'gratuit'}[item.priceLevel];
+  price.textContent=priced?(kind==='restaurants'?'Prix par personne : ':'Tarif indiqué : ')+item.price
+    :levelText?'Gamme de prix : '+item.priceLevel+' ('+levelText+')'+(kind==='hotels'?' · prix à la nuit sur la plateforme':'')
+    :'Prix et disponibilité : à vérifier sur la plateforme';
   body.append(price);
   const links=document.createElement('div');links.className='escale-result-actions';
   const favorite=document.createElement('button');favorite.className='escale-result-save';favorite.type='button';
@@ -130,10 +140,10 @@ function cardFor(item,kind,city,budget){
     if(saved())return;
     if(city.toLowerCase()!==currentTrip.city.toLowerCase()&&!window.confirm('Enregistrer cette adresse dans le voyage '+currentTrip.city+' ?'))return;
     const savedItem={
-      name:item.name,url:item.website||item.sourceUrl,rating:null,
+      name:item.name,url:item.website||item.sourceUrl,rating:item.rating??null,
       price:priced?item.price:'',description:[item.description,'Adresse à '+city].filter(Boolean).join(' · '),
       image:item.photo||'',availability:'Prix et disponibilité à vérifier pour les dates choisies',
-      source:'OpenStreetMap',sourceId:item.id
+      source:item.source||'OpenStreetMap',sourceId:item.id
     };
     if(updateTripFavorites(kind,[...currentTrip[kind],savedItem])){
       favorite.textContent='Enregistré dans mes favoris';favorite.disabled=true;
@@ -149,7 +159,7 @@ function cardFor(item,kind,city,budget){
   }
   links.append(actionLink('Photos et avis', 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(item.name+' '+city)));
   if(item.website&&isUrl(item.website))links.append(actionLink('Site officiel',item.website));
-  const source=document.createElement('a');source.href=item.sourceUrl;source.target='_blank';source.rel='noopener noreferrer';source.className='escale-source';source.textContent='Fiche OpenStreetMap';
+  const source=document.createElement('a');source.href=item.sourceUrl;source.target='_blank';source.rel='noopener noreferrer';source.className='escale-source';source.textContent=item.source==='Google Maps'?'Fiche Google Maps':item.source==='Wikipedia'?'Fiche Wikipédia':'Fiche OpenStreetMap';
   body.append(links,source);card.append(picture,body);const open=document.createElement('button');open.type='button';open.className='escale-result-save';open.textContent='Voir la fiche';open.onclick=()=>openVenue(card);body.prepend(open);picture.onclick=e=>{if(!e.target.closest('a'))openVenue(card);};return card;
 }
 function words(text){
@@ -268,6 +278,7 @@ async function searchPlaces({kind,city,question='',budget=0,style='',target}){
     const sortId=kind==='hotels'?'hotel-discovery-sort':'restaurant-discovery-sort';
     const sort=$el(sortId)?.value||'relevance';
     if(sort==='price')available.sort((a,b)=>knownPrice(a)-knownPrice(b)||score(b,phrase)-score(a,phrase));
+    else if(sort==='rating')available.sort((a,b)=>(b.rating||0)-(a.rating||0)||(b.ratingCount||0)-(a.ratingCount||0));
     else if(sort==='photo')available.sort((a,b)=>Number(Boolean(b.photo))-Number(Boolean(a.photo))||score(b,phrase)-score(a,phrase));
     else available.sort((a,b)=>score(b,phrase)-score(a,phrase)||Math.hypot(a.lat-coords.lat,(a.lon-coords.lon)*Math.cos(coords.lat*Math.PI/180))-Math.hypot(b.lat-coords.lat,(b.lon-coords.lon)*Math.cos(coords.lat*Math.PI/180)));
     const found=available.slice(0,100);
