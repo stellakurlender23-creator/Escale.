@@ -147,19 +147,21 @@ function cardFor(item,kind,city,budget){
     };
     if(updateTripFavorites(kind,[...currentTrip[kind],savedItem])){
       favorite.textContent='Enregistré dans mes favoris';favorite.disabled=true;
+      shareToRoom(kind,savedItem);
     }
   });
   links.append(favorite);
   if(kind==='hotels'){
     links.append(actionLink('Voir sur Booking',platformUrl(kind,item,city,'booking')));
     links.append(actionLink('Comparer sur Hotels.com',platformUrl(kind,item,city,'hotels')));
+    links.append(actionLink('Comparer tous les prix (Google Hôtels)','https://www.google.com/travel/search?q='+encodeURIComponent(item.name+' '+(city==='Ma position'?'':city))));
   }else{
     links.append(actionLink('Chercher sur TheFork',platformUrl(kind,item,city,'thefork')));
     links.append(actionLink('Voir sur la carte',platformUrl(kind,item,city,'maps')));
   }
   links.append(actionLink('Photos et avis', 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(item.name+' '+city)));
   if(item.website&&isUrl(item.website))links.append(actionLink('Site officiel',item.website));
-  const source=document.createElement('a');source.href=item.sourceUrl;source.target='_blank';source.rel='noopener noreferrer';source.className='escale-source';source.textContent=item.source==='Google Maps'?'Fiche Google Maps':item.source==='Wikipedia'?'Fiche Wikipédia':'Fiche OpenStreetMap';
+  const source=document.createElement('a');source.href=item.sourceUrl;source.target='_blank';source.rel='noopener noreferrer';source.className='escale-source';source.textContent=item.source==='Google Maps'?'Fiche Google Maps':item.source==='Wikipedia'?'Fiche Wikipédia':item.source==='OpenStreetMap'?'Fiche OpenStreetMap':'Voir les offres sur '+item.source;
   body.append(links,source);card.append(picture,body);const open=document.createElement('button');open.type='button';open.className='escale-result-save';open.textContent='Voir la fiche';open.onclick=()=>openVenue(card);body.prepend(open);picture.onclick=e=>{if(!e.target.closest('a'))openVenue(card);};return card;
 }
 function words(text){
@@ -331,3 +333,12 @@ window.runSmartTravelSearch=function(form){
   return searchPlaces({kind,city,question,budget,style,target:$el('assistant-results')});
 };
 })();
+// Favoris partagés : si un voyage entre amis est ouvert, le favori est aussi proposé au groupe.
+async function shareToRoom(kind,item){
+  try{
+    if(typeof roomId==='undefined'||!roomId)return;
+    let author='';try{author=localStorage.getItem('escale-room-author')||JSON.parse(localStorage.getItem('escale-profile')||'{}').name||'';}catch{}
+    await fetch('/api/trip-room?room='+roomId,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({author:author||'Moi',kind:kind==='hotels'?'hotel':'restaurant',name:(item.name+(item.price?' · '+item.price:'')).slice(0,200),url:/^https?:\/\//.test(item.url||'')?item.url:''})});
+    if(typeof refreshRoom==='function')refreshRoom();
+  }catch{}
+}
