@@ -62,7 +62,7 @@ function build(){
   box.append(tools,m,status,legend,src);tab.prepend(box);
   const t=trip();center=[t.lat||43.665,t.lng||7.215];
   map=L.map(m,{zoomControl:true,attributionControl:true}).setView(center,8);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:13,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:13,attribution:'© OpenStreetMap'}).addTo(map);
   layer=L.layerGroup().addTo(map);
   map.on('moveend',()=>refresh(true));
   dest.onclick=()=>{const t=trip();map.setView([t.lat||center[0],t.lng||center[1]],8);};
