@@ -201,8 +201,8 @@ async function renderLive(){
   let g;try{g=await geo(city);}catch{}
   if(!g){box.append(el('p','escale-muted','Destination introuvable pour la météo.'));return;}
   const clock=el('p','live-clock');box.append(clock);
-  const tick=()=>{const now=new Date();const t=now.toLocaleTimeString('fr-FR',{timeZone:g.tz,hour:'2-digit',minute:'2-digit'});const diff=(offsetMin(g.tz)-(-now.getTimezoneOffset()))/60;
-    clock.textContent='🕒 '+t+' à '+city+(diff===0?' · même heure que toi':' · '+(diff>0?'+':'')+String(diff).replace('.',',')+' h par rapport à toi');};
+  const tick=()=>{const now=new Date();const t=now.toLocaleTimeString('fr-FR',{timeZone:g.tz,hour:'2-digit',minute:'2-digit'});const dm=Math.round((offsetMin(g.tz)+now.getTimezoneOffset())/15)*15,diff=dm/60;
+    clock.textContent='🕒 '+t+' à '+city+(diff===0?' · même heure que toi':' · '+(diff>0?'+':'−')+Math.floor(Math.abs(dm)/60)+' h'+(Math.abs(dm)%60?String(Math.abs(dm)%60).padStart(2,'0'):'')+' par rapport à toi');};
   tick();clearInterval(liveTimer);liveTimer=setInterval(tick,30000);
   try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+g.lat+'&longitude='+g.lon+'&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=7');const d=await r.json();
     const row=el('div','meteo-row');d.daily.time.forEach((day,i)=>{const c=el('div','meteo-day');c.append(el('span',null,new Date(day+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short'})),el('b',null,WMO(d.daily.weather_code[i])),el('span',null,Math.round(d.daily.temperature_2m_max[i])+'° / '+Math.round(d.daily.temperature_2m_min[i])+'°'));row.append(c);});
