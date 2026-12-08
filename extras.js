@@ -31,6 +31,39 @@ const INFO={
  AE:{name:'Émirats arabes unis',money:'Dirham (AED)',plug:'Prises G, 230 V : adaptateur nécessaire',tip:'10 à 15 % si le service n’est pas inclus.',sos:'999 police, 998 ambulance',lang:'Arabe (l’anglais est très parlé)',phr:[['Bonjour','Marhaba',''],['Merci','Shukran',''],['S’il vous plaît','Min fadlak',''],['L’addition, s’il vous plaît','Al-hisab, min fadlak',''],['Combien ?','Bikam ?','']]}
 };
 
+const FD={GR:'grece',ID:'indonesie',JP:'japon',MV:'maldives',US:'etats-unis',IT:'italie',ES:'espagne',GB:'royaume-uni',PT:'portugal',MA:'maroc',TH:'thailande',AE:'emirats-arabes-unis',MC:'monaco'};
+const EXTRA={US:['ESTA obligatoire avant le départ (site officiel)','https://esta.cbp.dhs.gov/'],GB:['Autorisation ETA à demander avant le départ (site officiel)','https://www.gov.uk/eta']};
+function formalities(box,c,info){
+  if(!c||c==='FR')return;
+  const f=el('div','panel');f.append(el('h2',null,'Formalités · '+(info?.name||'')));
+  f.append(el('p','escale-muted','Visa, passeport, vaccins, santé et sécurité : la fiche officielle du ministère des Affaires étrangères est mise à jour en continu.'));
+  const links=[];
+  if(FD[c])links.push(['🛂 Visa, vaccins et sécurité (France Diplomatie)','https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/'+FD[c]+'/']);
+  if(EXTRA[c])links.push(['✈️ '+EXTRA[c][0],EXTRA[c][1]]);
+  links.push(['📍 S’inscrire sur Ariane (gratuit, alertes sur place)','https://pastel.diplomatie.gouv.fr/fildariane/']);
+  for(const [t,u] of links){const a=el('a','escale-link',t);a.href=u;a.target='_blank';a.rel='noopener';f.append(a);}
+  f.append(el('p','escale-muted','À vérifier : validité du passeport (souvent 6 mois après le retour), vaccins conseillés, médicaments autorisés.'));
+  box.append(f);
+}
+
+// ---------- Rappels avant départ ----------
+const REMIND=[[7,'Vérifier passeport, visa et vaccins'],[3,'Préparer la valise et télécharger les billets'],[1,'Enregistrement en ligne et documents prêts']];
+function ics(city,start){
+  const pad=n=>String(n).padStart(2,'0'),dt=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+  let out='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Escale//FR\r\n';
+  REMIND.forEach(([n,txt],i)=>{const d=new Date(start);d.setDate(d.getDate()-n);
+    out+='BEGIN:VEVENT\r\nUID:escale-'+dt(start)+'-'+i+'@escale.app\r\nDTSTAMP:'+stamp+'\r\nDTSTART;TZID=Europe/Paris:'+dt(d)+'T090000\r\nDURATION:PT15M\r\nSUMMARY:'+city+' J-'+n+' : '+txt+'\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:'+txt+'\r\nTRIGGER:PT0M\r\nEND:VALARM\r\nEND:VEVENT\r\n';});
+  return out+'END:VCALENDAR\r\n';
+}
+function reminders(box,city,d,n){
+  const r=el('div','panel escale-rappels');r.append(el('h3',null,'Rappels avant départ'));
+  for(const [k,txt] of REMIND){const p=el('p',n<=k?'rappel-now':'escale-muted');p.textContent=(n<=k?'🔔 ':'')+'J-'+k+' · '+txt;r.append(p);}
+  const b=el('button','btn','📅 Ajouter les rappels à mon agenda');b.type='button';
+  b.onclick=()=>{const blob=new Blob([ics(city,d.start)],{type:'text/calendar'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Rappels '+city+'.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);};
+  r.append(b);box.append(r);
+}
+
 const CUR={"FR": "EUR", "MC": "EUR", "GR": "EUR", "ID": "IDR", "JP": "JPY", "MV": "MVR", "US": "USD", "IT": "EUR", "ES": "EUR", "GB": "GBP", "PT": "EUR", "MA": "MAD", "TH": "THB", "AE": "AED"};
 // ---------- Dates du voyage ----------
 const MONTHS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
@@ -69,7 +102,8 @@ async function renderHome(){
     const card=el('div','escale-countdown');
     if(n>0){card.append(el('div','cd-num',String(n)),el('div','cd-txt','jour'+(n>1?'s':'')+' avant '+city+' ✈️'));}
     else if(days(d.start,now)<=days(d.start,d.end)){card.append(el('div','cd-num','🌴'),el('div','cd-txt','Bon voyage à '+city+' !'));}
-    if(card.childNodes.length)box.append(card);}
+    if(card.childNodes.length)box.append(card);
+    if(n>0)reminders(box,city,d,n);}
   const month=new Date().getMonth(),season=INSPI.find(s=>s.m.includes(month));
   const ins=el('div','escale-inspi');ins.append(el('h3',null,'Inspiration du mois'));
   const row=el('div','inspi-row');
@@ -109,6 +143,7 @@ function renderPlan(){
   if(info){for(const [k,v] of [['💶 Monnaie',info.money],['🔌 Prises',info.plug],['🍽️ Pourboire',info.tip],['🚨 Urgences',info.sos]]){const p=el('p');p.append(el('strong',null,k+' : '),document.createTextNode(v));inf.append(p);}}
   else inf.append(el('p','escale-muted','Infos pas encore disponibles pour cette destination.'));
   box.append(inf);
+  formalities(box,c,info);
   if(info?.phr){const ph=el('div','panel');ph.append(el('h2',null,'Phrases utiles · '+info.lang));
     for(const [fr,loc,pron] of info.phr){const r=el('div','phrase-row');r.append(el('span',null,fr),el('strong',null,loc));if(pron)r.append(el('em',null,pron));ph.append(r);}
     box.append(ph);}
