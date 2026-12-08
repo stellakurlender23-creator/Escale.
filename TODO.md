@@ -24,3 +24,5 @@
 - Météo à destination sur les dates du voyage (accueil)
 - Mode hors ligne : favoris, plan et budget consultables sans réseau
 - Activités et visites (musées, plages, excursions) avec prix, comme les hôtels
+
+- (08/12) Fait : activités et visites, mode hors ligne, coffre à documents, badges, playlist, carte postale

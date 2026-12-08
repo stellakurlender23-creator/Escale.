@@ -350,7 +350,7 @@ body.dark-mode header{background:rgba(8,16,40,.75);backdrop-filter:blur(10px)}
 body.dark-mode .panel,body.dark-mode .feature-card,body.dark-mode .inspi-card,body.dark-mode .summary-card{background:rgba(22,34,66,.82);border-color:rgba(255,255,255,.08);backdrop-filter:blur(6px)}
 body.dark-mode .escale-countdown{background:linear-gradient(120deg,#1b3a8a,#5b3db8)}
 @media(prefers-reduced-motion:reduce){body.dark-mode::after{animation:none}}
-</style></head>
+</style><style id="escale-fun-css">.fun-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:center;margin:8px 0}.fun-results{display:grid;gap:10px}.fun-card{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:12px;border-radius:18px;background:var(--surface-soft)}.fun-card img{width:96px;height:96px;object-fit:cover;border-radius:14px}.fun-card strong{display:block}.fun-card .escale-chip{display:inline-block;margin:4px 0}.fun-panel textarea,.fun-panel input[type=file]{width:100%;margin:6px 0}.fun-postcard-out img{width:100%;border-radius:16px;margin-top:10px}.fun-doc{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.badge{display:grid;justify-items:center;text-align:center;gap:4px;padding:14px 8px;border-radius:18px;background:var(--surface-soft);opacity:.55;filter:grayscale(1)}.badge.on{opacity:1;filter:none;background:linear-gradient(135deg,#fff6e0,#e6faf8)}.badge b{font-size:2rem}.badge small{color:var(--muted)}@media(prefers-reduced-motion:no-preference){.badge.on b{animation:badgeHop 2.4s ease-in-out infinite}@keyframes badgeHop{50%{transform:translateY(-4px) rotate(-6deg)}}}</style></head>
 <body data-escale-tab="accueil" onload="initUserLocation()">
   <div id="launch-screen" class="launch-screen" aria-label="Ouverture d’Escale">
     <div class="launch-content">
@@ -979,7 +979,7 @@ Réserver sur Booking|Book on Booking`.split('\n').map(line=>line.split('|')));
       status.textContent='Montant enregistré.';
     }
   </script>
-<script src="travel-discovery.js?v=20261208plus"></script><script src="extras.js?v=20261208c"></script>
+<script src="travel-discovery.js?v=20261208plus"></script><script src="extras.js?v=20261208c"></script><script src="fun.js?v=20261208"></script>
 <style>button,a,input,select{touch-action:manipulation}button:active{transform:scale(.98)}#room-panel{padding:18px;border:1px solid var(--line);border-radius:18px;margin-top:16px}#room-list article{padding:12px;border-bottom:1px solid var(--line)}@media(prefers-reduced-motion:no-preference){.content.active{animation:escaleEnter .2s ease-out}@keyframes escaleEnter{from{opacity:.6;transform:translateX(7px)}to{opacity:1;transform:none}}}</style><script>
 let roomId='',roomTimer=null;
 async function roomRequest(body){const response=await fetch('/api/trip-room'+(roomId?'?room='+roomId:''),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});const data=await response.json();if(!response.ok)throw Error(data.error||'Connexion indisponible');return data;}
