@@ -5,6 +5,7 @@ const sources=[
   'https://overpass.private.coffee/api/interpreter',
   'https://overpass-api.de/api/interpreter'
 ];
+const {googlePlaces}=require('../lib/google-places.js');
 const store=new Map();
 module.exports=async function handler(req,res){
   if(req.method!=='GET'){res.status(405).json({error:'Méthode non autorisée'});return;}
@@ -68,7 +69,14 @@ module.exports=async function handler(req,res){
       return result;
     } finally{clearTimeout(timeout);}
   });
-  try{const jobs=[...attempts,wiki()];const first=await Promise.any(jobs);const settled=await Promise.race([Promise.allSettled(jobs),new Promise(resolve=>setTimeout(()=>resolve([]),2200))]);const merged=[...first.places,...settled.flatMap(x=>x.status==='fulfilled'?x.value.places:[])];const unique=new Map();for(const p of merged){const k=p.name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');const old=unique.get(k);if(!old||(!old.photo&&p.photo))unique.set(k,p);}const result={...first,places:[...unique.values()]};store.set(key,{at:Date.now(),data:result});res.status(200).json(result);return;}catch(e){lastError=e;}
+  const google=googlePlaces({kind,lat,lon,radius,term}).catch(e=>{console.error(e.message);return null;});
+  try{const jobs=[...attempts,wiki()];const first=await Promise.any(jobs).catch(async e=>{const g=await google;if(g&&g.length)return {places:[],source:'Google Maps',checkedAt:new Date().toISOString()};throw e;});const settled=await Promise.race([Promise.allSettled(jobs),new Promise(resolve=>setTimeout(()=>resolve([]),2200))]);const g=await google||[];
+  // Fiches Google en tête ; on garde la catégorie d'étoiles OSM de l'hôtel si elle existe.
+  const osm=[...first.places,...settled.flatMap(x=>x.status==='fulfilled'?x.value.places:[])];
+  const norm=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const osmByName=new Map(osm.map(p=>[norm(p.name),p]));
+  for(const p of g){const o=osmByName.get(norm(p.name));if(o){p.stars=o.stars||'';p.cuisine=o.cuisine||'';if(!p.website)p.website=o.website||'';}}
+  const merged=[...g,...osm];const unique=new Map();for(const p of merged){const k=p.name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');const old=unique.get(k);if(!old||(!old.photo&&p.photo))unique.set(k,p);}const result={...first,source:g.length?'Google Maps + OpenStreetMap':first.source,places:[...unique.values()]};store.set(key,{at:Date.now(),data:result});res.status(200).json(result);return;}catch(e){lastError=e;}
   
   res.status(503).json({error:'Recherche temporairement indisponible',detail:(lastError?.errors||[]).map(e=>String(e.message)).join('; ')});
 };
