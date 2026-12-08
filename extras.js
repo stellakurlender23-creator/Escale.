@@ -130,6 +130,24 @@ window.addEventListener('escale-room',ev=>{
   for(const [from,to,x] of s)box.append(el('p',null,from+' doit '+x.toFixed(2)+' € à '+to));
 });
 
+// ---------- Suivre mon vol ----------
+function renderFlights(){
+  const list=$('track-list');if(!list)return;let fl=[];try{fl=JSON.parse(localStorage.getItem('escale-vols')||'[]');}catch{}
+  list.replaceChildren();const today=new Date();today.setHours(12,0,0,0);
+  fl.sort((a,b)=>a.date.localeCompare(b.date)).forEach((f,i)=>{
+    const card=el('article','flight-card');const n=days(today,new Date(f.date+'T12:00:00'));
+    card.append(el('strong',null,'✈️ '+f.code+' · '+new Date(f.date+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long'})),el('span','escale-muted',n>1?'Dans '+n+' jours':n===1?'Demain':n===0?'Aujourd’hui':'Vol passé'));
+    const links=el('div','room-tools');
+    const a=(t,u)=>{const x=el('a','escale-result-link',t);x.href=u;x.target='_blank';x.rel='noopener noreferrer';links.append(x);};
+    a('Statut en direct (Flightradar24)','https://www.flightradar24.com/data/flights/'+f.code.toLowerCase());
+    a('Statut sur Google','https://www.google.com/search?q='+encodeURIComponent('statut vol '+f.code+' '+f.date));
+    const del=el('button','room-vote','Retirer');del.type='button';del.onclick=()=>{fl.splice(fl.indexOf(f),1);localStorage.setItem('escale-vols',JSON.stringify(fl));renderFlights();};links.append(del);
+    card.append(links);list.append(card);});
+}
+document.addEventListener('submit',e=>{if(e.target.id!=='track-form')return;e.preventDefault();const f=e.target.elements;const code=f.code.value.replace(/\s+/g,'').toUpperCase();if(!/^[A-Z0-9]{2}\d{1,4}[A-Z]?$/.test(code)||!f.date.value)return;
+  let fl=[];try{fl=JSON.parse(localStorage.getItem('escale-vols')||'[]');}catch{}fl.push({code,date:f.date.value});try{localStorage.setItem('escale-vols',JSON.stringify(fl));}catch{}e.target.reset();renderFlights();});
+renderFlights();
+
 // ---------- Rafraîchissement ----------
 function renderAll(){try{renderHome();}catch(e){console.error(e);}try{renderPlan();}catch(e){console.error(e);}}
 const orig=window.renderTrips;if(typeof orig==='function')window.renderTrips=function(){const r=orig.apply(this,arguments);renderAll();return r;};
