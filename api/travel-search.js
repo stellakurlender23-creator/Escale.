@@ -50,7 +50,7 @@ module.exports=async function handler(req,res){
       if(!r.ok)throw Error('Nominatim '+r.status);
       for(const e of await r.json()){
         const t=e.extratags||{};const name=e.name||e.display_name?.split(',')[0];
-        if(!name)continue;
+        if(!name||/^(avenue|rue|boulevard|bd|place|quai|chemin|route|impasse|allée|promenade)\b/i.test(name))continue;
         if(kind==='hotels'&&!/^(hotel|motel|guest_house|hostel|apartment|resort)$/.test(e.type))continue;
         if(kind==='restaurants'&&!/^(restaurant|cafe)$/.test(e.type))continue;
         let website='';try{const w=new URL(t.website||t['contact:website']||'');if(/^https?:$/.test(w.protocol))website=w.href;}catch{}
