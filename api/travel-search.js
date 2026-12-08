@@ -66,7 +66,7 @@ module.exports=async function handler(req,res){
     try {
       const response=await fetch(endpoint+'?data='+encodeURIComponent(query),{signal:controller.signal,headers:{'Accept':'application/json','User-Agent':'Escale-Travel-Discovery/1.0 (travel search)'}});
       if(!response.ok)throw Error('La source des lieux ne répond pas ('+response.status+').');
-      const raw=await response.text();let data;try{data=JSON.parse(raw);}catch{throw Error('Overpass non-JSON: '+raw.replace(/\s+/g,' ').slice(0,220));}
+      const raw=await response.text();let data;try{data=JSON.parse(raw);}catch{throw Error('Overpass non-JSON: '+raw.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(-300));}
       if(!Array.isArray(data.elements)||data.remark)throw Error('Incomplete Overpass response');
       const places=(data.elements||[]).map(el=>{
         const t=el.tags||{},lat=el.lat??el.center?.lat,lon=el.lon??el.center?.lon;
