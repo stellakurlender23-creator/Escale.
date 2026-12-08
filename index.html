@@ -961,7 +961,7 @@ Réserver sur Booking|Book on Booking`.split('\n').map(line=>line.split('|')));
       status.textContent='Montant enregistré.';
     }
   </script>
-<script src="travel-discovery.js?v=20261208prix"></script>
+<script src="travel-discovery.js?v=20261208web"></script>
 <style>button,a,input,select{touch-action:manipulation}button:active{transform:scale(.98)}#room-panel{padding:18px;border:1px solid var(--line);border-radius:18px;margin-top:16px}#room-list article{padding:12px;border-bottom:1px solid var(--line)}@media(prefers-reduced-motion:no-preference){.content.active{animation:escaleEnter .2s ease-out}@keyframes escaleEnter{from{opacity:.6;transform:translateX(7px)}to{opacity:1;transform:none}}}</style><script>
 let roomId='',roomTimer=null;
 async function roomRequest(body){const response=await fetch('/api/trip-room'+(roomId?'?room='+roomId:''),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});const data=await response.json();if(!response.ok)throw Error(data.error||'Connexion indisponible');return data;}

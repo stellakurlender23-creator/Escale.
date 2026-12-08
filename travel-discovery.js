@@ -160,7 +160,7 @@ function cardFor(item,kind,city,budget){
   }
   links.append(actionLink('Photos et avis', 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(item.name+' '+city)));
   if(item.website&&isUrl(item.website))links.append(actionLink('Site officiel',item.website));
-  const source=document.createElement('a');source.href=item.sourceUrl;source.target='_blank';source.rel='noopener noreferrer';source.className='escale-source';source.textContent=item.source==='Google Maps'?'Fiche Google Maps':item.source==='Wikipedia'?'Fiche Wikipédia':'Fiche OpenStreetMap';
+  const source=document.createElement('a');source.href=item.sourceUrl;source.target='_blank';source.rel='noopener noreferrer';source.className='escale-source';source.textContent=item.source==='Google Maps'?'Fiche Google Maps':item.source==='Wikipedia'?'Fiche Wikipédia':item.source==='OpenStreetMap'?'Fiche OpenStreetMap':'Voir les offres sur '+item.source;
   body.append(links,source);card.append(picture,body);const open=document.createElement('button');open.type='button';open.className='escale-result-save';open.textContent='Voir la fiche';open.onclick=()=>openVenue(card);body.prepend(open);picture.onclick=e=>{if(!e.target.closest('a'))openVenue(card);};return card;
 }
 function words(text){

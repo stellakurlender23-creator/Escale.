@@ -7,6 +7,7 @@ const sources=[
   'https://overpass.kumi.systems/api/interpreter'
 ];
 const {googlePlaces}=require('../lib/google-places.js');
+const {mergeCurated}=require('../lib/curated-hotels.js');
 const store=new Map();
 module.exports=async function handler(req,res){
   if(req.method!=='GET'){res.status(405).json({error:'Méthode non autorisée'});return;}
@@ -96,7 +97,9 @@ module.exports=async function handler(req,res){
   const norm=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
   const osmByName=new Map(osm.map(p=>[norm(p.name),p]));
   for(const p of g){const o=osmByName.get(norm(p.name));if(o){p.stars=o.stars||'';p.cuisine=o.cuisine||'';if(!p.website)p.website=o.website||'';}}
-  const merged=[...g,...osm];const unique=new Map();for(const p of merged){const k=p.name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');const old=unique.get(k);if(!old||(!old.photo&&p.photo))unique.set(k,p);}const result={...first,source:g.length?'Google Maps + OpenStreetMap':first.source,places:[...unique.values()]};store.set(key,{at:Date.now(),data:result});res.status(200).json(result);return;}catch(e){lastError=e;}
+  const merged=[...g,...osm];const unique=new Map();for(const p of merged){const k=p.name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');const old=unique.get(k);if(!old||(!old.photo&&p.photo))unique.set(k,p);}const result={...first,source:g.length?'Google Maps + OpenStreetMap':first.source,places:mergeCurated([...unique.values()],lat,lon,kind)};store.set(key,{at:Date.now(),data:result});res.status(200).json(result);return;}catch(e){lastError=e;}
   
+  const curated=mergeCurated([],lat,lon,kind);
+  if(curated.length){res.status(200).json({places:curated,source:'Web',checkedAt:new Date().toISOString(),pricingAvailable:true,availabilityAvailable:false});return;}
   res.status(503).json({error:'Recherche temporairement indisponible',detail:(lastError?.errors||[]).map(e=>String(e.message)).join('; ')});
 };
