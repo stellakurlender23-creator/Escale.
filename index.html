@@ -253,7 +253,39 @@ body.dark-mode .app-shell>aside{background:rgba(37,27,53,.88)}
 @media(orientation:landscape) and (max-height:500px){:root{--dock-button:44px;--dock-icon:18px}.hero{min-height:220px}}
 @media(max-width:400px){.app-shell>aside nav button{font-size:.54rem;letter-spacing:-.02em}}
 @media(prefers-reduced-motion:reduce){button,.feature-card,.travel-tile{transition:none}}
-</style></head>
+</style><style id="escale-mer">
+/* Ambiance plage : mer, sable, barre qui flotte */
+:root{--lilac:#0a8fc4;--lilac-dark:#0077b6;--beige:#ffd27d;--line:#eedfc2;--surface-soft:#fdf3e1;--shadow:0 14px 36px rgba(0,90,140,.14);--grad:linear-gradient(120deg,#2ec4d6,#0096c7 55%,#0067a8);--sea:linear-gradient(180deg,#5fd3e6 0%,#1aa6d1 45%,#0a78b8 100%);--sy:0}
+body.dark-mode{--lilac:#4fd6ea;--lilac-dark:#6cc7ff;--sea:linear-gradient(180deg,#14567e,#0b3a5c 60%,#072a44)}
+body{background:#f6e7c8;position:relative}
+body::before{content:'';position:fixed;inset:-40vh 0;z-index:-1;pointer-events:none;
+ background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.55) 0 1px,transparent 2px) 0 0/23px 19px,radial-gradient(circle at 70% 60%,rgba(170,120,60,.18) 0 1px,transparent 2px) 0 0/17px 21px,repeating-radial-gradient(ellipse 140% 60% at 50% 120%,transparent 0 26px,rgba(205,160,95,.16) 30px,transparent 36px),linear-gradient(180deg,#fbeed3,#f2d9a8 70%,#ecca8e);
+ transform:translate3d(0,calc(var(--sy) * -.12px),0)}
+body.dark-mode{background:#1b2430}body.dark-mode::before{background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.18) 0 1px,transparent 2px) 0 0/23px 19px,linear-gradient(180deg,#26303d,#1b2430)}
+.btn{box-shadow:0 8px 20px rgba(0,119,182,.28)}
+.btn-secondary{background:#fff5df;color:#9a6a1f}
+.escale-cinema{background:linear-gradient(100deg,rgba(0,80,140,.55),rgba(0,150,199,.15) 60%,transparent),url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1600&q=75') center/cover,var(--grad)}
+.hero{background:linear-gradient(180deg,rgba(0,40,70,0) 25%,rgba(0,40,70,.68)),url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=75') center/cover,var(--grad)}
+.tool-symbol{background:var(--grad)}
+.feature-card:nth-child(2) .tool-symbol{background:linear-gradient(135deg,#ffb703,#fb8500)}
+.feature-card:nth-child(3) .tool-symbol{background:linear-gradient(135deg,#ff8a65,#f4511e)}
+.feature-card:nth-child(4) .tool-symbol{background:linear-gradient(135deg,#2ec4d6,#00a884)}
+@media(hover:hover){.feature-card:hover,.travel-tile:hover{box-shadow:0 18px 40px rgba(0,119,182,.2)}}
+.travel-tile span{background:linear-gradient(transparent,rgba(0,40,70,.75))}
+/* La barre flotte sur la mer */
+.app-shell>aside{background:var(--sea)!important;border-color:rgba(255,255,255,.35)!important;box-shadow:0 10px 30px rgba(0,80,130,.35),inset 0 1px 0 rgba(255,255,255,.4);overflow:visible;animation:escaleBob 4.5s ease-in-out infinite}
+.app-shell>aside::before,.app-shell>aside::after{content:'';position:absolute;left:0;right:0;top:-11px;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14'%3E%3Cpath d='M0 8q15-8 30 0t30 0 30 0 30 0V14H0z' fill='%2348cae4' fill-opacity='.55'/%3E%3C/svg%3E") 0 0/120px 14px repeat-x;pointer-events:none;animation:escaleWave 6s linear infinite}
+.app-shell>aside::after{top:-7px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14'%3E%3Cpath d='M0 8q15-8 30 0t30 0 30 0 30 0V14H0z' fill='%23ffffff' fill-opacity='.45'/%3E%3C/svg%3E") 0 0/90px 12px repeat-x;animation-duration:4s;animation-direction:reverse}
+.app-shell>aside nav button{color:#eafaff}
+.app-shell>aside nav button.active{background:#fff6e0;color:#0077b6;box-shadow:0 4px 12px rgba(0,50,90,.25)}
+.app-shell>aside.splash{animation:escaleSplash .7s ease-out}
+@media(min-width:700px){.app-shell>aside::before,.app-shell>aside::after{left:14px;right:14px}}
+@keyframes escaleBob{0%,100%{translate:0 0;rotate:0deg}30%{translate:0 -4px;rotate:-.4deg}70%{translate:0 2px;rotate:.4deg}}
+@keyframes escaleSplash{0%{translate:0 0}35%{translate:0 -9px;rotate:-.8deg}70%{translate:0 3px;rotate:.5deg}100%{translate:0 0}}
+@keyframes escaleWave{to{background-position-x:120px}}
+@media(prefers-reduced-motion:reduce){.app-shell>aside,.app-shell>aside::before,.app-shell>aside::after{animation:none}body::before{transform:none}}
+</style>
+<script>(function(){var r=document.documentElement,t=0,last=0,a;function on(e){var y=e.target&&e.target.scrollTop!=null&&e.target!==document?e.target.scrollTop:window.scrollY;if(t)return;t=requestAnimationFrame(function(){t=0;r.style.setProperty('--sy',y);a=a||document.querySelector('.app-shell>aside');if(a&&Math.abs(y-last)>120){last=y;a.classList.remove('splash');void a.offsetWidth;a.classList.add('splash')}})}document.addEventListener('scroll',on,{capture:true,passive:true})})();</script></head>
 <body data-escale-tab="accueil" onload="initUserLocation()">
   <div id="launch-screen" class="launch-screen" aria-label="Ouverture d’Escale">
     <div class="launch-content">
