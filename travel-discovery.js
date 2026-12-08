@@ -153,6 +153,7 @@ function cardFor(item,kind,city,budget){
   if(kind==='hotels'){
     links.append(actionLink('Voir sur Booking',platformUrl(kind,item,city,'booking')));
     links.append(actionLink('Comparer sur Hotels.com',platformUrl(kind,item,city,'hotels')));
+    links.append(actionLink('Comparer tous les prix (Google Hôtels)','https://www.google.com/travel/search?q='+encodeURIComponent(item.name+' '+(city==='Ma position'?'':city))));
   }else{
     links.append(actionLink('Chercher sur TheFork',platformUrl(kind,item,city,'thefork')));
     links.append(actionLink('Voir sur la carte',platformUrl(kind,item,city,'maps')));
