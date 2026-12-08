@@ -106,7 +106,17 @@ function renderBadges(){
 // ---------- Mode hors ligne ----------
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 
-function renderAll(){for(const f of [renderActivities,renderPlaylist,renderPostcard,renderBadges])try{f();}catch(e){console.error(e);}renderVault().catch(()=>{});}
+// ---------- Bannière Voyage + raccourci Accueil ----------
+function renderVoyageBits(){
+  const city=trip().city||'';const c=$('vs-city');if(c)c.textContent=city||'Destination';
+  const home=$('tab-accueil');if(!home)return;let a=$('home-activities-link');
+  if(!city){a?.remove();return;}
+  if(!a){a=el('button','home-act-card');a.id='home-activities-link';a.type='button';
+    a.onclick=()=>{if(typeof switchTab==='function')switchTab('nouveau');setTimeout(()=>$('fun-activities')?.scrollIntoView({behavior:'smooth'}),150);};
+    const x=$('escale-extras-home');x?x.after(a):home.append(a);}
+  a.replaceChildren(el('strong',null,'🏛️ Que faire à '+city+' ?'),el('span',null,'Musées, plages, points de vue et parcs à côté →'));
+}
+function renderAll(){for(const f of [renderActivities,renderPlaylist,renderPostcard,renderBadges,renderVoyageBits])try{f();}catch(e){console.error(e);}renderVault().catch(()=>{});}
 const orig=window.renderTrips;if(typeof orig==='function')window.renderTrips=function(){const r=orig.apply(this,arguments);renderAll();return r;};
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#theme-toggle'))setTimeout(()=>{try{renderBadges();}catch{}},50);});
 renderAll();
