@@ -33,7 +33,7 @@ module.exports=async function handler(req,res){
       if(ex){if(!ex.photo)ex.photo=p.thumbnail?.source||'';if(!ex.description)ex.description=p.description||'';continue;}
       add({id:'wiki/'+p.pageid,name:p.title,type:'À visiter',lat:p.coordinates[0].lat,lon:p.coordinates[0].lon,photo:p.thumbnail?.source||'',description:p.description||'',website:'https://fr.wikipedia.org/?curid='+p.pageid,openingHours:'',fee:'',charge:'',address:'',source:'Wikipédia'});}
   }catch(e){console.error('activities wiki',e.message);}
-  const data={places:[...out.values()].slice(0,80),checkedAt:new Date().toISOString()};
+  const data={places:[...out.values()].slice(0,140),checkedAt:new Date().toISOString()};
   if(data.places.length){store.set(key,{at:Date.now(),data});if(store.size>100)store.delete(store.keys().next().value);}
   res.json(data);
 };
