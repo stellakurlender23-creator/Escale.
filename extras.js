@@ -31,6 +31,7 @@ const INFO={
  AE:{name:'Émirats arabes unis',money:'Dirham (AED)',plug:'Prises G, 230 V : adaptateur nécessaire',tip:'10 à 15 % si le service n’est pas inclus.',sos:'999 police, 998 ambulance',lang:'Arabe (l’anglais est très parlé)',phr:[['Bonjour','Marhaba',''],['Merci','Shukran',''],['S’il vous plaît','Min fadlak',''],['L’addition, s’il vous plaît','Al-hisab, min fadlak',''],['Combien ?','Bikam ?','']]}
 };
 
+const CUR={"FR": "EUR", "MC": "EUR", "GR": "EUR", "ID": "IDR", "JP": "JPY", "MV": "MVR", "US": "USD", "IT": "EUR", "ES": "EUR", "GB": "GBP", "PT": "EUR", "MA": "MAD", "TH": "THB", "AE": "AED"};
 // ---------- Dates du voyage ----------
 const MONTHS=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
 function tripDates(){
@@ -130,8 +131,82 @@ window.addEventListener('escale-room',ev=>{
   for(const [from,to,x] of s)box.append(el('p',null,from+' doit '+x.toFixed(2)+' € à '+to));
 });
 
+// ---------- Suivre mon vol ----------
+function renderFlights(){
+  const list=$('track-list');if(!list)return;let fl=[];try{fl=JSON.parse(localStorage.getItem('escale-vols')||'[]');}catch{}
+  list.replaceChildren();const today=new Date();today.setHours(12,0,0,0);
+  fl.sort((a,b)=>a.date.localeCompare(b.date)).forEach((f,i)=>{
+    const card=el('article','flight-card');const n=days(today,new Date(f.date+'T12:00:00'));
+    card.append(el('strong',null,'✈️ '+f.code+' · '+new Date(f.date+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long'})),el('span','escale-muted',n>1?'Dans '+n+' jours':n===1?'Demain':n===0?'Aujourd’hui':'Vol passé'));
+    const links=el('div','room-tools');
+    const a=(t,u)=>{const x=el('a','escale-result-link',t);x.href=u;x.target='_blank';x.rel='noopener noreferrer';links.append(x);};
+    a('Statut en direct (Flightradar24)','https://www.flightradar24.com/data/flights/'+f.code.toLowerCase());
+    a('Statut sur Google','https://www.google.com/search?q='+encodeURIComponent('statut vol '+f.code+' '+f.date));
+    a('Enregistrement en ligne','https://www.google.com/search?q='+encodeURIComponent('enregistrement en ligne vol '+f.code));
+    const del=el('button','room-vote','Retirer');del.type='button';del.onclick=()=>{fl.splice(fl.indexOf(f),1);localStorage.setItem('escale-vols',JSON.stringify(fl));renderFlights();};links.append(del);
+    card.append(links);list.append(card);});
+}
+document.addEventListener('submit',e=>{if(e.target.id!=='track-form')return;e.preventDefault();const f=e.target.elements;const code=f.code.value.replace(/\s+/g,'').toUpperCase();if(!/^[A-Z0-9]{2}\d{1,4}[A-Z]?$/.test(code)||!f.date.value)return;
+  let fl=[];try{fl=JSON.parse(localStorage.getItem('escale-vols')||'[]');}catch{}fl.push({code,date:f.date.value});try{localStorage.setItem('escale-vols',JSON.stringify(fl));}catch{}e.target.reset();renderFlights();});
+renderFlights();
+
+// ---------- En direct : météo, heure locale, devises ----------
+const WMO=c=>c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=57?'🌦️':c<=67?'🌧️':c<=77?'❄️':c<=82?'🌧️':c<=86?'🌨️':'⛈️';
+const geoCache={};
+async function geo(city){const k=norm(city);if(geoCache[k])return geoCache[k];
+  try{const c=JSON.parse(localStorage.getItem('escale-geo2:'+k)||'null');if(c)return geoCache[k]=c;}catch{}
+  const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&name='+encodeURIComponent(city));const d=await r.json();const g=d.results&&d.results[0];if(!g)return null;
+  const v={lat:g.latitude,lon:g.longitude,tz:g.timezone,name:g.name};try{localStorage.setItem('escale-geo2:'+k,JSON.stringify(v));}catch{}return geoCache[k]=v;}
+function offsetMin(tz,d=new Date()){const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(d).reduce((a,x)=>(a[x.type]=x.value,a),{});return Math.round((Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute)-d.getTime())/6e4);}
+let liveTimer=null;
+async function renderLive(){
+  const city=trip().city;const home=$('escale-extras-home');if(!home||!city)return;
+  let box=$('escale-live');if(!box){box=el('div','escale-live panel');box.id='escale-live';home.prepend(box);}
+  box.replaceChildren(el('h3',null,'En direct à '+city));
+  let g;try{g=await geo(city);}catch{}
+  if(!g){box.append(el('p','escale-muted','Destination introuvable pour la météo.'));return;}
+  const clock=el('p','live-clock');box.append(clock);
+  const tick=()=>{const now=new Date();const t=now.toLocaleTimeString('fr-FR',{timeZone:g.tz,hour:'2-digit',minute:'2-digit'});const diff=(offsetMin(g.tz)-(-now.getTimezoneOffset()))/60;
+    clock.textContent='🕒 '+t+' à '+city+(diff===0?' · même heure que toi':' · '+(diff>0?'+':'')+String(diff).replace('.',',')+' h par rapport à toi');};
+  tick();clearInterval(liveTimer);liveTimer=setInterval(tick,30000);
+  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+g.lat+'&longitude='+g.lon+'&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=7');const d=await r.json();
+    const row=el('div','meteo-row');d.daily.time.forEach((day,i)=>{const c=el('div','meteo-day');c.append(el('span',null,new Date(day+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short'})),el('b',null,WMO(d.daily.weather_code[i])),el('span',null,Math.round(d.daily.temperature_2m_max[i])+'° / '+Math.round(d.daily.temperature_2m_min[i])+'°'));row.append(c);});
+    box.append(row,el('small','escale-muted','Prévisions des 7 prochains jours (Open-Meteo).'));}catch{box.append(el('p','escale-muted','Météo indisponible pour le moment.'));}
+}
+let rates=null;
+async function renderCurrency(){
+  const plan=$('escale-extras-plan');if(!plan)return;const c=country(trip().city),code=CUR[c];
+  let box=$('escale-fx');if(!box){box=el('div','panel');box.id='escale-fx';plan.append(box);}box.replaceChildren(el('h2',null,'Convertisseur de devises'));
+  if(!code||code==='EUR'){box.append(el('p','escale-muted',code==='EUR'?'On paie en euros à '+trip().city+' : pas besoin de convertir.':'Devise inconnue pour cette destination.'));return;}
+  try{if(!rates)rates=(await (await fetch('https://api.frankfurter.app/latest?from=EUR')).json());}catch{}
+  const rate=rates?.rates?.[code];
+  if(!rate){box.append(el('p','escale-muted','Le taux du '+code+' n’est pas publié par la Banque centrale européenne ; consulte ta banque ou un bureau de change.'));return;}
+  const inp=document.createElement('input');inp.type='number';inp.min='0';inp.step='1';inp.value='50';inp.inputMode='decimal';inp.setAttribute('aria-label','Montant en euros');
+  const out=el('p','fx-out');const upd=()=>{const v=Number(inp.value)||0;out.textContent=v.toLocaleString('fr-FR')+' € = '+(v*rate).toLocaleString('fr-FR',{maximumFractionDigits:code==='JPY'||code==='IDR'?0:2})+' '+code;};
+  inp.oninput=upd;upd();const lab=el('label',null,'Montant en euros');lab.append(inp);
+  box.append(lab,out,el('small','escale-muted','1 € = '+rate.toLocaleString('fr-FR')+' '+code+' · taux de la BCE du '+new Date(rates.date+'T12:00:00').toLocaleDateString('fr-FR')));
+}
+function renderTransfer(){
+  const plan=$('escale-extras-plan');if(!plan)return;const t=trip();if(!t.city)return;
+  let box=$('escale-transfer');if(!box){box=el('div','panel');box.id='escale-transfer';plan.append(box);}box.replaceChildren(el('h2',null,'Aéroport → hôtel'));
+  const hotel=(t.hotels||[])[0];const dest=hotel?hotel.name+', '+t.city:t.city+' centre';
+  const a=(txt,u)=>{const x=el('a','btn',txt);x.href=u;x.target='_blank';x.rel='noopener noreferrer';x.style.display='block';x.style.textAlign='center';box.append(x);};
+  box.append(el('p','escale-muted',hotel?'Vers ton premier hôtel favori : '+hotel.name:'Ajoute un hôtel en favori pour un trajet jusqu’à sa porte.'));
+  a('Itinéraire en transports','https://www.google.com/maps/dir/?api=1&travelmode=transit&origin='+encodeURIComponent('aéroport '+t.city)+'&destination='+encodeURIComponent(dest));
+  a('Itinéraire en voiture / taxi','https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+encodeURIComponent('aéroport '+t.city)+'&destination='+encodeURIComponent(dest));
+}
+// Bouton Google Flights pré-rempli
+function flightsLink(){
+  const f=$('flight-search');if(!f)return;let a=$('gflights-link');
+  if(!a){a=el('a','btn btn-secondary','Comparer sur Google Flights');a.id='gflights-link';a.target='_blank';a.rel='noopener noreferrer';a.style.display='block';a.style.textAlign='center';f.after(a);}
+  const v=n=>(f.elements[n]?.value||'').trim();const o=v('origin').toUpperCase(),d=v('destination').toUpperCase();
+  const q=['Vols',o?'de '+o:'',d?'à '+d:(trip().city?'à '+trip().city:''),v('departure')?'le '+v('departure'):'',v('return')?'retour le '+v('return'):''].filter(Boolean).join(' ');
+  a.href='https://www.google.com/travel/flights?hl=fr&q='+encodeURIComponent(q);
+}
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#flight-search'))flightsLink();});
+
 // ---------- Rafraîchissement ----------
-function renderAll(){try{renderHome();}catch(e){console.error(e);}try{renderPlan();}catch(e){console.error(e);}}
+function renderAll(){try{renderHome();}catch(e){console.error(e);}try{renderPlan();}catch(e){console.error(e);}renderLive().catch(()=>{});renderCurrency().catch(()=>{});try{renderTransfer();flightsLink();}catch(e){console.error(e);}}
 const orig=window.renderTrips;if(typeof orig==='function')window.renderTrips=function(){const r=orig.apply(this,arguments);renderAll();return r;};
 document.addEventListener('change',e=>{if(['stay-checkin','stay-checkout'].includes(e.target.id))renderAll();});
 renderAll();
