@@ -68,7 +68,7 @@ module.exports=async function handler(req,res){
       store.set(key,{at:Date.now(),data:result});
       if(store.size>100)store.delete(store.keys().next().value);
       return result;
-    } finally{clearTimeout(timeout);}
+    } catch(e){console.error('Overpass',endpoint,e.message);throw e;} finally{clearTimeout(timeout);}
   });
   const google=googlePlaces({kind,lat,lon,radius,term}).catch(e=>{console.error(e.message);return null;});
   try{const jobs=[...attempts,wiki()];const first=await Promise.any(jobs).catch(async e=>{const g=await google;if(g&&g.length)return {places:[],source:'Google Maps',checkedAt:new Date().toISOString()};throw e;});const settled=await Promise.race([Promise.allSettled(jobs),new Promise(resolve=>setTimeout(()=>resolve([]),first.places.length>=10?2500:9000))]);const g=await google||[];

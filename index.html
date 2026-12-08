@@ -338,7 +338,7 @@ body::before{inset:-12vh -6vw!important;background:linear-gradient(rgba(255,248,
  animation:escaleGlint 5s ease-in-out infinite alternate!important;mix-blend-mode:screen}
 @keyframes escaleGlint{0%{opacity:.15;background-position:0 0,30px 20px}50%{opacity:.7}100%{opacity:.2;background-position:40px 6px,-10px 26px}}
 .app-shell>aside nav button{text-shadow:0 1px 6px rgba(0,40,80,.6)}
-@media(prefers-reduced-motion:reduce){body::before,.app-shell>aside::before,.app-shell>aside::after{animation:none!important}}
+.app-shell>aside::after{display:none!important}main{padding-bottom:calc(var(--dock-button) + 110px + env(safe-area-inset-bottom))!important}@media(prefers-reduced-motion:reduce){body::before,.app-shell>aside::before,.app-shell>aside::after{animation:none!important}}
 </style></head>
 <body data-escale-tab="accueil" onload="initUserLocation()">
   <div id="launch-screen" class="launch-screen" aria-label="Ouverture d’Escale">
