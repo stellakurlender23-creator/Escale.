@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-08",
+ "checkedAt": "2026-12-09",
  "note": "Prix « dès » par nuit relevés sur le web (lastminute.com, KAYAK) ; ils varient selon les dates.",
  "cities": {
   "nice": {
@@ -118,6 +118,21 @@
      "name": "Anantara Plaza Nice Hotel",
      "priceFrom": 278,
      "source": "KAYAK"
+    },
+    {
+     "name": "Hôtel Nice Excelsior",
+     "priceFrom": 64,
+     "source": "lastminute.com"
+    },
+    {
+     "name": "Best Western Plus Nice Cosy Hotel",
+     "priceFrom": 67,
+     "source": "lastminute.com"
+    },
+    {
+     "name": "Novotel Nice Centre Vieux Nice",
+     "priceFrom": 120,
+     "source": "lastminute.com"
     }
    ]
   },
@@ -265,6 +280,16 @@
      "name": "Radisson Blu 1835 Hotel Cannes",
      "priceFrom": 149,
      "source": "KAYAK"
+    },
+    {
+     "name": "Hôtel Simone Cannes Centre",
+     "priceFrom": 82,
+     "source": "lastminute.com"
+    },
+    {
+     "name": "Hotel Victoria",
+     "priceFrom": 322,
+     "source": "lastminute.com"
     }
    ]
   },
@@ -319,7 +344,7 @@
     },
     {
      "name": "Aparthotel Adagio Monaco Palais Joséphine",
-     "priceFrom": 115,
+     "priceFrom": 182,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 512
@@ -440,7 +465,7 @@
     },
     {
      "name": "Hotel Napoléon",
-     "priceFrom": 93,
+     "priceFrom": 192,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 729
@@ -482,7 +507,7 @@
     },
     {
      "name": "Hôtel Riva Art & Spa",
-     "priceFrom": 104,
+     "priceFrom": 127,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 721
@@ -492,6 +517,16 @@
      "priceFrom": 127,
      "source": "lastminute.com",
      "ratingCount": 1207
+    },
+    {
+     "name": "Hôtel La Tournerie",
+     "priceFrom": 133,
+     "source": "lastminute.com"
+    },
+    {
+     "name": "L'Orangeraie Hotel by Miléade",
+     "priceFrom": 116,
+     "source": "lastminute.com"
     }
    ]
   },
@@ -620,6 +655,11 @@
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 673
+    },
+    {
+     "name": "Hotel le Twelve",
+     "priceFrom": 89,
+     "source": "lastminute.com"
     }
    ]
   },
@@ -721,6 +761,26 @@
     {
      "name": "Pestana CR7 Times Square",
      "priceFrom": 202,
+     "source": "lastminute.com"
+    },
+    {
+     "name": "Hôtel Kixby",
+     "priceFrom": 208,
+     "source": "lastminute.com"
+    },
+    {
+     "name": "Travel Inn Hotel",
+     "priceFrom": 183,
+     "source": "lastminute.com"
+    },
+    {
+     "name": "New York Marriott Downtown",
+     "priceFrom": 369,
+     "source": "lastminute.com"
+    },
+    {
+     "name": "Holiday Inn New York City - Times Square",
+     "priceFrom": 287,
      "source": "lastminute.com"
     }
    ]
@@ -832,6 +892,16 @@
      "source": "lastminute.com",
      "rating": 5,
      "ratingCount": 191
+    },
+    {
+     "name": "Hotel Porto Perissa",
+     "priceFrom": 32,
+     "source": "lastminute.com"
+    },
+    {
+     "name": "Estate 1896",
+     "priceFrom": 65,
+     "source": "lastminute.com"
     }
    ]
   },
@@ -1018,6 +1088,11 @@
      "source": "lastminute.com",
      "rating": 4.7,
      "ratingCount": 354
+    },
+    {
+     "name": "the b kyoto sanjo",
+     "priceFrom": 49,
+     "source": "lastminute.com"
     }
    ]
   },
@@ -1122,6 +1197,11 @@
     {
      "name": "LUX South Ari Atoll Resort & Villas",
      "priceFrom": 414,
+     "source": "lastminute.com"
+    },
+    {
+     "name": "Mercure Maldives Kooddoo Resort",
+     "priceFrom": 747,
      "source": "lastminute.com"
     }
    ]
