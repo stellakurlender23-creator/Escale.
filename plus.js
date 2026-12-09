@@ -135,7 +135,7 @@ function showShared(){
   card.append(close);ov.append(card);document.body.append(ov);
 }
 
-function renderAll(){for(const f of [renderJournal,renderShare,renderSurprise,renderWorld]){try{const r=f();if(r&&r.catch)r.catch(e=>console.error(e));}catch(e){console.error(e);}}}
+function renderAll(){for(const f of [renderShare,renderSurprise,renderWorld]){try{const r=f();if(r&&r.catch)r.catch(e=>console.error(e));}catch(e){console.error(e);}}}
 const orig=window.renderTrips;if(typeof orig==='function')window.renderTrips=function(){const r=orig.apply(this,arguments);renderAll();return r;};
 renderAll();showShared();
 })();
