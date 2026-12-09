@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
 const trip=()=>(typeof currentTrip!=='undefined'&&currentTrip)||{};
 const profile=()=>(typeof userProfile!=='undefined'&&userProfile)||{};
-const store={get(k,d){try{return JSON.parse(localStorage.getItem(k)||'null')??d;}catch{return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k)||'null')??d;}catch{return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}if(String(k).startsWith('escale-itin'))try{window.dispatchEvent(new Event('escale-itin'));}catch{}}};
 const tripKey=p=>p+'-'+(trip().id||'initial');
 const names=l=>(l||[]).map(x=>typeof x==='string'?x:(x&&(x.name||x.title))).filter(Boolean);
 const go=(tab,anchor)=>{if(typeof switchTab==='function')switchTab(tab);if(anchor)setTimeout(()=>$(anchor)?.scrollIntoView({behavior:'smooth',block:'start'}),180);};
@@ -33,7 +33,11 @@ const css=`#ia-concierge,#ia-itinerary{position:relative}
 .ia-stop b{display:block}.ia-stop small{display:block;color:var(--muted,#715e53)}.ia-tip{margin-top:4px;font-size:14px}
 .ia-leg{font-size:12px;color:var(--muted,#715e53);margin:-4px 0 0 72px}
 .ia-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ia-links a,.ia-links button{font-size:13px;width:auto;min-height:0;margin:0;padding:6px 11px}
-.ia-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.ia-tools .btn,.ia-tools .quiet-btn{margin:0}`;
+.ia-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.ia-tools .btn,.ia-tools .quiet-btn{margin:0}
+.ia-cost,.ia-meteo{margin:2px 0 8px;font-size:14px;color:var(--muted,#715e53)}.ia-warn{margin:4px 0 0;font-size:13px;color:#a4471f}
+.ia-votes{display:block;margin-top:3px;font-size:12px}.ia-alert{border-radius:14px;padding:10px 12px;margin:4px 0 10px;background:#fff1e6;color:#6b3a1f;font-size:14px}
+.ia-alert .quiet-btn{display:block;margin-top:8px;width:auto}
+@media (prefers-color-scheme:dark){.ia-alert{background:#3a2a20;color:#ffd9c2}.ia-warn{color:#ffb38a}}`;
 document.head.append(Object.assign(document.createElement('style'),{textContent:css}));
 
 // ---------- Dates du voyage ----------
@@ -74,7 +78,7 @@ function renderConcierge(){
   const b=el('button','btn','Envoyer');form.append(ta,b);
   form.onsubmit=e=>{e.preventDefault();const v=ta.value.trim();if(v){ta.value='';send(v,chat);}};
   const reset=el('button','quiet-btn','Nouvelle conversation');reset.type='button';reset.onclick=()=>{saveHistory([]);renderConcierge();};
-  box.append(chips,form,reset);chat.scrollTop=chat.scrollHeight;
+  box.append(chips,form,voiceTools(form,ta),reset);chat.scrollTop=chat.scrollHeight;
 }
 function bubble(m){
   const d=el('div','ia-msg '+(m.role==='user'?'me':'bot'));
@@ -87,7 +91,8 @@ async function send(q,chat){
   if(busy)return;busy=true;const h=history();h.push({role:'user',content:q});saveHistory(h);chat.append(bubble(h[h.length-1]));
   const wait=el('div','ia-msg bot wait','Le concierge réfléchit…');chat.append(wait);chat.scrollTop=chat.scrollHeight;
   let reply=null;
-  try{const t=trip(),p=profile();
+  if(/^(ajoute|ajouter|rajoute|mets|place|programme)\b/.test(nm(q))){try{reply=await command(q);}catch{reply=null;}}
+  if(!reply)try{const t=trip(),p=profile();
     const r=await fetch('/api/concierge',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(25000),
       body:JSON.stringify({mode:'chat',messages:h.slice(-10),trip:{city:t.city,dates:t.dates,travelers:t.travelers,budget:t.budget},
         profile:{name:p.name,diet:p.diet,travelStyle:p.travelStyle},favorites:[...names(t.hotels),...names(t.restaurants)],plan:itinerarySummary(),
@@ -95,7 +100,50 @@ async function send(q,chat){
     const j=await r.json();if(j.mode==='ai'&&j.reply)reply=j.reply;}catch{}
   if(!reply)reply=offline(q);
   wait.remove();const m={role:'assistant',content:reply};const h2=history();h2.push(m);saveHistory(h2);chat.append(bubble(m));chat.scrollTop=chat.scrollHeight;busy=false;
+  speak(reply);
 }
+// ---------- 07 · Voix : dictée, lecture à voix haute, commandes ----------
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function speak(text){if(!store.get('escale-voix',false)||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/\[[^\]]+\]/g,'').replace(/[•*]/g,'').slice(0,900));u.lang='fr-FR';u.rate=1.02;speechSynthesis.speak(u);}catch{}}
+function voiceTools(form,ta){
+  const row=el('div','ia-chips');
+  if(SR){const mic=el('button','ia-chip','🎙️ Parler');mic.type='button';mic.setAttribute('aria-label','Dicter ma question');
+    mic.onclick=()=>{try{const r=new SR();r.lang='fr-FR';r.interimResults=true;r.maxAlternatives=1;mic.setAttribute('aria-pressed','true');mic.textContent='🎙️ J’écoute…';
+      r.onresult=e=>{ta.value=[...e.results].map(x=>x[0].transcript).join(' ');if(e.results[e.results.length-1].isFinal){form.requestSubmit();}};
+      r.onend=()=>{mic.setAttribute('aria-pressed','false');mic.textContent='🎙️ Parler';};r.onerror=r.onend;r.start();}catch{mic.textContent='🎙️ Micro indisponible';}};
+    row.append(mic);}
+  const vo=el('button','ia-chip','🔊 Réponses à voix haute');vo.type='button';vo.setAttribute('aria-pressed',store.get('escale-voix',false));
+  vo.onclick=()=>{const v=!store.get('escale-voix',false);store.set('escale-voix',v);vo.setAttribute('aria-pressed',v);if(!v)try{speechSynthesis.cancel();}catch{}};
+  if(window.speechSynthesis)row.append(vo);
+  row.append(el('small','escale-muted','Astuce : « Ajoute un restaurant italien demain soir »'));
+  return row;
+}
+const MOMENTS=[[/soir|diner/,'Dîner','20h00','resto'],[/midi|dejeuner/,'Déjeuner','12h45','resto'],[/apres-midi|apres midi|aprem/,'Après-midi','15h00',''],[/matin/,'Matin','10h00','']];
+const WD=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+async function command(q){
+  const s=nm(q),it=store.get(tripKey('escale-itin'),null);
+  if(!it||!it.days.length)return 'Compose d’abord ton itinéraire, puis je pourrai y ajouter des étapes. [Itinéraire]';
+  if(!pool||pool.city!==trip().city){pool=await loadPlaces();pool.city=trip().city;}
+  const start=it.start&&new Date(it.start);let day=0;
+  if(start){const today=new Date();today.setHours(12,0,0,0);const st=new Date(start);st.setHours(12,0,0,0);const off=Math.round((today-st)/864e5);
+    if(/apres-demain/.test(s))day=off+2;else if(/demain/.test(s))day=off+1;else if(/aujourd/.test(s))day=off;
+    const w=WD.findIndex(x=>new RegExp('\\b'+x+'\\b').test(s));if(w>=0)for(let i=0;i<it.days.length;i++)if(new Date(start.getTime()+i*864e5).getDay()===w){day=i;break;}}
+  const jm=s.match(/jour\s*(\d+)/);if(jm)day=+jm[1]-1;
+  if(day<0||day>=it.days.length)return 'Ce jour ne fait pas partie de ton itinéraire ('+it.days.length+' jours).';
+  let mom=MOMENTS.find(m=>m[0].test(s));const wantResto=/restau|resto|manger|diner|dejeuner|cuisine|brunch/.test(s)||(mom&&mom[3]==='resto'&&!/musee|plage|parc|visite|balade/.test(s));
+  if(!mom)mom=wantResto?MOMENTS[0]:MOMENTS[3];
+  const words=s.replace(/^(ajoute|ajouter|rajoute|mets|place|programme)\s*/,'').split(/[^a-z0-9]+/).filter(w=>w.length>3&&!/restaurant|resto|demain|aujourd|matin|soir|diner|dejeuner|midi|apres|jour|pour|avec|une|des|dans|visite|manger|cuisine|sympa|bien/.test(w));
+  const list=wantResto?pool.restos:pool.acts;const used=new Set(it.days.flatMap(d=>d.stops.map(x=>x.id)));
+  const anchor=it.days[day].stops[0]||pool.center;let best=null,bs=-1e9;
+  for(const p of list){if(used.has(p.id||('x/'+nm(p.name))))continue;const hay=nm([p.name,p.cuisine,p.type,p.description].join(' '));
+    const hit=words.filter(w=>hay.includes(w.slice(0,Math.max(4,w.length-2)))).length;if(words.length&&!hit)continue;
+    const v=hit*5+(wantResto?rscore(p,pool.center):score(p,it.ints||[],pool.center))-km(anchor,p)*0.5;if(v>bs){bs=v;best=p;}}
+  if(!best)return 'Je n’ai pas trouvé de lieu correspondant à « '+words.join(' ')+' » autour de '+it.city+'. Essaie avec un autre mot. [Restaurants]';
+  const st=stop(best,mom[1],mom[2]);const d=it.days[day];d.stops.push(st);d.stops.sort((a,b)=>tmin(a.time)-tmin(b.time));store.set(tripKey('escale-itin'),it);
+  try{renderItinerary();}catch{}
+  return 'C’est ajouté : '+best.name+(best.cuisine?' ('+best.cuisine+')':'')+', '+dayLabel(day,start).toLowerCase()+' à '+mom[2]+'. [Itinéraire]';
+}
+const tmin=t=>{const [h,m]=String(t).split('h').map(Number);return (h||0)*60+(m||0);};
 function offline(q){
   const s=nm(q),t=trip(),p=profile();
   if(/valise|bagage|emporter/.test(s))return 'Ma liste express pour '+(t.city||'ton voyage')+' :\n• Papiers, cartes, assurance, copies dans le coffre Escale\n• Chargeur, adaptateur, batterie externe\n• Tenues pour '+(trip().dates||'tes dates')+' + une tenue habillée\n• Trousse : crème solaire, médicaments habituels\n• Sac pliable pour la journée [Budget]';
@@ -195,16 +243,23 @@ function show(out,it){
   it.days.forEach((d,i)=>{
     const card=el('article','ia-day');card.append(el('small','escale-muted',dayLabel(i,start)),el('h3',null,d.title||'Jour '+(i+1)));
     if(d.intro)card.append(el('p','ia-intro',d.intro));
+    const wx=el('div','ia-wx');wx.dataset.day=i;card.append(wx);
+    const c=dayCost(d);card.append(el('p','ia-cost','Budget estimé du jour ≈ '+c.total+' € pour '+c.n+' voyageur'+(c.n>1?'s':'')+(c.unknown?' · '+c.unknown+' entrée'+(c.unknown>1?'s':'')+' payante'+(c.unknown>1?'s':'')+' à préciser':'')));
     d.stops.forEach((s,j)=>{
       if(j>0){const prev=d.stops[j-1];const dist=km(prev,s);const mins=Math.round(dist/4.5*60);
         card.append(el('p','ia-leg',dist<0.15?'Juste à côté':dist<=2.5?'≈ '+mins+' min à pied ('+dist.toFixed(1)+' km)':'≈ '+dist.toFixed(1)+' km : transport conseillé'));}
       const row=el('div','ia-stop');row.append(el('span','ia-time',s.time));const info=el('div');
       info.append(el('b',null,s.name),el('small',null,[s.moment,s.type,s.rating?('★ '+s.rating):'',s.price].filter(Boolean).join(' · ')));
       if(s.tip)info.append(el('p','ia-tip',s.tip));else if(s.description)info.append(el('p','ia-tip escale-muted',s.description));
+      if(start&&s.hours&&typeof isOpenNow==='function'){const at=new Date(start.getTime()+i*864e5);at.setHours(Math.floor(tmin(s.time)/60),tmin(s.time)%60,0,0);
+        try{if(isOpenNow(s.hours,at)===false)info.append(el('p','ia-warn','⚠️ Sans doute fermé à cette heure ce jour-là : remplace l’étape ou change l’horaire.'));}catch{}}
+      const v=votes[nm(s.name)];if(v)info.append(el('small','ia-votes','Vote du groupe : 👍 '+v.up+' · 👎 '+v.down));
       const links=el('div','ia-links');
       const map=el('a','quiet-btn','Y aller');map.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.name+' '+it.city);map.target='_blank';map.rel='noopener';links.append(map);
       if(s.website){const w=el('a','quiet-btn',s.cat==='resto'?'Réserver / voir':'Infos');w.href=s.website;w.target='_blank';w.rel='noopener';links.append(w);}
-      const sw=el('button','quiet-btn','Remplacer');sw.type='button';sw.onclick=()=>{if(replace(it,i,j))show(out,it);};links.append(sw);
+      const sw=el('button','quiet-btn','Remplacer');sw.type='button';sw.onclick=async()=>{if(!pool||pool.city!==it.city){try{pool=await loadPlaces();pool.city=it.city;}catch{return;}}if(replace(it,i,j))show(out,it);};links.append(sw);
+      if(s.cat==='act'&&/Payant/.test(s.price)&&s.cost==null){const pb=el('button','quiet-btn','Indiquer le prix');pb.type='button';pb.onclick=()=>{const x=Number(String(prompt('Prix d’entrée par personne pour '+s.name+' (€) ?')||'').replace(',','.'));if(Number.isFinite(x)&&x>=0){s.cost=x;store.set(tripKey('escale-itin'),it);show(out,it);}};links.append(pb);}
+      const del=el('button','quiet-btn','Retirer');del.type='button';del.onclick=()=>{d.stops.splice(j,1);store.set(tripKey('escale-itin'),it);show(out,it);};links.append(del);
       info.append(links);row.append(info);card.append(row);
     });
     const pts=d.stops;if(pts.length>1){const f=p=>p.lat.toFixed(5)+','+p.lon.toFixed(5);
@@ -216,9 +271,58 @@ function show(out,it){
   const tools=el('div','ia-tools');
   if(start){const ics=el('button','btn','Ajouter à mon calendrier');ics.type='button';ics.onclick=()=>exportIcs(it);tools.append(ics);}
   const sh=el('button','quiet-btn','Partager le programme');sh.type='button';sh.onclick=()=>shareText(it);tools.append(sh);
+  if(typeof roomRequest==='function'){const vb=el('button','quiet-btn',it.voted?'Renvoyer au vote du groupe':'Faire voter le groupe');vb.type='button';vb.onclick=()=>toVote(it,vb);tools.append(vb);
+    if(Object.keys(votes).length){const rb=el('button','quiet-btn','Recomposer selon les votes');rb.type='button';rb.onclick=async()=>{if(!pool||pool.city!==it.city){try{pool=await loadPlaces();pool.city=it.city;}catch{return;}}let n=0;
+      it.days.forEach((d,i)=>d.stops.forEach((s,j)=>{const v=votes[nm(s.name)];if(v&&v.up<v.down&&replace(it,i,j))n++;}));show(out,it);alert(n?n+' étape(s) rejetée(s) par le groupe remplacée(s).':'Aucune étape rejetée par le groupe.');};tools.append(rb);}}
   const ask=el('button','quiet-btn','En parler au concierge');ask.type='button';ask.onclick=()=>{go('assistant');setTimeout(()=>{const ta=document.querySelector('#ia-concierge textarea');if(ta){ta.value='Peux-tu améliorer mon itinéraire ?';ta.focus();}},200);};tools.append(ask);
   out.append(tools);
+  weather(it).then(w=>{if(!w)return;out.querySelectorAll('.ia-wx').forEach(box=>{const i=+box.dataset.day;const x=w[i];if(!x)return;
+    box.replaceChildren(el('p','ia-meteo',WMO(x.code)+' '+Math.round(x.tmax)+'° · risque de pluie '+x.pp+' %'));
+    const d=it.days[i];const outdoor=d.stops.filter(s=>s.cat==='act'&&OUTDOOR.test(s.type)).length;
+    if(x.pp>=60&&outdoor){const al=el('div','ia-alert');al.append(el('b',null,'Pluie probable ce jour-là'),el('span',null,' : '+outdoor+' étape'+(outdoor>1?'s':'')+' en plein air.'));
+      const fix=el('button','quiet-btn','Adapter avec des lieux couverts');fix.type='button';fix.onclick=async()=>{fix.disabled=true;try{if(!pool||pool.city!==it.city){pool=await loadPlaces();pool.city=it.city;}
+        d.stops.forEach((s,j)=>{if(s.cat==='act'&&OUTDOOR.test(s.type))indoor(it,i,j);});d.adapted=true;store.set(tripKey('escale-itin'),it);show(out,it);}catch{fix.disabled=false;}};
+      al.append(fix);box.append(al);}});}).catch(()=>{});
 }
+// ---------- 02 · Itinéraire qui s'adapte : météo et fermetures ----------
+const OUTDOOR=/Plage|Parc|Jardin|Point de vue|Port|Zoo/,INDOOR=/Musée|Galerie|Aquarium|Château|Lieu de culte|Monument/;
+const WMO=c=>c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=67?'🌧️':c<=77?'❄️':c<=82?'🌧️':'⛈️';
+const wxCache={};
+async function weather(it){
+  if(!it.start)return null;const t=trip();if(!Number.isFinite(+t.lat))return null;
+  const start=new Date(it.start),today=new Date();today.setHours(0,0,0,0);const off=Math.round((start-today)/864e5);
+  if(off+it.days.length<0||off>15)return null;
+  const key=t.lat+':'+it.start;if(wxCache[key]&&Date.now()-wxCache[key].at<3600000)return wxCache[key].v;
+  const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+(+t.lat).toFixed(3)+'&longitude='+(+t.lng).toFixed(3)+'&daily=weather_code,temperature_2m_max,precipitation_probability_max&timezone=auto&forecast_days=16',{signal:AbortSignal.timeout(10000)});
+  const d=(await r.json()).daily;if(!d)return null;const v={};
+  for(let i=0;i<it.days.length;i++){const day=new Date(start.getTime()+i*864e5);const iso=day.getFullYear()+'-'+String(day.getMonth()+1).padStart(2,'0')+'-'+String(day.getDate()).padStart(2,'0');
+    const k=d.time.indexOf(iso);if(k>=0)v[i]={code:d.weather_code[k],tmax:d.temperature_2m_max[k],pp:d.precipitation_probability_max[k]??0};}
+  wxCache[key]={at:Date.now(),v};return v;
+}
+function indoor(it,i,j){
+  const s=it.days[i].stops[j];const used=new Set(it.days.flatMap(d=>d.stops.map(x=>x.id)));let best=null,bs=-1e9;
+  for(const p of pool.acts){if(used.has(p.id||('x/'+nm(p.name)))||!INDOOR.test(p.type||''))continue;const v=score(p,it.ints||[],pool.center)-km(s,p)*0.6;if(v>bs){bs=v;best=p;}}
+  if(best)it.days[i].stops[j]=stop(best,s.moment,s.time);return !!best;
+}
+// ---------- 03 · Budget de chaque journée ----------
+function dayCost(d){const n=Math.max(1,+trip().travelers||1);let total=0,unknown=0;
+  for(const s of d.stops){if(s.cat==='resto'){const m=String(s.price).match(/(\d+)\s*€/);if(m)total+=+m[1]*n;else unknown++;}
+    else if(s.cost!=null)total+=s.cost*n;else if(/Payant/.test(s.price))unknown++;}
+  return {total:Math.round(total),unknown,n};}
+// ---------- 04 · Itinéraire de groupe ----------
+let votes={};
+window.addEventListener('escale-room',ev=>{const v={};for(const e of ev.detail?.entries||[]){if(e.kind!=='plan')continue;const name=nm(String(e.name).replace(/^J\d+ · [^·]+ · /,''));const vs=Object.values(e.votes||{});
+  const x=v[name]||(v[name]={up:0,down:0});x.up+=vs.filter(a=>a>0).length;x.down+=vs.filter(a=>a<0).length;}
+  const changed=JSON.stringify(v)!==JSON.stringify(votes);votes=v;if(changed)try{renderItinerary();}catch{}});
+async function toVote(it,btn){
+  btn.disabled=true;btn.textContent='Envoi au groupe…';
+  try{if(!roomId)await openRoom();if(!roomId)throw Error();const author=(typeof roomVoter==='function'&&roomVoter())||profile().name||'Moi';const start=it.start&&new Date(it.start);
+    for(let i=0;i<it.days.length;i++)for(const s of it.days[i].stops){let day='';if(start){const d=new Date(start.getTime()+i*864e5);day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+      await roomRequest({kind:'plan',author,name:'J'+(i+1)+' · '+s.time+' · '+s.name,url:/^https?:/.test(s.website)?s.website:'',day});}
+    it.voted=true;store.set(tripKey('escale-itin'),it);btn.textContent='Envoyé : invite tes amis à voter';try{inviteRoom();}catch{}
+  }catch{btn.disabled=false;btn.textContent='Envoi impossible, réessaie';}
+}
+window.EscaleIA={itinerary:()=>store.get(tripKey('escale-itin'),null),dayCost,refresh:()=>{try{renderItinerary();renderConcierge();}catch{}}};
 function replace(it,i,j){
   if(!pool)return false;const s=it.days[i].stops[j];const used=new Set(it.days.flatMap(d=>d.stops.map(x=>x.id)));
   const list=(s.cat==='resto'?pool.restos:pool.acts).filter(p=>!used.has(p.id||('x/'+nm(p.name))));
