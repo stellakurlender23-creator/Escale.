@@ -287,5 +287,5 @@ document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#t
 const addTaskOrig=window.addTask;if(typeof addTaskOrig==='function')window.addTask=function(){const r=addTaskOrig.apply(this,arguments);renderDashboard();return r;};
 const addExpOrig=window.addExpense;if(typeof addExpOrig==='function')window.addExpense=function(){const r=addExpOrig.apply(this,arguments);setTimeout(()=>{renderBudget();renderDashboard();},30);return r;};
 renderAll();
-const jump=document.querySelector('.voyage-jump');if(jump&&!jump.querySelector('[href="#vp-resa"]')){const a=el('a',null,'🧾 Réservations');a.href='#vp-resa';jump.querySelector('[href="#ia-itinerary"]')?.after(a)||jump.prepend(a);}
+const jump=document.querySelector('.voyage-jump');if(jump&&!jump.querySelector('[href="#vp-resa"]')){const a=el('a',null,'🧾 Réservations');a.href='#vp-resa';const it=jump.querySelector('[href="#ia-itinerary"]');if(it)it.after(a);else jump.prepend(a);}
 })();
