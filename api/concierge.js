@@ -15,7 +15,7 @@ async function ask(messages,maxTokens,signal){
   const r=await fetch('https://ai-gateway.vercel.sh/v1/chat/completions',{method:'POST',signal,
     headers:{'Content-Type':'application/json',Authorization:'Bearer '+process.env.VERCEL_OIDC_TOKEN},
     body:JSON.stringify({model:MODEL,messages,max_tokens:maxTokens,temperature:0.4})});
-  if(!r.ok)throw Error('IA indisponible');
+  if(!r.ok)throw Error('IA '+r.status+' '+(await r.text()).slice(0,200));
   return String((await r.json()).choices?.[0]?.message?.content||'').trim();
 }
 
@@ -43,12 +43,17 @@ const EXTRACT='Tu lis une confirmation de réservation (e-mail, PDF ou photo tra
 
 module.exports=async function handler(req,res){
   res.setHeader('Cache-Control','no-store');
+  if(req.method==='GET'){ // diagnostic sans secret : jeton présent ? modèle gratuit joignable ?
+    const out={oidc:!!process.env.VERCEL_OIDC_TOKEN,model:MODEL,free:null,chat:null};
+    try{out.free=await freeModelReady(AbortSignal.timeout(8000));}catch(e){out.free='erreur: '+e.message;}
+    if(out.oidc&&out.free===true){try{const r=await fetch('https://ai-gateway.vercel.sh/v1/chat/completions',{method:'POST',signal:AbortSignal.timeout(15000),headers:{'Content-Type':'application/json',Authorization:'Bearer '+process.env.VERCEL_OIDC_TOKEN},body:JSON.stringify({model:MODEL,messages:[{role:'user',content:'Réponds OK'}],max_tokens:5})});out.chat=r.status+' '+(await r.text()).slice(0,300);}catch(e){out.chat='erreur: '+e.message;}}
+    res.status(200).json(out);return;}
   if(req.method!=='POST'){res.status(405).json({error:'Méthode non autorisée'});return;}
   let body;try{body=typeof req.body==='string'?JSON.parse(req.body||'{}'):req.body||{};}catch{res.status(400).json({error:'Requête invalide'});return;}
-  if(!process.env.VERCEL_OIDC_TOKEN){res.status(200).json({mode:'offline'});return;}
+  if(!process.env.VERCEL_OIDC_TOKEN){console.error('concierge: VERCEL_OIDC_TOKEN absent');res.status(200).json({mode:'offline'});return;}
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),20000);
   try{
-    if(!await freeModelReady(controller.signal)){res.status(200).json({mode:'offline'});return;}
+    if(!await freeModelReady(controller.signal)){console.error('concierge: modèle gratuit indisponible');res.status(200).json({mode:'offline'});return;}
     if(body.mode==='extract'){
       const text=clip(body.text,7000);if(text.length<20){res.status(200).json({mode:'offline'});return;}
       const raw=await ask([{role:'system',content:EXTRACT},{role:'user',content:text}],900,controller.signal);
