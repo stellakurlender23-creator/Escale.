@@ -1,24 +1,9 @@
 'use strict';
 // Concierge IA et itinéraire automatique d'Escale.
-// Coût zéro : n'appelle qu'un modèle gratuit de Vercel AI Gateway (prix vérifié à 0 à chaque appel), sinon répond { mode:'offline' }.
+// IA : Gemini (offre gratuite) puis modèle gratuit de Vercel AI Gateway (voir lib/ai.js) ; sinon répond { mode:'offline' }.
 // L'IA ne crée jamais de lieu : l'itinéraire ne garde que les identifiants de lieux fournis par l'application.
-const MODEL='nvidia/nemotron-3.5-lightning-free';
+const AI=require('../lib/ai.js');
 const clip=(v,n)=>String(v??'').slice(0,n);
-
-async function freeModelReady(signal){
-  const r=await fetch('https://ai-gateway.vercel.sh/v1/models',{signal});
-  if(!r.ok)return false;
-  const m=(await r.json()).data?.find(x=>x.id===MODEL);
-  return !!m&&m.pricing?.input!=null&&m.pricing?.output!=null&&Number(m.pricing.input)===0&&Number(m.pricing.output)===0;
-}
-let TOKEN='';
-async function ask(messages,maxTokens,signal){
-  const r=await fetch('https://ai-gateway.vercel.sh/v1/chat/completions',{method:'POST',signal,
-    headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},
-    body:JSON.stringify({model:MODEL,messages,max_tokens:maxTokens,temperature:0.4})});
-  if(!r.ok)throw Error('IA '+r.status+' '+(await r.text()).slice(0,200));
-  return String((await r.json()).choices?.[0]?.message?.content||'').trim();
-}
 
 function context(body){
   const t=body.trip||{},p=body.profile||{};
@@ -44,21 +29,15 @@ const EXTRACT='Tu lis une confirmation de réservation (e-mail, PDF ou photo tra
 
 module.exports=async function handler(req,res){
   res.setHeader('Cache-Control','no-store');
-  TOKEN=String(req.headers['x-vercel-oidc-token']||process.env.VERCEL_OIDC_TOKEN||'');
-  if(req.method==='GET'){ // diagnostic sans secret : jeton présent ? modèle gratuit joignable ?
-    const out={oidc:!!TOKEN,header:!!req.headers['x-vercel-oidc-token'],env:!!process.env.VERCEL_OIDC_TOKEN,model:MODEL,free:null,chat:null};
-    try{out.free=await freeModelReady(AbortSignal.timeout(8000));}catch(e){out.free='erreur: '+e.message;}
-    if(out.oidc&&out.free===true){try{const r=await fetch('https://ai-gateway.vercel.sh/v1/chat/completions',{method:'POST',signal:AbortSignal.timeout(15000),headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:JSON.stringify({model:MODEL,messages:[{role:'user',content:'Réponds OK'}],max_tokens:5})});out.chat=r.status+' '+(await r.text()).slice(0,300);}catch(e){out.chat='erreur: '+e.message;}}
-    res.status(200).json(out);return;}
+  if(req.method==='GET'){res.status(200).json(await AI.status(req));return;} // diagnostic, sans secret
   if(req.method!=='POST'){res.status(405).json({error:'Méthode non autorisée'});return;}
   let body;try{body=typeof req.body==='string'?JSON.parse(req.body||'{}'):req.body||{};}catch{res.status(400).json({error:'Requête invalide'});return;}
-  if(!TOKEN){console.error('concierge: jeton OIDC absent');res.status(200).json({mode:'offline'});return;}
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),20000);
   try{
-    if(!await freeModelReady(controller.signal)){console.error('concierge: modèle gratuit indisponible');res.status(200).json({mode:'offline'});return;}
+    const ask=async(messages,maxTokens)=>(await AI.ask(req,messages,{maxTokens,signal:controller.signal})).text;
     if(body.mode==='extract'){
       const text=clip(body.text,7000);if(text.length<20){res.status(200).json({mode:'offline'});return;}
-      const raw=await ask([{role:'system',content:EXTRACT},{role:'user',content:text}],900,controller.signal);
+      const raw=await ask([{role:'system',content:EXTRACT},{role:'user',content:text}],900);
       const json=JSON.parse((raw.match(/\{[\s\S]*\}/)||['{}'])[0]);
       const D=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||''))?String(v):'',T=v=>/^\d{2}:\d{2}$/.test(String(v||''))?String(v):'';
       const items=(Array.isArray(json.items)?json.items:[]).slice(0,6).map(x=>({
@@ -72,7 +51,7 @@ module.exports=async function handler(req,res){
       const days=(Array.isArray(body.days)?body.days:[]).slice(0,14).map(d=>({
         date:clip(d.date,40),stops:(Array.isArray(d.stops)?d.stops:[]).slice(0,8).map(s=>({id:clip(s.id,120),moment:clip(s.moment,20),name:clip(s.name,100),type:clip(s.type,40),description:clip(s.description,160)}))}));
       if(!days.length){res.status(200).json({mode:'offline'});return;}
-      const raw=await ask([{role:'system',content:ITIN},{role:'user',content:JSON.stringify({contexte:context(body),brouillon:days})}],1400,controller.signal);
+      const raw=await ask([{role:'system',content:ITIN},{role:'user',content:JSON.stringify({contexte:context(body),brouillon:days})}],1400);
       const json=JSON.parse((raw.match(/\{[\s\S]*\}/)||['{}'])[0]);
       const out=days.map((d,i)=>{const a=json.days?.[i]||{};const ids=new Set(d.stops.map(s=>s.id));const tips={};
         for(const [k,v] of Object.entries(a.tips||{}))if(ids.has(k))tips[k]=clip(v,160);
@@ -82,7 +61,7 @@ module.exports=async function handler(req,res){
     const history=(Array.isArray(body.messages)?body.messages:[]).slice(-10)
       .map(m=>({role:m.role==='assistant'?'assistant':'user',content:clip(m.content,800)})).filter(m=>m.content);
     if(!history.length||history[history.length-1].role!=='user'){res.status(400).json({error:'Message manquant'});return;}
-    const reply=await ask([{role:'system',content:CHAT+'\ncontexte = '+JSON.stringify(context(body))},...history],600,controller.signal);
+    const reply=await ask([{role:'system',content:CHAT+'\ncontexte = '+JSON.stringify(context(body))},...history],600);
     res.status(200).json(reply?{mode:'ai',reply}:{mode:'offline'});
   }catch(e){console.error('concierge',e.message);res.status(200).json({mode:'offline'});}
   finally{clearTimeout(timer);}

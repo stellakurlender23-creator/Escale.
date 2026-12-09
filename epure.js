@@ -1,29 +1,57 @@
 'use strict';
-// Escale — présentation épurée : dans chaque onglet, seul le bloc principal est ouvert ; les autres se replient sous leur titre (un seul ouvert à la fois).
+// Escale — mise en page structurée : chaque onglet est rangé en sections titrées ; les blocs restent visibles,
+// sur deux colonnes à partir de la tablette. Les descriptions sont raccourcies pour alléger la lecture.
 (function(){
-const MAIN={'tab-accueil':'vp-dashboard','tab-assistant':'ia-concierge','tab-plan':'vp-budget'};
+// Sections par onglet : [titre, [identifiants des blocs]]. « * » reçoit les autres blocs de l'onglet.
+const PLAN={
+  'tab-accueil':[['Mon voyage',['vp-dashboard'],1],['À découvrir',['*']]],
+  'tab-nouveau':[['Préparer',['ia-itinerary','vp-resa']],['Sur place',['fun-activities','plus-surprise','plus-share']],['Ambiance',['fun-playlist','fun-postcard']],['Et aussi',['*']]],
+  'tab-plan':[['Budget',['vp-budget'],1],['Organisation',['*']]],
+  'tab-vols':[['Rechercher',['*first']],['Le jour du départ',['flight-track','vp-airport']],['En direct',['*']]],
+  'tab-assistant':[['Concierge',['ia-concierge'],1],['Maintenant',['vp-onsite']],['Rechercher une adresse',['*']]],
+  'tab-profil':[['Mon profil',['*first'],1],['Mes voyages',['*']]]
+};
 document.head.append(Object.assign(document.createElement('style'),{textContent:`
-.voyage-jump,.ia-badge,#plus-journal{display:none!important}
-.ep-panel{transition:padding .2s}
-.ep-panel>h2,.ep-panel>.section-heading h2{cursor:pointer;position:relative;padding-right:34px;margin-bottom:0}
-.ep-panel>h2::after{content:'';position:absolute;right:6px;top:50%;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-70%) rotate(45deg);opacity:.55;transition:transform .2s}
-.ep-panel.ep-closed>h2::after{transform:translateY(-30%) rotate(-45deg)}
-.ep-panel.ep-closed{padding-top:16px!important;padding-bottom:16px!important}
-.ep-panel.ep-closed>:not(h2){display:none!important}
-.ep-panel:not(.ep-closed)>h2{margin-bottom:10px}`}));
-function isMain(tab,p,i){if(MAIN[tab.id])return p.id===MAIN[tab.id];if(tab.id==='tab-nouveau')return !!p.querySelector('#trip-picker');return i===0;}
-function mark(tab){
-  const panels=[...tab.children].filter(p=>p.classList.contains('panel'));
-  panels.forEach((p,i)=>{if(p.dataset.ep)return;if(!p.querySelector(':scope>h2')){p.dataset.ep='skip';return;}
-    p.dataset.ep='1';p.classList.add('ep-panel');if(!isMain(tab,p,i))p.classList.add('ep-closed');});
-}
-function open(p){const tab=p.closest('section.content');if(tab)for(const o of tab.querySelectorAll(':scope>.ep-panel'))if(o!==p&&!isMain(tab,o,-1))o.classList.add('ep-closed');p.classList.remove('ep-closed');}
-document.addEventListener('click',e=>{const h=e.target.closest('.ep-panel>h2');if(!h)return;const p=h.parentElement;
-  if(p.classList.contains('ep-closed')){open(p);setTimeout(()=>p.scrollIntoView({behavior:'smooth',block:'start'}),60);}else p.classList.add('ep-closed');});
-// Un lien interne (« Mon itinéraire », « Importer une réservation »…) ouvre le bloc visé.
-const siv=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(){const p=this.closest&&this.closest('.ep-panel');if(p&&p.classList.contains('ep-closed'))open(p);return siv.apply(this,arguments);};
+.ia-badge,#plus-journal{display:none!important}
+.voyage-jump{flex-wrap:wrap}.voyage-jump a{display:inline-flex!important;width:auto!important;flex:0 0 auto!important;padding:7px 13px!important;font-size:14px}
+.ep-group{margin:26px 0 0}.ep-group:first-of-type{margin-top:8px}
+.ep-title{display:flex;align-items:center;gap:12px;margin:0 2px 12px;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--lilac-dark,#80543d)}
+.ep-title::after{content:'';flex:1;height:1px;background:var(--line,#e6d8cc)}
+.ep-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.ep-grid>.panel{margin:0!important;min-width:0}
+@media (min-width:820px){.ep-grid:not(.ep-solo){grid-template-columns:repeat(2,minmax(0,1fr))}.ep-grid:not(.ep-solo)>.panel:only-child{grid-column:1/-1}}
+.ep-grid>.panel>h2:first-of-type{margin-top:0}
+.ep-grid>.panel>h2+p.escale-muted,.ep-grid>.panel>.section-heading+p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ep-grid>.panel>h2+p.escale-muted:hover{-webkit-line-clamp:unset}`}));
+
 const tabs=[...document.querySelectorAll('section.content[id^="tab-"]')];
-const mo=new MutationObserver(()=>tabs.forEach(mark));
-for(const t of tabs){mark(t);mo.observe(t,{childList:true});}
+let busy=false;
+function panelsOf(tab){return [...tab.querySelectorAll(':scope>.panel, :scope>.ep-group>.ep-grid>.panel')];}
+function organize(tab){
+  const plan=PLAN[tab.id];if(!plan)return;
+  const all=panelsOf(tab);if(!all.length)return;
+  // Le bloc principal de Voyage (choix du voyage) reste en tête, hors section.
+  const fixed=new Set(tab.id==='tab-nouveau'?all.filter(p=>p.querySelector('#trip-picker')||p.id==='trip-editor'):[]);
+  const first=all.find(p=>!fixed.has(p));
+  const groups=plan.map(([title,ids,solo],i)=>{
+    let g=tab.querySelector(':scope>.ep-group[data-g="'+i+'"]');
+    if(!g){g=document.createElement('div');g.className='ep-group';g.dataset.g=i;const h=document.createElement('h3');h.className='ep-title';h.textContent=title;
+      const grid=document.createElement('div');grid.className='ep-grid'+(solo?' ep-solo':'');g.append(h,grid);tab.append(g);}
+    return {g,grid:g.lastElementChild,ids};
+  });
+  const where=p=>{for(const x of groups){if(x.ids.includes(p.id))return x;if(x.ids.includes('*first')&&p===first)return x;}return groups.find(x=>x.ids.includes('*'))||groups[groups.length-1];};
+  for(const p of all){if(fixed.has(p))continue;const x=where(p);if(p.parentElement!==x.grid)x.grid.append(p);}
+  // Ordre dans chaque section : celui de la liste, puis les autres dans leur ordre d'arrivée.
+  for(const x of groups){const kids=[...x.grid.children];const rank=p=>{const i=x.ids.indexOf(p.id);return i<0?(p===first&&x.ids.includes('*first')?-1:999):i;};
+    const sorted=[...kids].sort((a,b)=>rank(a)-rank(b));if(sorted.some((p,i)=>p!==kids[i]))sorted.forEach(p=>x.grid.append(p));
+    x.g.hidden=!x.grid.children.length;}
+  // Sections toujours après les éléments fixes (bandeau, choix du voyage), dans l'ordre prévu.
+  for(const x of groups)tab.append(x.g);
+}
+function run(){if(busy)return;busy=true;try{tabs.forEach(organize);}catch(e){console.error(e);}finally{setTimeout(()=>{busy=false;},0);}}
+const mo=new MutationObserver(()=>{if(!busy)queueMicrotask(run);});
+for(const t of tabs)mo.observe(t,{childList:true});
+run();window.addEventListener('load',()=>setTimeout(run,300));setTimeout(run,2500);
+document.addEventListener('click',e=>{if(e.target.closest('nav'))setTimeout(run,60);});
 document.getElementById('plus-journal')?.remove();
 })();
