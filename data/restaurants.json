@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-08",
+ "checkedAt": "2026-12-09",
  "note": "Prix moyen par personne (entrée + plat ou plat + dessert, hors boissons) relevé sur TheFork.",
  "cities": {
   "nice": {
@@ -22,9 +22,11 @@
      "name": "Tone Georgien",
      "priceAvg": 35,
      "cuisine": "Europe de l'Est",
-     "diets": [],
+     "diets": [
+      "vegetarian"
+     ],
      "rating": 4.9,
-     "ratingCount": 366,
+     "ratingCount": 377,
      "address": "24 Rue Meyerbeer"
     },
     {
@@ -32,10 +34,11 @@
      "priceAvg": 28,
      "cuisine": "Arménien",
      "diets": [
+      "vegetarian",
       "vegan"
      ],
      "rating": 4.7,
-     "ratingCount": 29,
+     "ratingCount": 30,
      "address": "7 Rue Alberti"
     },
     {
@@ -43,15 +46,17 @@
      "priceAvg": 25,
      "cuisine": "Français",
      "diets": [],
-     "address": "7 Av. Villermont"
+     "address": "7 Av. Villermont",
+     "rating": 4.6,
+     "ratingCount": 4
     },
     {
      "name": "Brasserie Gioffredo",
      "priceAvg": 30,
      "cuisine": "Français",
      "diets": [],
-     "rating": 3.9,
-     "ratingCount": 31,
+     "rating": 4.0,
+     "ratingCount": 35,
      "address": "56 Rue Gioffredo"
     },
     {
@@ -125,7 +130,7 @@
       "gluten_free"
      ],
      "rating": 4.8,
-     "ratingCount": 817,
+     "ratingCount": 831,
      "address": "3 Rue Dalpozzo"
     },
     {
@@ -436,9 +441,11 @@
      "name": "L'Éponyme",
      "priceAvg": 60,
      "cuisine": "Français",
-     "diets": [],
+     "diets": [
+      "vegetarian"
+     ],
      "rating": 4.8,
-     "ratingCount": 621,
+     "ratingCount": 634,
      "address": "4 Rue de Bône"
     },
     {
@@ -876,7 +883,11 @@
      "name": "Amù",
      "priceAvg": 40,
      "cuisine": "Méditerranéen",
-     "diets": [],
+     "diets": [
+      "vegetarian",
+      "vegan",
+      "gluten_free"
+     ],
      "rating": 4.7,
      "ratingCount": 617,
      "address": "12 avenue des Spélugues"
