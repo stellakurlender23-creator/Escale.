@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-09",
+ "checkedAt": "2026-12-10",
  "note": "Prix moyen par personne (entrée + plat ou plat + dessert, hors boissons) relevé sur TheFork.",
  "cities": {
   "nice": {
@@ -14,8 +14,8 @@
      "priceAvg": 30,
      "cuisine": "Europe de l'Est",
      "diets": [],
-     "rating": 4.6,
-     "ratingCount": 580,
+     "rating": 4.7,
+     "ratingCount": 579,
      "address": "38 Rue de France"
     },
     {
@@ -55,8 +55,8 @@
      "priceAvg": 30,
      "cuisine": "Français",
      "diets": [],
-     "rating": 4.0,
-     "ratingCount": 35,
+     "rating": 4.1,
+     "ratingCount": 39,
      "address": "56 Rue Gioffredo"
     },
     {
@@ -83,7 +83,7 @@
      "cuisine": "Français",
      "diets": [],
      "rating": 4.5,
-     "ratingCount": 3166,
+     "ratingCount": 3157,
      "address": "12 avenue Félix Faure"
     },
     {
@@ -137,9 +137,11 @@
      "name": "Le Boudoir",
      "priceAvg": 42,
      "cuisine": "Méditerranéen",
-     "diets": [],
+     "diets": [
+      "vegetarian"
+     ],
      "rating": 4.7,
-     "ratingCount": 3876,
+     "ratingCount": 3895,
      "address": "10 rue Chauvain"
     },
     {
@@ -238,7 +240,7 @@
       "gluten_free"
      ],
      "rating": 4.7,
-     "ratingCount": 1090,
+     "ratingCount": 1087,
      "address": "9 Rue Clément Roassal"
     },
     {
@@ -394,7 +396,7 @@
       "gluten_free"
      ],
      "rating": 4.5,
-     "ratingCount": 374,
+     "ratingCount": 371,
      "address": "30 rue Pertinax"
     },
     {
