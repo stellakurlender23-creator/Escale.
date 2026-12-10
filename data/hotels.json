@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-09",
+ "checkedAt": "2026-12-10",
  "note": "Prix « dès » par nuit relevés sur le web (lastminute.com, KAYAK) ; ils varient selon les dates.",
  "cities": {
   "nice": {
@@ -290,6 +290,11 @@
      "name": "Hotel Victoria",
      "priceFrom": 322,
      "source": "lastminute.com"
+    },
+    {
+     "name": "Ruc Hôtel Cannes",
+     "priceFrom": 160,
+     "source": "lastminute.com"
     }
    ]
   },
@@ -439,6 +444,11 @@
      "name": "Hotel Baie des Anges",
      "priceFrom": 97,
      "source": "KAYAK"
+    },
+    {
+     "name": "Hôtel Glamorgan House",
+     "priceFrom": 59,
+     "source": "lastminute.com"
     }
    ]
   },
@@ -782,6 +792,11 @@
      "name": "Holiday Inn New York City - Times Square",
      "priceFrom": 287,
      "source": "lastminute.com"
+    },
+    {
+     "name": "New York Inn",
+     "priceFrom": 82,
+     "source": "lastminute.com"
     }
    ]
   },
@@ -901,6 +916,11 @@
     {
      "name": "Estate 1896",
      "priceFrom": 65,
+     "source": "lastminute.com"
+    },
+    {
+     "name": "Hôtel Daylight",
+     "priceFrom": 69,
      "source": "lastminute.com"
     }
    ]
