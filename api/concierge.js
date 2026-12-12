@@ -2,26 +2,29 @@
 // Concierge IA et itinéraire automatique d'Escale.
 // Coût zéro : n'appelle qu'un modèle gratuit de Vercel AI Gateway (prix vérifié à 0 à chaque appel), sinon répond { mode:'offline' }.
 // L'IA ne crée jamais de lieu : l'itinéraire ne garde que les identifiants de lieux fournis par l'application.
-const MODEL='nvidia/nemotron-3.5-lightning-free';
+
 const clip=(v,n)=>String(v??'').slice(0,n);
-
-async function freeModelReady(signal){
-  const r=await fetch('https://ai-gateway.vercel.sh/v1/models',{signal});
-  if(!r.ok)return false;
-  const m=(await r.json()).data?.find(x=>x.id===MODEL);
-  return !!m&&m.pricing?.input!=null&&m.pricing?.output!=null&&Number(m.pricing.input)===0&&Number(m.pricing.output)===0;
+const gateway='https://ai-gateway.vercel.sh/v1';
+const candidates=['nvidia/nemotron-3.5-lightning-free','meta/muse-ember-1.1','recursive/flint-v1.1'];
+async function availableModels(){
+  const response=await fetch(gateway+'/models',{signal:AbortSignal.timeout(3500)});
+  if(!response.ok)throw Error('catalogue '+response.status);
+  const {data}=await response.json();
+  const free=value=>value===0||value==='0'||/^0[.]0+$/.test(String(value));
+  return candidates.filter(id=>data.some(m=>m.id===id&&free(m.pricing?.input)&&free(m.pricing?.output)));
 }
-async function ask(messages,maxTokens,signal){
-  const r=await fetch('https://ai-gateway.vercel.sh/v1/chat/completions',{method:'POST',signal,
+async function requestModel(model,messages,maxTokens,signal){
+  const r=await fetch(gateway+'/chat/completions',{method:'POST',signal,
     headers:{'Content-Type':'application/json',Authorization:'Bearer '+process.env.VERCEL_OIDC_TOKEN},
-    body:JSON.stringify({model:MODEL,messages,max_tokens:maxTokens,temperature:0.4})});
-  if(!r.ok)throw Error('IA indisponible');
-  return String((await r.json()).choices?.[0]?.message?.content||'').trim();
+    body:JSON.stringify({model,messages,max_tokens:maxTokens,temperature:0.4})});
+  if(!r.ok)throw Error('gateway '+r.status);
+  const text=(await r.json()).choices?.[0]?.message?.content;
+  if(typeof text!=='string'||!text.trim())throw Error('réponse vide');
+  return text.trim();
 }
-
 function context(body){
   const t=body.trip||{},p=body.profile||{};
-  return {destination:clip(t.city,80),dates:clip(t.dates,80),voyageurs:Number(t.travelers)||null,budget:clip(t.budget,40),
+  return {destination:clip(t.city,80),dates:clip(t.dates,80),voyageurs:Number(t.travelers)||null,budget:Array.isArray(t.budget)?(t.budget.reduce((sum,v)=>sum+(Number(v?.cents)||0),0)/100)+' €':clip(t.budget,40),
     regime:clip(p.diet,30),style:clip(p.travelStyle,60),prenom:clip(p.name,40),
     favoris:(Array.isArray(body.favorites)?body.favorites:[]).slice(0,15).map(x=>clip(x,80)),
     programme:(Array.isArray(body.plan)?body.plan:[]).slice(0,30).map(x=>clip(x,120)),
@@ -45,10 +48,24 @@ module.exports=async function handler(req,res){
   res.setHeader('Cache-Control','no-store');
   if(req.method!=='POST'){res.status(405).json({error:'Méthode non autorisée'});return;}
   let body;try{body=typeof req.body==='string'?JSON.parse(req.body||'{}'):req.body||{};}catch{res.status(400).json({error:'Requête invalide'});return;}
-  if(!process.env.VERCEL_OIDC_TOKEN){res.status(200).json({mode:'offline'});return;}
+  if(!process.env.VERCEL_OIDC_TOKEN){res.json({mode:'offline',reason:'configuration'});return;}
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),20000);
   try{
-    if(!await freeModelReady(controller.signal)){res.status(200).json({mode:'offline'});return;}
+    
+    const models=await availableModels();
+    if(!models.length){res.json({mode:'offline',reason:'catalogue'});return;}
+    async function ask(messages,maxTokens,signal){
+      for(const model of models){
+        if(signal.aborted)break;
+        const timeout=AbortSignal.timeout(body.mode==='chat'?5800:10000);
+        try{
+          return await requestModel(model,messages,maxTokens,AbortSignal.any([signal,timeout]));
+        }catch(error){
+          console.warn('concierge',model,error.name,error.message.slice(0,60));
+        }
+      }
+      throw Error('modèles indisponibles');
+    }
     if(body.mode==='extract'){
       const text=clip(body.text,7000);if(text.length<20){res.status(200).json({mode:'offline'});return;}
       const raw=await ask([{role:'system',content:EXTRACT},{role:'user',content:text}],900,controller.signal);
@@ -77,6 +94,6 @@ module.exports=async function handler(req,res){
     if(!history.length||history[history.length-1].role!=='user'){res.status(400).json({error:'Message manquant'});return;}
     const reply=await ask([{role:'system',content:CHAT+'\ncontexte = '+JSON.stringify(context(body))},...history],600,controller.signal);
     res.status(200).json(reply?{mode:'ai',reply}:{mode:'offline'});
-  }catch(e){console.error('concierge',e.message);res.status(200).json({mode:'offline'});}
+  }catch(e){console.error('concierge',e.name);res.json({mode:'offline',reason:e.message==='modèles indisponibles'?'generation':'service'});}
   finally{clearTimeout(timer);}
 };
