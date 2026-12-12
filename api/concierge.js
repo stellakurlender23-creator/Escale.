@@ -13,9 +13,9 @@ async function availableModels(){
   const free=value=>value===0||value==='0'||/^0[.]0+$/.test(String(value));
   return candidates.filter(id=>data.some(m=>m.id===id&&free(m.pricing?.input)&&free(m.pricing?.output)));
 }
-async function requestModel(model,messages,maxTokens,signal){
+async function requestModel(model,messages,maxTokens,signal,token){
   const r=await fetch(gateway+'/chat/completions',{method:'POST',signal,
-    headers:{'Content-Type':'application/json',Authorization:'Bearer '+process.env.VERCEL_OIDC_TOKEN},
+    headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
     body:JSON.stringify({model,messages,max_tokens:maxTokens,temperature:0.4})});
   if(!r.ok)throw Error('gateway '+r.status);
   const text=(await r.json()).choices?.[0]?.message?.content;
@@ -48,7 +48,8 @@ module.exports=async function handler(req,res){
   res.setHeader('Cache-Control','no-store');
   if(req.method!=='POST'){res.status(405).json({error:'Méthode non autorisée'});return;}
   let body;try{body=typeof req.body==='string'?JSON.parse(req.body||'{}'):req.body||{};}catch{res.status(400).json({error:'Requête invalide'});return;}
-  if(!process.env.VERCEL_OIDC_TOKEN){res.json({mode:'offline',reason:'configuration'});return;}
+  const token=process.env.VERCEL_OIDC_TOKEN||req.headers['x-vercel-oidc-token'];
+  if(!token){res.json({mode:'offline',reason:'configuration'});return;}
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),20000);
   try{
     
@@ -59,7 +60,7 @@ module.exports=async function handler(req,res){
         if(signal.aborted)break;
         const timeout=AbortSignal.timeout(body.mode==='chat'?5800:10000);
         try{
-          return await requestModel(model,messages,maxTokens,AbortSignal.any([signal,timeout]));
+          return await requestModel(model,messages,maxTokens,AbortSignal.any([signal,timeout]),token);
         }catch(error){
           console.warn('concierge',model,error.name,error.message.slice(0,60));
         }
