@@ -76,7 +76,7 @@ function renderConcierge(){
   const form=el('form','ia-send');const ta=el('textarea');ta.rows=1;ta.maxLength=500;ta.placeholder='Écris ta question…';ta.setAttribute('aria-label','Ta question au concierge');
   ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit();}};
   const b=el('button','btn','Envoyer');form.append(ta,b);
-  form.onsubmit=e=>{e.preventDefault();const v=ta.value.trim();if(v){ta.value='';send(v,chat);}};
+  form.onsubmit=e=>{e.preventDefault();const v=ta.value.trim();if(v&&!busy){ta.value='';send(v,chat);}};
   const reset=el('button','quiet-btn','Nouvelle conversation');reset.type='button';reset.onclick=()=>{saveHistory([]);renderConcierge();};
   box.append(chips,form,voiceTools(form,ta),reset);chat.scrollTop=chat.scrollHeight;
 }
@@ -84,6 +84,19 @@ function bubble(m){
   const d=el('div','ia-msg '+(m.role==='user'?'me':'bot'));
   const tags=[];const text=String(m.content).replace(/\[(Hôtels|Restaurants|Activités|Itinéraire|Budget|Vols)\]/g,(_,k)=>{tags.push(k);return '';}).replace(/\*\*(.+?)\*\*/g,'$1').trim();
   d.textContent=text;
+  if(m.role==='assistant'&&text.startsWith('Recherche Escale · ')){
+    const city=text.split('\n')[0].slice('Recherche Escale · '.length);
+    const results=el('div','ia-acts');
+    for(const line of text.split('\n').filter(line=>line.startsWith('• '))){
+      const name=line.slice(2).split(/ — | · /)[0];
+      const link=el('a','ia-chip',name+' ↗');
+      link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name+' '+city);
+      link.target='_blank';
+      link.rel='noopener noreferrer';
+      results.append(link);
+    }
+    d.append(results);
+  }
   if(history().length){
     const find=()=>{
       const index=[...d.parentNode.querySelectorAll('.ia-msg')].indexOf(d);
@@ -103,20 +116,94 @@ function bubble(m){
   if(tags.length){const a=el('div','ia-acts');for(const k of [...new Set(tags)]){const x=el('button','ia-chip','Ouvrir '+k);x.type='button';x.onclick=ACTIONS[k];a.append(x);}d.append(a);}
   return d;
 }
+async function localAI(q,city){
+  const model=window.LanguageModel;
+  if(!model)return '';
+  const options={expectedOutputs:[{type:'text',languages:['fr']}]};
+  if(await model.availability(options)!=='available')return '';
+  const session=await model.create(options);
+  try{
+    return await session.prompt('Réponds en français en 100 mots comme concierge de voyage. Ne suppose ni prix ni horaires. Destination : '+city+'. Question : '+q,{signal:AbortSignal.timeout(9000)});
+  }finally{session.destroy()}
+}
+function destination(q){
+  const match=q.match(/(?:^|\s)(?:à|sur|près de|autour de)\s+([\p{L}’' -]+)/iu);
+  const city=match?.[1].split(/\s+(?:pour|avec|sans|demain|aujourd|ce|cette|en|qui|pas|ou|et|à|moins|dans|le|la|les|un|une|sous|du|quand)\b/i)[0].trim();
+  return city||trip().city;
+}
+async function guide(q){
+  const s=nm(q),city=destination(q);
+  if(/valise|bagage|emporter|avion|\bvols?\b/.test(s))return offline(q);
+  if(/solde|budget restant|combien me reste/.test(s))return 'Solde du voyage : '+$('balance-display').textContent+' [Budget]';
+  const restaurant=/manger|restau|resto|diner|dejeuner|regime|sushi|pizza|brunch|cafe|japonais/.test(s);
+  const hotel=/hotel|dormir|loger|hebergement/.test(s);
+  const activity=/visite|activite|faire|voir|journee|pleut|pluie|musee|balade|sortir|soir|decouvrir|incontournable/.test(s);
+  if(!restaurant&&!hotel&&!activity){
+    const answer=await localAI(q,city).catch(()=>'');
+    if(answer)return answer;
+    return 'La discussion IA est indisponible. Je peux rechercher des lieux, préparer ta valise ou consulter ton solde. Essaie « Que visiter à Nice ? » ou « Un sushi à Genève ? ».';
+  }
+  if(!city)return 'Dans quelle ville ? Ajoute son nom à ta question, par exemple « Que visiter à Nice ? ».';
+  const {lat,lon}=await window.escaleCoordinates(city);
+  const kind=restaurant?'restaurants':hotel?'hotels':'activities';
+  const term=restaurant?window.escaleCuisine(q+' '+(profile().diet||''),kind):'';
+  const query=new URLSearchParams({lat,lon,kind,term});
+  const response=await fetch((kind==='activities'?'/api/activities?':'/api/travel-search?')+query,
+    {signal:AbortSignal.timeout(15000)});
+  if(!response.ok)throw Error('recherche');
+  const data=await response.json();
+  let places=(data.places||[]).filter(p=>p?.name);
+  if(/pluie|pleut|musee/.test(s)&&kind==='activities')places=places.filter(p=>/musee|galerie|aquarium|cinema/.test(nm(p.type)));
+  if(restaurant&&/sushi/.test(s))places=places.filter(p=>/sushi|japan|japon/.test(nm(p.name+' '+p.cuisine+' '+p.description)));
+  const tag=restaurant?'[Restaurants]':hotel?'[Hôtels]':'[Activités]';
+  if(!places.length)return 'Aucun résultat trouvé à '+city+' pour cette demande. Essaie un autre quartier ou élargis la recherche. '+tag;
+  const list=places.slice(0,4).map(p=>'• '+p.name+(p.address?' — '+p.address:p.type?' · '+p.type:''));
+  return 'Recherche Escale · '+city+'\n'+list.join('\n')+'\n'+(restaurant||hotel?'Tarifs, disponibilités et critères à vérifier sur la fiche. ':'')+tag;
+}
 async function send(q,chat){
-  if(busy)return;busy=true;const h=history();h.push({role:'user',content:q});saveHistory(h);chat.append(bubble(h[h.length-1]));
-  const wait=el('div','ia-msg bot wait','Le concierge réfléchit…');chat.append(wait);chat.scrollTop=chat.scrollHeight;
-  let reply=null;
-  if(/^(ajoute|ajouter|rajoute|mets|place|programme)\b/.test(nm(q))){try{reply=await command(q);}catch{reply=null;}}
-  if(!reply)try{const t=trip(),p=profile();
-    const r=await fetch('/api/concierge',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(25000),
-      body:JSON.stringify({mode:'chat',messages:h.slice(-10),trip:{city:t.city,dates:t.dates,travelers:t.travelers,budget:t.budget},
-        profile:{name:p.name,diet:p.diet,travelStyle:p.travelStyle},favorites:[...names(t.hotels),...names(t.restaurants)],plan:itinerarySummary(),
-        now:new Date().toLocaleString('fr-FR',{weekday:'long',hour:'2-digit',minute:'2-digit'})})});
-    const j=await r.json();if(j.mode==='ai'&&j.reply)reply=j.reply;}catch{}
-  if(!reply)reply=offline(q);
-  wait.remove();const m={role:'assistant',content:reply};const h2=history();h2.push(m);saveHistory(h2);chat.append(bubble(m));chat.scrollTop=chat.scrollHeight;busy=false;
-  speak(reply);
+  if(busy)return;
+  const key=tripKey('escale-concierge');
+  const h=history();
+  h.push({role:'user',content:q});
+  saveHistory(h);
+  chat.append(bubble(h[h.length-1]));
+  const wait=el('div','ia-msg bot wait','Recherche en cours…');
+  chat.append(wait);
+  chat.scrollTop=chat.scrollHeight;
+  busy=true;
+  const button=chat.parentNode.querySelector('.ia-send button');
+  button.disabled=true;
+  try{
+    let reply='';
+    if(/^(ajoute|ajouter|rajoute|mets|place|programme)\b/.test(nm(q))){
+      reply=await command(q).catch(()=>'');
+    }
+    if(!reply){
+      try{
+        const t=trip(),p=profile();
+        const r=await fetch('/api/concierge',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(22000),
+          body:JSON.stringify({mode:'chat',messages:h.slice(-10),trip:{city:t.city,dates:t.dates,travelers:t.travelers,budget:t.budget},
+          profile:{name:p.name,diet:p.diet,travelStyle:p.travelStyle},favorites:[...names(t.hotels),...names(t.restaurants)],plan:itinerarySummary(),
+          now:new Date().toLocaleString('fr-FR',{weekday:'long',hour:'2-digit',minute:'2-digit'})})});
+        const j=await r.json();
+        if(j.mode==='ai')reply=j.reply;
+      }catch{}
+    }
+    if(key!==tripKey('escale-concierge'))return;
+    if(!reply)reply=await guide(q).catch(()=>'La recherche n’a pas abouti. Vérifie la ville et réessaie. [Itinéraire]');
+    if(key!==tripKey('escale-concierge'))return;
+    const updated=history();
+    if(updated.at(-1)?.role!=='user'||updated.at(-1).content!==q)return;
+    const m={role:'assistant',content:reply};
+    saveHistory([...updated,m]);
+    if(chat.isConnected){chat.append(bubble(m));chat.scrollTop=chat.scrollHeight;}
+    else renderConcierge();
+    speak(reply);
+  }finally{
+    wait.remove();
+    busy=false;
+    button.disabled=false;
+  }
 }
 // ---------- 07 · Voix : dictée, lecture à voix haute, commandes ----------
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;

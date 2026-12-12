@@ -6,6 +6,7 @@
 const clip=(v,n)=>String(v??'').slice(0,n);
 const gateway='https://ai-gateway.vercel.sh/v1';
 const candidates=['nvidia/nemotron-3.5-lightning-free','meta/muse-ember-1.1','recursive/flint-v1.1'];
+let blockedUntil=0;
 async function availableModels(){
   const response=await fetch(gateway+'/models',{signal:AbortSignal.timeout(3500)});
   if(!response.ok)throw Error('catalogue '+response.status);
@@ -53,6 +54,7 @@ module.exports=async function handler(req,res){
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),20000);
   try{
     
+    if(Date.now()<blockedUntil){res.json({mode:'offline',reason:'access'});return;}
     const models=await availableModels();
     if(!models.length){res.json({mode:'offline',reason:'catalogue'});return;}
     async function ask(messages,maxTokens,signal){
@@ -62,6 +64,10 @@ module.exports=async function handler(req,res){
         try{
           return await requestModel(model,messages,maxTokens,AbortSignal.any([signal,timeout]),token);
         }catch(error){
+          if(error.message==='gateway 403'){
+            blockedUntil=Date.now()+60000;
+            break;
+          }
           console.warn('concierge',model,error.name,error.message.slice(0,60));
         }
       }

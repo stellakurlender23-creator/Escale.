@@ -320,6 +320,8 @@ async function enrichAdvice(element,context){
     if(data?.mode==='ai'&&data.advice)element.textContent=data.advice;
   }catch{}
 }
+window.escaleCoordinates=coordinatesFor;
+window.escaleCuisine=cuisineFilter;
 window.searchTravelPlaces=function(kind){
   const hotels=kind==='hotels';
   const city=window.escaleNearby?'Ma position':String(currentTrip.city||'Nice');
