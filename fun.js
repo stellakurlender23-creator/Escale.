@@ -80,7 +80,11 @@ async function renderVault(){
   const draw=async()=>{list.replaceChildren();let docs=[];try{docs=(await tx('readonly',st=>st.getAll()))||[];}catch{list.append(el('p','escale-muted','Coffre indisponible sur ce navigateur.'));return;}
     docs=docs.filter(d=>d.trip===tid);if(!docs.length){list.append(el('p','escale-muted','Aucun document pour ce voyage.'));return;}
     for(const d of docs){const r=el('div','fun-doc');const url=URL.createObjectURL(d.blob);r.append(el('span',null,(d.blob.type==='application/pdf'?'📄 ':'🖼️ ')+d.name));
-      const tools=el('div','room-tools');tools.append(link('Ouvrir',url));const del=el('button','room-vote','Supprimer');del.type='button';
+      const tools=el('div','room-tools');tools.append(link('Ouvrir',url),Edition.modify('Document',d,[['name','Nom'],['file','Remplacer le fichier','file',{accept:'image/*,application/pdf'}]],async v=>{
+        if(v.file?.size>15e6)throw Error('Limite de 15 Mo.');
+        await tx('readwrite',st=>st.put({...d,name:v.name,blob:v.file||d.blob}));
+        await draw();
+      }));const del=el('button','room-vote','Supprimer');del.type='button';
       del.onclick=async()=>{if(!confirm('Supprimer « '+d.name+' » de cet appareil ?'))return;await tx('readwrite',st=>st.delete(d.id));draw();};tools.append(del);r.append(tools);list.append(r);}};
   file.onchange=async()=>{for(const f of file.files){if(f.size>15e6){alert(f.name+' dépasse 15 Mo.');continue;}await tx('readwrite',st=>st.put({id:Date.now()+'-'+Math.random().toString(36).slice(2),trip:tid,name:f.name,blob:f,at:Date.now()}));}file.value='';draw();};
   draw();

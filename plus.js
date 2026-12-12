@@ -74,6 +74,13 @@ async function renderJournal(){
       c.append(el('h4',null,longDate(p.date)));
       if(p.photo){const u=URL.createObjectURL(p.photo);urls.push(u);const im=el('img');im.src=u;im.alt='Photo du '+p.date;im.loading='lazy';c.append(im);}
       if(p.text)c.append(el('p',null,p.text));
+      c.append(Edition.modify('Journal',p,[['date','Date','date',{required:true}],['text','Souvenir','textarea'],
+        ['file','Nouvelle photo','file',{accept:'image/*'}],['clear','Retirer la photo','checkbox']],async v=>{
+        const photo=v.file?await shrink(v.file):v.clear?null:p.photo;
+        if(!v.text&&!photo)throw Error('Ajoute un texte ou une photo.');
+        await tx('readwrite',st=>st.put({...p,text:v.text,date:v.date,photo}));
+        await draw();
+      }));
       const del=el('button','room-vote','Supprimer');del.type='button';del.onclick=async()=>{if(!confirm('Supprimer cette page du journal ?'))return;await tx('readwrite',st=>st.delete(p.id));draw();};c.append(del);list.append(c);}};
   form.onsubmit=async e=>{e.preventDefault();if(!text.value.trim()&&!photo.files[0])return;btn.disabled=true;
     const blob=photo.files[0]?await shrink(photo.files[0]):null;

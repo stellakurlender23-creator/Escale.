@@ -390,7 +390,22 @@ body.dark-mode .escale-countdown{background:linear-gradient(120deg,#1b3a8a,#5b3d
 .dark-mode .sea3d{filter:brightness(.5)}</style><style id="escale-mer-bas">main{padding-bottom:calc(var(--dock-button) + 110px + min(160px,20vh) + env(safe-area-inset-bottom))!important}</style><style id="escale-radar">.radar-map{height:min(62vh,460px);border-radius:18px;overflow:hidden;margin:10px 0;z-index:0}.radar-tools{display:flex;gap:8px;flex-wrap:wrap}.radar-status{font-weight:600;color:#0077b6;margin:4px 0}
 .radar-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem;color:var(--muted)}.radar-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}.radar-src{font-size:.75rem;color:var(--muted)}
 .radar-plane{background:none;border:0}.radar-plane svg{filter:drop-shadow(0 1px 2px #0006);transition:transform .4s}.radar-plane.sel svg{filter:drop-shadow(0 0 6px #0096c7)}
-.radar-pop{display:grid;gap:3px;min-width:170px;font-size:.85rem}.radar-pop strong{font-size:1rem}.radar-pop span{color:#667}.radar-pop a{margin-top:4px;font-weight:600}</style></head>
+.radar-pop{display:grid;gap:3px;min-width:170px;font-size:.85rem}.radar-pop strong{font-size:1rem}.radar-pop span{color:#667}.radar-pop a{margin-top:4px;font-weight:600}</style><style>
+.esc-editor{border:0;border-radius:22px;width:min(440px,92vw);max-height:85dvh;padding:20px;background:var(--card,#fff);color:inherit;overflow:auto;box-sizing:border-box}
+.esc-editor::backdrop{background:#17122e75}
+.esc-editor label{display:grid;gap:5px;margin:12px 0;font-weight:600}
+.esc-editor :is(input:not([type=checkbox]),textarea,select){width:100%;box-sizing:border-box;min-width:0;font:inherit;font-size:16px;padding:10px;border-radius:12px;border:1px solid #9688ae80}
+.esc-editor textarea{min-height:90px}
+.esc-editor [role=alert]{color:#be3d58}
+.esc-buttons,.esc-check{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.esc-buttons>*{flex:1;margin:0}
+.esc-check>.check-row,.esc-check>span{flex:1 1 124px;overflow-wrap:anywhere}
+button.esc-action{font-size:.8rem;min-height:40px;width:auto;padding:6px 10px;margin:2px;touch-action:manipulation}
+#budget-history li{overflow-wrap:anywhere}
+#budget-history .esc-action:first-of-type{margin-left:10px}
+body.dark-mode .esc-editor{background:#282638;color:white}
+.esc-hidden{display:none!important}
+</style></head>
 <body data-escale-tab="accueil" onload="initUserLocation()">
   <div id="launch-screen" class="launch-screen" aria-label="Ouverture d’Escale">
     <div class="launch-content">
@@ -426,7 +441,7 @@ body.dark-mode .escale-countdown{background:linear-gradient(120deg,#1b3a8a,#5b3d
         <footer>Les recherches externes s’ouvrent sur les plateformes partenaires. Escale ne modifie aucune réservation.</footer>
       </section>
 
-      <section id="tab-nouveau" class="content"><div class="escale-cinema cinema-voyage"><div class="cinema-copy"><small>ESCALE · MON VOYAGE</small><h2>Votre voyage<br>prend son envol.</h2><p>Itinéraire, activités, souvenirs.</p></div><div class="voyage-sky" aria-hidden="true"><i class="vs-cloud v1"></i><i class="vs-cloud v2"></i><i class="vs-cloud v3"></i><svg class="vs-route" viewBox="0 0 260 200" fill="none"><path id="vs-path" d="M20 170 C80 60 160 190 240 40" stroke="#fff" stroke-width="2" stroke-dasharray="5 7" opacity=".85"/><circle cx="20" cy="170" r="6" fill="#ffd166"/><circle cx="240" cy="40" r="7" fill="#ff6b6b"/><g class="vs-plane"><path d="M-11 -4 L11 0 L-11 4 L-7 0Z" fill="#fff"/></g></svg><div class="vs-pass"><b>EMBARQUEMENT</b><span id="vs-city">Destination</span><em>Porte 7 · Siège 12A</em></div></div></div><nav class="voyage-jump" aria-label="Aller à"><a href="#fun-activities">🏛️ Activités</a><a href="#fun-playlist">🎵 Playlist</a><a href="#fun-postcard">💌 Carte postale</a><a href="#plus-journal">📔 Journal</a><a href="#plus-share">🔗 Partager</a></nav><div class="panel"><div class="section-heading"><h2>Mes voyages</h2><button class="quiet-btn" onclick="newTrip()">Nouveau voyage</button></div><label for="trip-picker">Voyage sélectionné</label><select id="trip-picker" onchange="pickTrip(this.value)"></select><p id="trip-feedback" role="status"></p><div class="trip-actions"><button onclick="editCurrentTrip()">Modifier</button><button onclick="deleteCurrentTrip()">Supprimer</button><button onclick="shareEscale(true)">Partager le voyage</button><button onclick="shareEscale(false)">Partager Escale</button></div><div class="feature-grid"><button class="feature-card" onclick="switchTab('carte')">Hôtels</button><button class="feature-card" onclick="switchTab('restaurants')">Restaurants</button><button class="feature-card" onclick="switchTab('plan')">Budget et programme</button><button class="feature-card" onclick="openRoom()">Voyager entre amis · favoris partagés</button></div><section id="room-panel" hidden><h3>Voyage entre amis</h3><p id="room-status" role="status"></p><button class="quiet-btn" onclick="inviteRoom()">Inviter un ami</button><form id="room-form"><label>Prénom<input name="author" required maxlength="60"></label><label>Catégorie<select name="kind"><option value="hotel">Hôtel</option><option value="restaurant">Restaurant</option><option value="expense">Dépense</option><option value="note">Note</option><option value="plan">Étape d’itinéraire (visite, activité)</option></select></label><label>Jour (facultatif)<input name="day" type="date"></label><label>Proposition<input name="name" required maxlength="200"></label><label>Montant (€)<input name="amount" type="number" min="0" step=".01"></label><label>Lien<input name="url" type="url"></label><button class="btn">Ajouter</button></form><div id="room-itinerary"></div><div id="room-list"></div></section></div>
+      <section id="tab-nouveau" class="content"><div class="escale-cinema cinema-voyage"><div class="cinema-copy"><small>ESCALE · MON VOYAGE</small><h2>Votre voyage<br>prend son envol.</h2><p>Itinéraire, activités, souvenirs.</p></div><div class="voyage-sky" aria-hidden="true"><i class="vs-cloud v1"></i><i class="vs-cloud v2"></i><i class="vs-cloud v3"></i><svg class="vs-route" viewBox="0 0 260 200" fill="none"><path id="vs-path" d="M20 170 C80 60 160 190 240 40" stroke="#fff" stroke-width="2" stroke-dasharray="5 7" opacity=".85"/><circle cx="20" cy="170" r="6" fill="#ffd166"/><circle cx="240" cy="40" r="7" fill="#ff6b6b"/><g class="vs-plane"><path d="M-11 -4 L11 0 L-11 4 L-7 0Z" fill="#fff"/></g></svg><div class="vs-pass"><b>EMBARQUEMENT</b><span id="vs-city">Destination</span><em>Porte 7 · Siège 12A</em></div></div></div><nav class="voyage-jump" aria-label="Aller à"><a href="#fun-activities">🏛️ Activités</a><a href="#fun-playlist">🎵 Playlist</a><a href="#fun-postcard">💌 Carte postale</a><a href="#plus-journal">📔 Journal</a><a href="#plus-share">🔗 Partager</a></nav><div class="panel"><div class="section-heading"><h2>Mes voyages</h2><button class="quiet-btn" onclick="newTrip()">Nouveau voyage</button></div><label for="trip-picker">Voyage sélectionné</label><select id="trip-picker" onchange="pickTrip(this.value)"></select><p id="trip-feedback" role="status"></p><div class="trip-actions"><button onclick="manageSections()">Mes rubriques</button><button onclick="editCurrentTrip()">Modifier</button><button onclick="deleteCurrentTrip()">Supprimer</button><button onclick="shareEscale(true)">Partager le voyage</button><button onclick="shareEscale(false)">Partager Escale</button></div><div class="feature-grid"><button class="feature-card" onclick="switchTab('carte')">Hôtels</button><button class="feature-card" onclick="switchTab('restaurants')">Restaurants</button><button class="feature-card" onclick="switchTab('plan')">Budget et programme</button><button class="feature-card" onclick="openRoom()">Voyager entre amis · favoris partagés</button></div><section id="room-panel" hidden><h3>Voyage entre amis</h3><p id="room-status" role="status"></p><button class="quiet-btn" onclick="inviteRoom()">Inviter un ami</button><form id="room-form"><label>Prénom<input name="author" required maxlength="60"></label><label>Catégorie<select name="kind"><option value="hotel">Hôtel</option><option value="restaurant">Restaurant</option><option value="expense">Dépense</option><option value="note">Note</option><option value="plan">Étape d’itinéraire (visite, activité)</option></select></label><label>Jour (facultatif)<input name="day" type="date"></label><label>Proposition<input name="name" required maxlength="200"></label><label>Montant (€)<input name="amount" type="number" min="0" step=".01"></label><label>Lien<input name="url" type="url"></label><button class="btn">Ajouter</button></form><div id="room-itinerary"></div><div id="room-list"></div></section></div>
         <div class="split"><div class="panel"><h3>Hôtels favoris</h3><div id="trip-hotels"></div><button class="quiet-btn" onclick="switchTab('carte')">Voir les hôtels</button></div><div class="panel"><h3>Restaurants favoris</h3><div id="trip-restaurants"></div><button class="quiet-btn" onclick="switchTab('restaurants')">Voir les restaurants</button></div></div>
         <div class="panel"><h3>Ajouter un favori</h3><form onsubmit="event.preventDefault();addTripFavorite(this)"><label for="favorite-kind">Catégorie</label><select id="favorite-kind" name="kind"><option value="hotels">Hôtel</option><option value="restaurants">Restaurant</option></select><label for="favorite-name">Nom du lieu</label><input id="favorite-name" name="place" maxlength="100" required><label for="favorite-url">Lien Booking, TheFork ou autre (facultatif)</label><input id="favorite-url" name="link" type="url" maxlength="1500" placeholder="https://"><div class="form-grid"><div><label for="favorite-rating">Note / 10 (facultative)</label><input id="favorite-rating" name="rating" type="number" min="0" max="10" step=".1"></div><div><label for="favorite-price">Prix repéré (facultatif)</label><input id="favorite-price" name="price" maxlength="60" placeholder="Ex. 95 € / nuit"></div></div><label for="favorite-description">Résumé ou note personnelle</label><textarea id="favorite-description" name="description" maxlength="400" rows="3" placeholder="Quartier, points forts, conditions…"></textarea><label for="favorite-image">Lien vers une photo (facultatif)</label><input id="favorite-image" name="image" type="url" maxlength="1500" placeholder="https://"><label for="favorite-availability">Disponibilité repérée (facultative)</label><input id="favorite-availability" name="availability" maxlength="100" placeholder="Ex. disponible du 12 au 15 juin"><button class="btn">Ajouter aux favoris</button></form></div>
         <div class="panel" id="trip-editor"><div class="eyebrow">Nouvelle escale</div><h2>Préparer un voyage</h2><p>Entrez une destination partout dans le monde, puis retrouvez-la sur la carte et dans vos recherches.</p><div class="form-grid"><div><label for="world-destination">Destination</label><input type="text" id="world-destination" placeholder="Paris, Kyoto, Costa Rica" value="Nice"></div><div><label for="trip-travelers">Voyageurs</label><input type="number" id="trip-travelers" value="2" min="1" max="10"></div></div><label for="trip-dates">Dates du séjour</label><input type="text" id="trip-dates" value="10 au 20 juillet 2026"><button class="btn" onclick="searchWorldDestination()">Enregistrer la destination</button></div></section>
@@ -473,7 +488,7 @@ body.dark-mode .escale-countdown{background:linear-gradient(120deg,#1b3a8a,#5b3d
       <section id="tab-profil" class="content"><div class="escale-cinema"><div class="cinema-copy"><small>ESCALE · CARNET DE VOYAGE</small><h2>Bienvenue<br>sur Escale.</h2><p>Vos voyages vous suivent partout.</p></div><div class="cinema-world" aria-hidden="true"><div class="cinema-orbit"></div><div class="cinema-globe"><svg viewBox="0 0 180 180"><g fill="#c6a889" opacity=".8"><path d="M25 42l22-16 30 3 12 15-17 12-5 18-21 7-10-15-17-8zM67 83l24 8 8 22-18 35-12-9-5-26-12-14zM106 36l25-9 29 18 10 24-23 13-14-13-15 5-11-18zM109 81l25 9 5 21-19 29-13-21-9-20zM143 127l20-8 12 19-25 9z"/></g><g stroke="#fff9ed" opacity=".4" fill="none"><ellipse cx="90" cy="90" rx="45" ry="89"/><ellipse cx="90" cy="90" rx="70" ry="89"/><ellipse cx="90" cy="90" rx="89" ry="34"/><path d="M1 90h178"/></g></svg></div><div class="cinema-plane"><svg viewBox="0 0 64 64" fill="#fff7e9"><path d="M30 4q2-4 4 0l3 22 22 15v6L37 39l-2 15 8 6v3l-11-4-11 4v-3l8-6-2-15L5 47v-6l22-15z"/></svg></div><i class="cinema-cloud c1"></i><i class="cinema-cloud c2"></i><i class="cinema-cloud c3"></i></div></div><div class="panel"><h2>Mon compte Escale</h2><div class="account-photo-row"><div id="profile-avatar" class="avatar" aria-hidden="true">S</div><div><label for="profile-photo">Photo de profil</label><input id="profile-photo" type="file" accept="image/*" onchange="selectProfilePhoto(this)"><button class="quiet-btn" onclick="removeProfilePhoto()">Retirer la photo</button></div></div><p>Ces informations servent à personnaliser les recommandations de restaurants et votre espace.</p><div class="form-grid"><div><label for="user-name-input">Pseudo</label><input type="text" id="user-name-input" maxlength="40" value="Stella"></div><div><label for="user-age-input">Âge</label><input type="number" id="user-age-input" value="24" min="12" max="120"></div></div><label for="user-travel-style">Style de voyage</label><select id="user-travel-style"><option value="Luxe et détente">Luxe et détente</option><option value="Aventure et découverte">Aventure et découverte</option><option value="Culture et gastronomie">Culture et gastronomie</option><option value="Petit budget">Petit budget</option></select><label for="user-diet">Préférences culinaires</label><select id="user-diet"><option value="Tous">Tous régimes</option><option value="Végétarien">Végétarien</option><option value="Sans gluten">Sans gluten</option><option value="Halal">Halal</option><option value="Kasher">Kasher</option><option value="Gastronomique">Gastronomique</option></select><button class="btn" onclick="updateProfile()">Enregistrer le profil</button><p id="account-status" role="status"></p><button class="quiet-btn" id="account-session" onclick="toggleProfileSession()">Se déconnecter</button></div><div class="panel"><div class="eyebrow">Ambiance</div><h2>Son de voyage</h2><p>Conservez votre ambiance sonore pendant la préparation.</p><button onclick="toggleMusic()" id="music-btn" class="btn btn-secondary">Écouter</button><audio id="bg-music" loop src="https://commondatastorage.googleapis.com/codeskulptor-assets/Epoq-Lepidoptera.ogg"></audio></div></section>
     </main>
   </div>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="edition.js?v=1"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     let map, markersLayer, isPlaying=false, favorites=[], currentLang='fr', isDarkMode=false;
     let userProfile={name:'Stella',age:24,travelStyle:'Luxe et détente',diet:'Tous'};
@@ -506,6 +521,7 @@ body.dark-mode .escale-countdown{background:linear-gradient(120deg,#1b3a8a,#5b3d
       return true;
     }
     function renderTrips(){
+      Edition.tasks();
       $('trip-picker').replaceChildren(...tripBook.trips.map(trip=>{
         const option=document.createElement('option');
         option.value=trip.id;
@@ -569,8 +585,8 @@ body.dark-mode .escale-countdown{background:linear-gradient(120deg,#1b3a8a,#5b3d
           const remove=document.createElement('button');
           remove.className='quiet-btn';
           remove.textContent=tr('Retirer','Remove');
-          remove.onclick=()=>updateTripFavorites(kind,entries.filter(item=>item!==entry));
-          actions.append(remove);
+          remove.onclick=()=>updateTripFavorites(kind,currentTrip[kind].filter(item=>item!==entry));
+          actions.append(Edition.favorite(kind,entry),remove);
           card.append(actions);
           box.append(card);
         }
@@ -579,6 +595,11 @@ body.dark-mode .escale-countdown{background:linear-gradient(120deg,#1b3a8a,#5b3d
     function pickTrip(id){
       if(!tripBook.trips.some(trip=>trip.id===id)||!saveTripBook({...tripBook,selectedId:id}))return;
       tripDraft=false;
+      clearInterval(roomTimer);
+      roomId='';
+      $('room-panel').hidden=true;
+      $('room-list').replaceChildren();
+      $('room-itinerary').replaceChildren();
       budget=currentTrip.budget||[];drawBudget();
       $('world-destination').value=currentTrip.city;
       $('trip-travelers').value=currentTrip.travelers;
@@ -635,9 +656,10 @@ body.dark-mode .escale-countdown{background:linear-gradient(120deg,#1b3a8a,#5b3d
       const total=euro.format(budget.reduce((sum,entry)=>sum+entry.cents,0)/100);
       $('home-balance').textContent=total;
       $('balance-display').textContent=total;
-      $('budget-history').replaceChildren(...budget.slice().reverse().map(entry=>{
+      $('budget-history').replaceChildren(...budget.slice().reverse().map((entry,index)=>{
         const item=document.createElement('li');
         item.textContent=entry.name+' · '+euro.format(entry.cents/100);
+        Edition.money(item,entry,budget.length-1-index);
         return item;
       }));
     }
@@ -996,7 +1018,7 @@ Réserver sur Booking|Book on Booking`.split('\n').map(line=>line.split('|')));
       $('account-status').textContent=profileActive?tr('Profil rouvert.','Profile reopened.'):tr('Profil déconnecté sur cet appareil.','Profile signed out on this device.');
       if(!profileActive)switchTab('accueil');
     }
-    function addTask(){ const input=$('new-task'); const value=input.value.trim(); if(!value)return; const row=document.createElement('label'); row.className='check-row'; row.dataset.userTask=''; row.innerHTML=`<input type="checkbox"><span></span>`; row.querySelector('span').textContent=value; $('todo-list').appendChild(row); input.value=''; }
+    function addTask(){ Edition.addTask(); }
     function addPlannedExpense(name,euros){
       const cents=Math.round(Number(euros)*100);if(!name||!Number.isSafeInteger(cents)||cents<=0)return false;
       const next=[...budget,{name,cents:-cents}];
@@ -1019,14 +1041,14 @@ Réserver sur Booking|Book on Booking`.split('\n').map(line=>line.split('|')));
       status.textContent='Montant enregistré.';
     }
   </script>
-<script src="travel-discovery.js?v=20261208plus"></script><script src="extras.js?v=20261208e"></script><script src="fun.js?v=20261208b"></script><script src="plus.js?v=20261208"></script><script src="ia.js?v=20261209b"></script><script src="voyage-pro.js?v=20261209"></script><script src="radar.js?v=20261208"></script>
+<script src="travel-discovery.js?v=20261208plus"></script><script src="extras.js?v=20261212edit"></script><script src="fun.js?v=20261212edit"></script><script src="plus.js?v=20261212edit"></script><script src="ia.js?v=20261212edit"></script><script src="voyage-pro.js?v=20261212edit"></script><script src="radar.js?v=20261208"></script>
 <style>button,a,input,select{touch-action:manipulation}button:active{transform:scale(.98)}#room-panel{padding:18px;border:1px solid var(--line);border-radius:18px;margin-top:16px}#room-list article{padding:12px;border-bottom:1px solid var(--line)}@media(prefers-reduced-motion:no-preference){.content.active{animation:escaleEnter .2s ease-out}@keyframes escaleEnter{from{opacity:.6;transform:translateX(7px)}to{opacity:1;transform:none}}}</style><script>
 let roomId='',roomTimer=null;
 async function roomRequest(body){const response=await fetch('/api/trip-room'+(roomId?'?room='+roomId:''),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});const data=await response.json();if(!response.ok)throw Error(data.error||'Connexion indisponible');return data;}
 function roomVoter(){let n='';try{n=localStorage.getItem('escale-room-author')||'';}catch{}if(!n){n=(prompt('Ton prénom pour voter et proposer ?')||'').trim().slice(0,60);if(n)try{localStorage.setItem('escale-room-author',n);}catch{}}return n;}
 async function roomVote(id,value){const voter=roomVoter();if(!voter)return;try{await roomRequest({action:'vote',entryId:id,voter,value});refreshRoom();}catch(e){document.getElementById('room-status').textContent=e.message;}}
 async function roomDay(id,day){try{await roomRequest({action:'day',entryId:id,day});refreshRoom();}catch(e){document.getElementById('room-status').textContent=e.message;}}
-async function refreshRoom(){if(document.hidden||!roomId)return;try{const data=await roomRequest();const list=document.getElementById('room-list');list.replaceChildren();let me='';try{me=localStorage.getItem('escale-room-author')||'';}catch{}
+async function refreshRoom(){if(document.hidden||!roomId)return;try{const requestedRoom=roomId;const data=await roomRequest();if(requestedRoom!==roomId)return;const list=document.getElementById('room-list');list.replaceChildren();let me='';try{me=localStorage.getItem('escale-room-author')||'';}catch{}
 const labels={hotel:'Hôtel',restaurant:'Restaurant',expense:'Dépense',note:'Note',plan:'Étape'};let total=0;const authors=new Set();const score=e=>Object.values(e.votes||{}).reduce((a,b)=>a+b,0);
 const entries=[...data.entries].sort((a,b)=>score(b)-score(a)||b.at-a.at);const days={};
 for(const e of entries){authors.add(e.author);if(e.kind==='expense')total+=e.amount;if(e.day)(days[e.day]=days[e.day]||[]).push(e);
@@ -1035,7 +1057,7 @@ const tools=document.createElement('div');tools.className='room-tools';const min
 const vb=(txt,val,on)=>{const b=document.createElement('button');b.type='button';b.className='room-vote'+(on?' on':'');b.textContent=txt;b.onclick=()=>roomVote(e.id,on?0:val);return b;};
 if(e.kind!=='expense')tools.append(vb('👍 '+up,1,mine>0),vb('👎 '+down,-1,mine<0));
 const d=document.createElement('input');d.type='date';d.value=e.day||'';d.title='Placer dans l’itinéraire';d.setAttribute('aria-label','Jour de l’itinéraire');d.onchange=()=>roomDay(e.id,d.value);tools.append(d);
-if(e.url){const link=document.createElement('a');link.href=e.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Voir';tools.append(link);}a.append(tools);list.append(a);}
+if(e.url){const link=document.createElement('a');link.href=e.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Voir';tools.append(link);}tools.append(...Edition.shared(e));a.append(tools);list.append(a);}
 const plan=document.getElementById('room-itinerary');plan.replaceChildren();const keys=Object.keys(days).sort();
 if(keys.length){const h=document.createElement('h4');h.textContent='Itinéraire jour par jour';plan.append(h);for(const k of keys){const box=document.createElement('div');box.className='room-day';const t=document.createElement('strong');t.textContent=new Date(k+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});box.append(t);const ul=document.createElement('ul');for(const e of days[k]){const li=document.createElement('li');li.textContent=labels[e.kind]+' · '+e.name;ul.append(li);}box.append(ul);plan.append(box);}}
 try{window.dispatchEvent(new CustomEvent('escale-room',{detail:data}));}catch{}const n=Math.max(1,authors.size);document.getElementById('room-status').textContent=data.title+' · Dépenses : '+total.toFixed(2)+' € · soit '+(total/n).toFixed(2)+' € par personne ('+n+') · Synchronisé';}catch(e){document.getElementById('room-status').textContent=e.message;}}
@@ -1049,5 +1071,5 @@ let touch=null;document.addEventListener('touchstart',e=>{const p=e.touches[0];t
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var r=document.documentElement,last=null,v=0,run=0;
 function tick(){v*=.9;var t=Math.max(-16,Math.min(16,v*.5));r.style.setProperty('--tilt',t.toFixed(2)+'deg');r.style.setProperty('--roll',(-t*.9).toFixed(1)+'px');r.style.setProperty('--heave',(1+Math.abs(t)/40).toFixed(3));r.style.setProperty('--photoTilt',(t*.6).toFixed(2)+'deg');
  if(Math.abs(v)>.2)run=requestAnimationFrame(tick);else{run=0;['--tilt','--roll','--heave','--photoTilt'].forEach(function(k){r.style.removeProperty(k)});}}
-document.addEventListener('scroll',function(e){var tg=e.target,y=tg&&tg!==document&&tg.scrollTop!=null?tg.scrollTop:window.scrollY;if(last!==null)v=Math.max(-40,Math.min(40,v+(y-last)*.35));last=y;if(!run)run=requestAnimationFrame(tick);},{passive:true,capture:true});})();</script></body>
+document.addEventListener('scroll',function(e){var tg=e.target,y=tg&&tg!==document&&tg.scrollTop!=null?tg.scrollTop:window.scrollY;if(last!==null)v=Math.max(-40,Math.min(40,v+(y-last)*.35));last=y;if(!run)run=requestAnimationFrame(tick);},{passive:true,capture:true});})();</script><script src="rubriques.js?v=1"></script></body>
 </html>

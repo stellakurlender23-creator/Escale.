@@ -84,6 +84,22 @@ function bubble(m){
   const d=el('div','ia-msg '+(m.role==='user'?'me':'bot'));
   const tags=[];const text=String(m.content).replace(/\[(Hôtels|Restaurants|Activités|Itinéraire|Budget|Vols)\]/g,(_,k)=>{tags.push(k);return '';}).replace(/\*\*(.+?)\*\*/g,'$1').trim();
   d.textContent=text;
+  if(history().length){
+    const find=()=>{
+      const index=[...d.parentNode.querySelectorAll('.ia-msg')].indexOf(d);
+      const messages=history();
+      if(messages[index]?.content!==m.content)throw Error('Conversation actualisée. Rouvre le message.');
+      return {messages,index};
+    };
+    d.append(Edition.remove('ce message',()=>{
+      const {messages,index}=find();
+      messages.splice(index,1);saveHistory(messages);renderConcierge();
+    }));
+    if(m.role==='user')d.append(Edition.modify('Message enregistré',m,[['content','Texte','textarea',{required:true}]],patch=>{
+      const {messages,index}=find();
+      messages[index]={...m,...patch};saveHistory(messages);renderConcierge();
+    }));
+  }
   if(tags.length){const a=el('div','ia-acts');for(const k of [...new Set(tags)]){const x=el('button','ia-chip','Ouvrir '+k);x.type='button';x.onclick=ACTIONS[k];a.append(x);}d.append(a);}
   return d;
 }
@@ -240,8 +256,19 @@ function renderItinerary(){
 }
 function show(out,it){
   out.replaceChildren();const start=it.start&&new Date(it.start);
+  function commitDays(days){
+    const key=tripKey('escale-itin');
+    if(days.length)localStorage.setItem(key,JSON.stringify({...it,days}));
+    else localStorage.removeItem(key);
+    renderItinerary();
+    window.dispatchEvent(new CustomEvent('escale-itin'));
+  }
+  out.append(Edition.remove('cet itinéraire',()=>commitDays([])));
   it.days.forEach((d,i)=>{
+    const updateDay=patch=>commitDays(it.days.map((day,index)=>index===i?{...day,...patch}:day));
     const card=el('article','ia-day');card.append(el('small','escale-muted',dayLabel(i,start)),el('h3',null,d.title||'Jour '+(i+1)));
+    card.append(Edition.modify('Journée',d,[['title','Titre'],['intro','Description','textarea']],updateDay),
+      Edition.remove('jour '+(i+1)+' et ses étapes',()=>commitDays(it.days.filter((_,index)=>index!==i))));
     if(d.intro)card.append(el('p','ia-intro',d.intro));
     const wx=el('div','ia-wx');wx.dataset.day=i;card.append(wx);
     const c=dayCost(d);card.append(el('p','ia-cost','Budget estimé du jour ≈ '+c.total+' € pour '+c.n+' voyageur'+(c.n>1?'s':'')+(c.unknown?' · '+c.unknown+' entrée'+(c.unknown>1?'s':'')+' payante'+(c.unknown>1?'s':'')+' à préciser':'')));
@@ -259,7 +286,13 @@ function show(out,it){
       if(s.website){const w=el('a','quiet-btn',s.cat==='resto'?'Réserver / voir':'Infos');w.href=s.website;w.target='_blank';w.rel='noopener';links.append(w);}
       const sw=el('button','quiet-btn','Remplacer');sw.type='button';sw.onclick=async()=>{if(!pool||pool.city!==it.city){try{pool=await loadPlaces();pool.city=it.city;}catch{return;}}if(replace(it,i,j))show(out,it);};links.append(sw);
       if(s.cat==='act'&&/Payant/.test(s.price)&&s.cost==null){const pb=el('button','quiet-btn','Indiquer le prix');pb.type='button';pb.onclick=()=>{const x=Number(String(prompt('Prix d’entrée par personne pour '+s.name+' (€) ?')||'').replace(',','.'));if(Number.isFinite(x)&&x>=0){s.cost=x;store.set(tripKey('escale-itin'),it);show(out,it);}};links.append(pb);}
-      const del=el('button','quiet-btn','Retirer');del.type='button';del.onclick=()=>{d.stops.splice(j,1);store.set(tripKey('escale-itin'),it);show(out,it);};links.append(del);
+      links.append(Edition.modify('Étape',{...s,time:s.time.replace('h',':').padStart(5,'0')},
+        [['name','Nom'],['time','Heure','time',{required:true}],['tip','Note','textarea'],['website','Lien','url'],['cost','Prix (€)','number',{min:0,step:.01}]],
+        patch=>{
+          patch.time=patch.time.replace(':','h');
+          const stops=d.stops.map((entry,index)=>index===j?{...entry,...patch}:entry);
+          updateDay({stops:stops.sort((a,b)=>tmin(a.time)-tmin(b.time))});
+        }),Edition.remove(s.name,()=>updateDay({stops:d.stops.filter((_,index)=>index!==j)})));
       info.append(links);row.append(info);card.append(row);
     });
     const pts=d.stops;if(pts.length>1){const f=p=>p.lat.toFixed(5)+','+p.lon.toFixed(5);

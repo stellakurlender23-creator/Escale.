@@ -136,7 +136,25 @@ function renderPlan(){
   box.replaceChildren();
   const t=trip(),key='escale-valise-'+(t.id||'x');let done={};try{done=JSON.parse(localStorage.getItem(key)||'{}');}catch{}
   const pack=el('div','panel');pack.append(el('h2',null,'Valise intelligente'),el('p','escale-muted','Préparée selon '+(t.city||'ta destination')+', la saison et la durée du séjour.'));
-  for(const item of packingList()){const l=el('label','check-row');const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!done[item];cb.onchange=()=>{done[item]=cb.checked;try{localStorage.setItem(key,JSON.stringify(done));}catch{}};l.append(cb,el('span',null,item));pack.append(l);}
+  const rows=el('div');
+  const choices=t.packingChanges||{};
+  const items=packingList().filter(name=>choices[name]!==null).map(name=>({
+    original:name,name:choices[name]??name,done:!!done[name]
+  }));
+  Edition.checklist(rows,items,next=>{
+    const changes={...choices};
+    for(const item of items){
+      const updated=next.find(row=>row.original===item.original);
+      if(!updated) changes[item.original]=null;
+      else if(updated.name!==item.name) changes[item.original]=updated.name;
+      if(updated && updated.done!==item.done){
+        localStorage.setItem(key,JSON.stringify({...done,[item.original]:updated.done}));
+      }
+    }
+    if(JSON.stringify(changes)!==JSON.stringify(choices))Edition.persist('packingChanges',changes);
+    renderPlan();
+  });
+  pack.append(rows);
   box.append(pack);
   const c=country(t.city),info=INFO[c];
   const inf=el('div','panel');inf.append(el('h2',null,'Infos pratiques'+(info?' · '+info.name:'')));
@@ -178,7 +196,21 @@ function renderFlights(){
     a('Statut en direct (Flightradar24)','https://www.flightradar24.com/data/flights/'+f.code.toLowerCase());
     a('Statut sur Google','https://www.google.com/search?q='+encodeURIComponent('statut vol '+f.code+' '+f.date));
     a('Enregistrement en ligne','https://www.google.com/search?q='+encodeURIComponent('enregistrement en ligne vol '+f.code));
-    const del=el('button','room-vote','Retirer');del.type='button';del.onclick=()=>{fl.splice(fl.indexOf(f),1);localStorage.setItem('escale-vols',JSON.stringify(fl));renderFlights();};links.append(del);
+    const update=patch=>{
+      const stored=JSON.parse(localStorage.getItem('escale-vols')||'[]');
+      stored.sort((a,b)=>a.date.localeCompare(b.date));
+      if(JSON.stringify(stored[i])!==JSON.stringify(f))throw Error('Liste modifiée, actualise la page.');
+      if(patch){
+        patch.code=patch.code.replace(/\s/g,'').toUpperCase();
+        if(!/^[A-Z0-9]{2}\d{1,4}[A-Z]?$/.test(patch.code))throw Error('Numéro de vol invalide.');
+        stored[i]={...f,...patch};
+      }else stored.splice(i,1);
+      localStorage.setItem('escale-vols',JSON.stringify(stored));
+      renderFlights();
+      window.refreshEscaleDashboard?.();
+    };
+    links.append(Edition.modify('Vol suivi',f,[['code','Numéro de vol'],['date','Date','date',{required:true}]],update),
+      Edition.remove(f.code,()=>update(null)));
     card.append(links);list.append(card);});
 }
 document.addEventListener('submit',e=>{if(e.target.id!=='track-form')return;e.preventDefault();const f=e.target.elements;const code=f.code.value.replace(/\s+/g,'').toUpperCase();if(!/^[A-Z0-9]{2}\d{1,4}[A-Z]?$/.test(code)||!f.date.value)return;

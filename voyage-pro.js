@@ -136,6 +136,15 @@ function renderResa(){
     const when=[r.start&&new Date(r.start+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}),r.time,r.end&&('→ '+new Date(r.end+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))].filter(Boolean).join(' ');
     c.append(el('b',null,ICON[r.type]+' '+(r.name||TYPES[r.type])+(r.flight&&!String(r.name).includes(r.flight)?' · '+r.flight:'')),el('small','escale-muted',[TYPES[r.type],when,r.ref&&('Réf. '+r.ref),r.amount&&eur.format(r.amount)].filter(Boolean).join(' · ')));
     const a=el('div','ia-links');if(r.address||r.name)a.append(link('quiet-btn','Y aller','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((r.address||r.name)+' '+(trip().city||''))));
+    a.append(btn('quiet-btn','Modifier',()=>{
+      draft.replaceChildren(editor(r,updated=>{
+        const next=resas().map(item=>item.id===r.id?updated:item);
+        saveResas(next);
+        if(updated.type==='vol'&&(updated.flight!==r.flight||updated.start!==r.start))syncFlight(updated);
+        refresh();
+      },()=>draft.replaceChildren()));
+      draft.scrollIntoView({block:'center'});
+    }));
     a.append(btn('quiet-btn','Retirer',()=>{if(confirm('Retirer cette réservation ?')){saveResas(resas().filter(x=>x.id!==r.id));refresh();}}));c.append(a);box.append(c);}
 }
 
@@ -281,6 +290,7 @@ function renderAirport(){
 
 function renderAll(){refresh();try{renderOnsite();}catch(e){console.error(e);}}
 const orig=window.renderTrips;if(typeof orig==='function')window.renderTrips=function(){const r=orig.apply(this,arguments);renderAll();return r;};
+window.refreshEscaleDashboard=()=>{renderDashboard();renderBudget();renderAirport();};
 window.addEventListener('escale-itin',()=>{try{renderBudget();renderDashboard();}catch{}});
 document.addEventListener('submit',e=>{if(e.target.id==='track-form')setTimeout(()=>{renderAirport();renderDashboard();},50);});
 document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#todo-list'))renderDashboard();});
