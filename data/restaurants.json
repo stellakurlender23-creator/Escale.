@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-10",
+ "checkedAt": "2026-12-15",
  "note": "Prix moyen par personne (entrée + plat ou plat + dessert, hors boissons) relevé sur TheFork.",
  "cities": {
   "nice": {
@@ -83,7 +83,7 @@
      "cuisine": "Français",
      "diets": [],
      "rating": 4.5,
-     "ratingCount": 3157,
+     "ratingCount": 3159,
      "address": "12 avenue Félix Faure"
     },
     {
@@ -94,7 +94,7 @@
       "vegetarian"
      ],
      "rating": 4.5,
-     "ratingCount": 305,
+     "ratingCount": 307,
      "address": "11 quai Rauba Capeu"
     },
     {
@@ -117,7 +117,7 @@
       "gluten_free"
      ],
      "rating": 4.8,
-     "ratingCount": 706,
+     "ratingCount": 725,
      "address": "3 Rue François Guisol"
     },
     {
@@ -130,7 +130,7 @@
       "gluten_free"
      ],
      "rating": 4.8,
-     "ratingCount": 831,
+     "ratingCount": 832,
      "address": "3 Rue Dalpozzo"
     },
     {
@@ -361,8 +361,8 @@
      "diets": [
       "halal"
      ],
-     "rating": 4.0,
-     "ratingCount": 60,
+     "rating": 4.2,
+     "ratingCount": 61,
      "address": "4 Boulevard Lech Walesa"
     },
     {
@@ -373,7 +373,7 @@
       "vegetarian",
       "gluten_free"
      ],
-     "rating": 4.6,
+     "rating": 4.5,
      "ratingCount": 219,
      "address": "10 Rue Bonaparte"
     },
@@ -403,9 +403,11 @@
      "name": "Le Cèdre",
      "priceAvg": 45,
      "cuisine": "Libanais",
-     "diets": [],
+     "diets": [
+      "vegetarian"
+     ],
      "rating": 4.8,
-     "ratingCount": 1689
+     "ratingCount": 1676
     },
     {
      "name": "Le Montalbano",
@@ -429,6 +431,17 @@
      ],
      "rating": 4.5,
      "ratingCount": 868
+    },
+    {
+     "name": "Taouk",
+     "priceAvg": 15,
+     "cuisine": "Méditerranéen",
+     "diets": [
+      "vegetarian"
+     ],
+     "rating": 4.4,
+     "ratingCount": 72,
+     "address": "20 Rue Barillerie"
     }
    ]
   },
@@ -447,7 +460,7 @@
       "vegetarian"
      ],
      "rating": 4.8,
-     "ratingCount": 634,
+     "ratingCount": 636,
      "address": "4 Rue de Bône"
     },
     {
@@ -462,14 +475,16 @@
      "priceAvg": 44,
      "cuisine": "Libanais",
      "diets": [],
-     "rating": 4.6
+     "rating": 4.4,
+     "ratingCount": 1045
     },
     {
      "name": "Ragazzi Cannes",
      "priceAvg": 40,
      "cuisine": "Italien",
      "diets": [],
-     "rating": 4.5
+     "rating": 4.5,
+     "ratingCount": 731
     },
     {
      "name": "Maison Lerda",
@@ -497,8 +512,8 @@
      "priceAvg": 29,
      "cuisine": "Français",
      "diets": [],
-     "rating": 4.7,
-     "ratingCount": 29
+     "rating": 4.6,
+     "ratingCount": 77
     },
     {
      "name": "Restaurant Panoramique by Le Roof",
@@ -545,8 +560,9 @@
       "gluten_free"
      ],
      "rating": 4.7,
-     "ratingCount": 1019,
-     "address": "5 rue Jean Daumas"
+     "ratingCount": 1021,
+     "address": "5 rue Jean Daumas",
+     "hours": "Ouvert le soir uniquement"
     },
     {
      "name": "Restaurant Bella",
@@ -569,7 +585,8 @@
      "priceAvg": 21,
      "cuisine": "Français",
      "diets": [],
-     "rating": 4.6
+     "rating": 4.5,
+     "ratingCount": 201
     },
     {
      "name": "Le Welcome",
@@ -590,7 +607,8 @@
      "priceAvg": 240,
      "cuisine": "Gastronomique",
      "diets": [],
-     "rating": 4.8
+     "rating": 4.8,
+     "ratingCount": 166
     },
     {
      "name": "Cheer Mamma",
@@ -645,7 +663,9 @@
      "priceAvg": 179,
      "cuisine": "Français",
      "diets": [],
-     "address": "770 Chemin de la Garoupe"
+     "address": "770 Chemin de la Garoupe",
+     "rating": 5.0,
+     "ratingCount": 13
     },
     {
      "name": "L'Oursin",
@@ -653,7 +673,7 @@
      "cuisine": "Fruits de mer",
      "diets": [],
      "rating": 4.6,
-     "ratingCount": 1040,
+     "ratingCount": 1041,
      "address": "16 Rue de la République"
     },
     {
@@ -707,7 +727,7 @@
       "vegetarian"
      ],
      "rating": 4.7,
-     "ratingCount": 471,
+     "ratingCount": 475,
      "address": "1 Boulevard Dugommier"
     },
     {
@@ -724,21 +744,24 @@
      "priceAvg": 29,
      "cuisine": "Japonais",
      "diets": [],
-     "rating": 4.8
+     "rating": 4.5,
+     "ratingCount": 45
     },
     {
      "name": "NKI Sushi",
      "priceAvg": 28,
      "cuisine": "Japonais",
      "diets": [],
-     "rating": 4.8
+     "rating": 4.7,
+     "ratingCount": 281
     },
     {
      "name": "Diwan Al Bacha",
      "priceAvg": 36,
      "cuisine": "Libanais",
      "diets": [],
-     "rating": 4.6
+     "rating": 4.5,
+     "ratingCount": 339
     },
     {
      "name": "La Cour des artistes",
@@ -754,14 +777,17 @@
      "priceAvg": 208,
      "cuisine": "Gastronomique",
      "diets": [],
-     "rating": 4.8
+     "rating": 4.9,
+     "ratingCount": 149
     },
     {
      "name": "Le Fab Restaurant",
      "priceAvg": 51,
      "cuisine": "Français",
      "diets": [],
-     "address": "150 Traverse des Nielles"
+     "address": "150 Traverse des Nielles",
+     "rating": 4.8,
+     "ratingCount": 26
     },
     {
      "name": "Les Vins De La Lune",
@@ -908,8 +934,8 @@
      "priceAvg": 35,
      "cuisine": "Méditerranéen",
      "diets": [],
-     "rating": 4.3,
-     "ratingCount": 212,
+     "rating": 4.5,
+     "ratingCount": 221,
      "address": "16 Boulevard Princesse Charlotte"
     },
     {
@@ -917,8 +943,8 @@
      "priceAvg": 39,
      "cuisine": "Italien",
      "diets": [],
-     "rating": 4.5,
-     "ratingCount": 685,
+     "rating": 4.6,
+     "ratingCount": 741,
      "address": "3 Av. Saint-Laurent"
     },
     {
@@ -927,7 +953,7 @@
      "cuisine": "Italien",
      "diets": [],
      "rating": 4.8,
-     "ratingCount": 1232,
+     "ratingCount": 1285,
      "address": "22 Rue Grimaldi"
     },
     {
@@ -943,8 +969,8 @@
      "priceAvg": 250,
      "cuisine": "Français",
      "diets": [],
-     "rating": 5.0,
-     "ratingCount": 173,
+     "rating": 4.9,
+     "ratingCount": 174,
      "address": "4 Av. de la Madone"
     },
     {
@@ -969,15 +995,15 @@
      "cuisine": "Français",
      "diets": [],
      "rating": 4.8,
-     "ratingCount": 92
+     "ratingCount": 98
     },
     {
      "name": "Gran Caffe",
      "priceAvg": 31,
      "cuisine": "Cuisine du monde",
      "diets": [],
-     "rating": 4.4,
-     "ratingCount": 223,
+     "rating": 4.0,
+     "ratingCount": 221,
      "address": "57 Rue Grimaldi"
     },
     {
@@ -985,8 +1011,8 @@
      "priceAvg": 30,
      "cuisine": "Français",
      "diets": [],
-     "rating": 4.6,
-     "ratingCount": 88,
+     "rating": 4.5,
+     "ratingCount": 90,
      "address": "6 Quai Antoine 1er"
     },
     {
@@ -1012,8 +1038,8 @@
      "priceAvg": 50,
      "cuisine": "Méditerranéen",
      "diets": [],
-     "rating": 4.8,
-     "ratingCount": 512,
+     "rating": 4.7,
+     "ratingCount": 517,
      "address": "2 Rue du Portier"
     }
    ]
@@ -1176,8 +1202,8 @@
       "vegetarian",
       "vegan"
      ],
-     "rating": 4.6,
-     "ratingCount": 220,
+     "rating": 4.7,
+     "ratingCount": 316,
      "address": "109 Rue du Faubourg Poissonnière"
     },
     {
@@ -1210,8 +1236,8 @@
      "diets": [
       "vegetarian"
      ],
-     "rating": 4.5,
-     "ratingCount": 35,
+     "rating": 4.6,
+     "ratingCount": 50,
      "address": "35 Bd Haussmann"
     },
     {
@@ -1294,6 +1320,59 @@
      "rating": 4.7,
      "ratingCount": 562,
      "address": "29 Rue Surcouf"
+    },
+    {
+     "name": "La MiN הארץ",
+     "priceAvg": 33,
+     "cuisine": "Cuisine du monde",
+     "diets": [
+      "kosher",
+      "vegetarian",
+      "gluten_free"
+     ],
+     "rating": 4.8,
+     "ratingCount": 1350,
+     "address": "45 Rue de Montreuil, 75011"
+    },
+    {
+     "name": "Tata Hini",
+     "priceAvg": 20,
+     "cuisine": "Méditerranéen",
+     "diets": [
+      "kosher",
+      "halal",
+      "vegetarian",
+      "vegan",
+      "gluten_free"
+     ],
+     "rating": 4.9,
+     "ratingCount": 65,
+     "address": "86 Rue Blomet, 75015"
+    },
+    {
+     "name": "Guefen",
+     "priceAvg": 125,
+     "cuisine": "Israélien",
+     "diets": [
+      "kosher"
+     ],
+     "rating": 4.8,
+     "ratingCount": 16,
+     "address": "212 bis Rue de Charenton, 75012"
+    },
+    {
+     "name": "Végét'halles",
+     "priceAvg": 25,
+     "cuisine": "Français",
+     "diets": [
+      "vegetarian",
+      "vegan",
+      "halal",
+      "gluten_free"
+     ],
+     "rating": 4.7,
+     "ratingCount": 1782,
+     "address": "41 Rue des Bourdonnais, 75001"
     }
    ]
   }
