@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-15",
+ "checkedAt": "2026-12-16",
  "note": "Prix moyen par personne (entrée + plat ou plat + dessert, hors boissons) relevé sur TheFork.",
  "cities": {
   "nice": {
@@ -48,7 +48,7 @@
      "diets": [],
      "address": "7 Av. Villermont",
      "rating": 4.6,
-     "ratingCount": 4
+     "ratingCount": 6
     },
     {
      "name": "Brasserie Gioffredo",
@@ -64,8 +64,8 @@
      "priceAvg": 35,
      "cuisine": "Français",
      "diets": [],
-     "rating": 4.6,
-     "ratingCount": 614,
+     "rating": 4.7,
+     "ratingCount": 634,
      "address": "1 Promenade des Anglais"
     },
     {
@@ -102,10 +102,12 @@
      "priceAvg": 80,
      "cuisine": "Français",
      "diets": [
-      "vegan"
+      "vegetarian",
+      "vegan",
+      "gluten_free"
      ],
-     "rating": 4.7,
-     "ratingCount": 174,
+     "rating": 4.8,
+     "ratingCount": 308,
      "address": "Promenade des Anglais"
     },
     {
@@ -117,7 +119,7 @@
       "gluten_free"
      ],
      "rating": 4.8,
-     "ratingCount": 725,
+     "ratingCount": 728,
      "address": "3 Rue François Guisol"
     },
     {
@@ -130,7 +132,7 @@
       "gluten_free"
      ],
      "rating": 4.8,
-     "ratingCount": 832,
+     "ratingCount": 836,
      "address": "3 Rue Dalpozzo"
     },
     {
@@ -141,7 +143,7 @@
       "vegetarian"
      ],
      "rating": 4.7,
-     "ratingCount": 3895,
+     "ratingCount": 3901,
      "address": "10 rue Chauvain"
     },
     {
@@ -183,14 +185,17 @@
       "gluten_free"
      ],
      "rating": 4.7,
-     "ratingCount": 923,
+     "ratingCount": 936,
      "address": "5 Rue Longchamp"
     },
     {
      "name": "Influence",
      "priceAvg": 48,
      "cuisine": "Français",
-     "diets": [],
+     "diets": [
+      "vegetarian",
+      "gluten_free"
+     ],
      "rating": 4.7,
      "ratingCount": 227,
      "address": "31 Rue Bonaparte"
@@ -228,8 +233,8 @@
       "halal",
       "vegetarian"
      ],
-     "rating": 4.5,
-     "ratingCount": 198
+     "rating": 4.6,
+     "ratingCount": 200
     },
     {
      "name": "Cumin & Cannelle",
@@ -295,8 +300,8 @@
       "vegetarian",
       "vegan"
      ],
-     "rating": 4.7,
-     "ratingCount": 628,
+     "rating": 4.8,
+     "ratingCount": 633,
      "address": "4 Rue Delille"
     },
     {
@@ -340,7 +345,7 @@
       "halal"
      ],
      "rating": 4.7,
-     "ratingCount": 54,
+     "ratingCount": 61,
      "address": "4 Rue de Suisse"
     },
     {
@@ -350,8 +355,8 @@
      "diets": [
       "halal"
      ],
-     "rating": 4.5,
-     "ratingCount": 36,
+     "rating": 4.6,
+     "ratingCount": 43,
      "address": "31 Bd de la Madeleine"
     },
     {
@@ -418,7 +423,9 @@
       "vegan",
       "gluten_free"
      ],
-     "address": "21 Rue Delille"
+     "address": "21 Rue Delille",
+     "rating": 4.8,
+     "ratingCount": 338
     },
     {
      "name": "Restaurant La Verrière",
@@ -430,7 +437,7 @@
       "gluten_free"
      ],
      "rating": 4.5,
-     "ratingCount": 868
+     "ratingCount": 876
     },
     {
      "name": "Taouk",
@@ -442,6 +449,63 @@
      "rating": 4.4,
      "ratingCount": 72,
      "address": "20 Rue Barillerie"
+    },
+    {
+     "name": "Safran",
+     "priceAvg": 35,
+     "cuisine": "Grillades",
+     "diets": [
+      "halal",
+      "gluten_free"
+     ],
+     "rating": 4.8,
+     "ratingCount": 155,
+     "address": "28 quai Lunel"
+    },
+    {
+     "name": "Prima Volta",
+     "priceAvg": 25,
+     "cuisine": "Italien",
+     "diets": [
+      "vegan",
+      "gluten_free"
+     ],
+     "rating": 4.6,
+     "ratingCount": 153,
+     "address": "5 Rue Emmanuel Philibert"
+    },
+    {
+     "name": "L'Uzine",
+     "priceAvg": 27,
+     "cuisine": "Français",
+     "diets": [
+      "gluten_free"
+     ],
+     "rating": 4.7,
+     "ratingCount": 1325,
+     "address": "18 rue François Guisol"
+    },
+    {
+     "name": "Sushi Lune",
+     "priceAvg": 21,
+     "cuisine": "Japonais",
+     "diets": [
+      "gluten_free"
+     ],
+     "rating": 4.6,
+     "ratingCount": 453,
+     "address": "26 Boulevard Jean Jaurès"
+    },
+    {
+     "name": "O Corcovado",
+     "priceAvg": 38,
+     "cuisine": "Brésilien",
+     "diets": [
+      "gluten_free"
+     ],
+     "rating": 4.7,
+     "ratingCount": 208,
+     "address": "10 Rue Meyerbeer"
     }
    ]
   },
@@ -484,7 +548,7 @@
      "cuisine": "Italien",
      "diets": [],
      "rating": 4.5,
-     "ratingCount": 731
+     "ratingCount": 733
     },
     {
      "name": "Maison Lerda",
@@ -560,7 +624,7 @@
       "gluten_free"
      ],
      "rating": 4.7,
-     "ratingCount": 1021,
+     "ratingCount": 1022,
      "address": "5 rue Jean Daumas",
      "hours": "Ouvert le soir uniquement"
     },
@@ -586,7 +650,7 @@
      "cuisine": "Français",
      "diets": [],
      "rating": 4.5,
-     "ratingCount": 201
+     "ratingCount": 204
     },
     {
      "name": "Le Welcome",
@@ -615,15 +679,16 @@
      "priceAvg": 33,
      "cuisine": "Italien",
      "diets": [],
-     "rating": 4.7
+     "rating": 4.6,
+     "ratingCount": 1120
     },
     {
      "name": "Bambou Cafe",
      "priceAvg": 33,
      "cuisine": "Méditerranéen",
      "diets": [],
-     "rating": 4.8,
-     "ratingCount": 92
+     "rating": 4.3,
+     "ratingCount": 96
     },
     {
      "name": "Plage Belle Plage",
@@ -810,8 +875,8 @@
      "priceAvg": 34,
      "cuisine": "Méditerranéen",
      "diets": [],
-     "rating": 4.7,
-     "ratingCount": 440,
+     "rating": 4.6,
+     "ratingCount": 495,
      "address": "Port de Menton Garavan"
     },
     {
@@ -829,7 +894,7 @@
      "cuisine": "Italien",
      "diets": [],
      "rating": 4.8,
-     "ratingCount": 163,
+     "ratingCount": 164,
      "address": "47 Quai Laurenti"
     },
     {
@@ -846,7 +911,9 @@
      "priceAvg": 39,
      "cuisine": "Français",
      "diets": [],
-     "address": "29 Quai de Monleon"
+     "address": "29 Quai de Monleon",
+     "rating": 4.6,
+     "ratingCount": 275
     },
     {
      "name": "Leone",
@@ -854,7 +921,7 @@
      "cuisine": "Italien",
      "diets": [],
      "rating": 4.5,
-     "ratingCount": 4553,
+     "ratingCount": 4569,
      "address": "13 Square Victoria"
     },
     {
@@ -862,8 +929,8 @@
      "priceAvg": 33,
      "cuisine": "Français",
      "diets": [],
-     "rating": 4.2,
-     "ratingCount": 445,
+     "rating": 4.3,
+     "ratingCount": 534,
      "address": "2 Avenue Félix Faure"
     },
     {
@@ -880,7 +947,9 @@
      "priceAvg": 46,
      "cuisine": "Méditerranéen",
      "diets": [],
-     "address": "7 Quai Gordon Bennet"
+     "address": "7 Quai Gordon Bennet",
+     "rating": 4.3,
+     "ratingCount": 632
     },
     {
      "name": "Carrousel Factory",
@@ -953,7 +1022,7 @@
      "cuisine": "Italien",
      "diets": [],
      "rating": 4.8,
-     "ratingCount": 1285,
+     "ratingCount": 1286,
      "address": "22 Rue Grimaldi"
     },
     {
@@ -978,8 +1047,8 @@
      "priceAvg": 85,
      "cuisine": "Italien",
      "diets": [],
-     "rating": 4.8,
-     "ratingCount": 441,
+     "rating": 4.7,
+     "ratingCount": 442,
      "address": "3 Avenue des Spélugues"
     },
     {
@@ -1137,7 +1206,7 @@
       "vegan"
      ],
      "rating": 4.8,
-     "ratingCount": 141,
+     "ratingCount": 146,
      "address": "11 Rue de Montholon"
     },
     {
@@ -1248,7 +1317,7 @@
       "vegetarian"
      ],
      "rating": 4.7,
-     "ratingCount": 511,
+     "ratingCount": 516,
      "address": "49 Bd de Clichy"
     },
     {
@@ -1259,8 +1328,8 @@
       "vegetarian",
       "vegan"
      ],
-     "rating": 4.8,
-     "ratingCount": 1271,
+     "rating": 4.7,
+     "ratingCount": 1285,
      "address": "83 Rue Marguerite de Rochechouart"
     },
     {
@@ -1373,6 +1442,29 @@
      "rating": 4.7,
      "ratingCount": 1782,
      "address": "41 Rue des Bourdonnais, 75001"
+    },
+    {
+     "name": "Tayim",
+     "priceAvg": 25,
+     "cuisine": "Cuisine traditionnelle",
+     "diets": [
+      "kosher"
+     ],
+     "rating": 4.9,
+     "ratingCount": 68,
+     "address": "9 Rue Gustave Zédé"
+    },
+    {
+     "name": "Vege",
+     "priceAvg": 18,
+     "cuisine": "Street food",
+     "diets": [
+      "vegetarian",
+      "vegan"
+     ],
+     "rating": 4.7,
+     "ratingCount": 1265,
+     "address": "122 Rue du Théâtre"
     }
    ]
   }
