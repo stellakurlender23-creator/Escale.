@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-16",
+ "checkedAt": "2026-12-17",
  "note": "Prix moyen par personne (entrée + plat ou plat + dessert, hors boissons) relevé sur TheFork.",
  "cities": {
   "nice": {
@@ -152,7 +152,7 @@
      "cuisine": "Français",
      "diets": [],
      "rating": 4.9,
-     "ratingCount": 221,
+     "ratingCount": 223,
      "address": "37 Promenade des Anglais"
     },
     {
@@ -173,8 +173,8 @@
      "priceAvg": 53,
      "cuisine": "Français",
      "diets": [],
-     "rating": 4.8,
-     "ratingCount": 585,
+     "rating": 4.9,
+     "ratingCount": 596,
      "address": "17 Rue Smolett"
     },
     {
@@ -269,9 +269,11 @@
      "name": "Sale e Pepe",
      "priceAvg": 15,
      "cuisine": "Italien",
-     "diets": [],
+     "diets": [
+      "vegetarian"
+     ],
      "rating": 4.6,
-     "ratingCount": 734,
+     "ratingCount": 739,
      "address": "12 Rue Pastorelli"
     },
     {
@@ -390,7 +392,7 @@
       "gluten_free"
      ],
      "rating": 4.6,
-     "ratingCount": 493,
+     "ratingCount": 494,
      "address": "10 rue Massenet"
     },
     {
@@ -456,7 +458,8 @@
      "cuisine": "Grillades",
      "diets": [
       "halal",
-      "gluten_free"
+      "gluten_free",
+      "vegetarian"
      ],
      "rating": 4.8,
      "ratingCount": 155,
@@ -506,6 +509,65 @@
      "rating": 4.7,
      "ratingCount": 208,
      "address": "10 Rue Meyerbeer"
+    },
+    {
+     "name": "Kind & Co.",
+     "priceAvg": 22,
+     "cuisine": "Français",
+     "diets": [
+      "halal",
+      "gluten_free",
+      "vegetarian"
+     ],
+     "rating": 4.7,
+     "ratingCount": 62,
+     "address": "16 Rue Delille"
+    },
+    {
+     "name": "Maison Joia",
+     "priceAvg": 69,
+     "cuisine": "Provençal",
+     "diets": [
+      "vegetarian",
+      "gluten_free"
+     ],
+     "rating": 5.0,
+     "ratingCount": 373,
+     "address": "7 Rue du Lycée"
+    },
+    {
+     "name": "Keisuke Matsushima",
+     "priceAvg": 104,
+     "cuisine": "Français",
+     "diets": [
+      "vegetarian",
+      "gluten_free"
+     ],
+     "rating": 4.7,
+     "ratingCount": 992,
+     "address": "22 Rue de France"
+    },
+    {
+     "name": "Au Moulin Enchanté",
+     "priceAvg": 42,
+     "cuisine": "Français",
+     "diets": [
+      "gluten_free"
+     ],
+     "rating": 4.7,
+     "ratingCount": 189,
+     "address": "1 Rue Barberis"
+    },
+    {
+     "name": "Bistrot Saint-Georges",
+     "priceAvg": 35,
+     "cuisine": "Français",
+     "diets": [
+      "vegetarian"
+     ],
+     "rating": 4.7,
+     "ratingCount": 1624,
+     "address": "50 Boulevard Stalingrad"
     }
    ]
   },
@@ -738,7 +800,7 @@
      "cuisine": "Fruits de mer",
      "diets": [],
      "rating": 4.6,
-     "ratingCount": 1041,
+     "ratingCount": 1042,
      "address": "16 Rue de la République"
     },
     {
@@ -860,6 +922,24 @@
      "cuisine": "Français",
      "diets": [],
      "rating": 4.8
+    },
+    {
+     "name": "Nananere",
+     "priceAvg": 50,
+     "cuisine": "Français",
+     "diets": [],
+     "rating": 4.6,
+     "ratingCount": 941,
+     "address": "Place des Martyrs de la Résistance"
+    },
+    {
+     "name": "Pizzeria d'la Ruelle",
+     "priceAvg": 25,
+     "cuisine": "Pizzeria",
+     "diets": [],
+     "rating": 4.8,
+     "ratingCount": 155,
+     "address": "18 Rue de Fersen"
     }
    ]
   },
@@ -921,7 +1001,7 @@
      "cuisine": "Italien",
      "diets": [],
      "rating": 4.5,
-     "ratingCount": 4569,
+     "ratingCount": 4571,
      "address": "13 Square Victoria"
     },
     {
@@ -966,6 +1046,15 @@
      "cuisine": "Fusion",
      "diets": [],
      "address": "Quai Gordon Bennet"
+    },
+    {
+     "name": "La Puccia Salentina",
+     "priceAvg": 19,
+     "cuisine": "Italien",
+     "diets": [],
+     "rating": 4.7,
+     "ratingCount": 480,
+     "address": "1 Quai Laurenti"
     }
    ]
   },
@@ -1013,7 +1102,7 @@
      "cuisine": "Italien",
      "diets": [],
      "rating": 4.6,
-     "ratingCount": 741,
+     "ratingCount": 742,
      "address": "3 Av. Saint-Laurent"
     },
     {
@@ -1048,7 +1137,7 @@
      "cuisine": "Italien",
      "diets": [],
      "rating": 4.7,
-     "ratingCount": 442,
+     "ratingCount": 443,
      "address": "3 Avenue des Spélugues"
     },
     {
@@ -1415,7 +1504,7 @@
       "gluten_free"
      ],
      "rating": 4.9,
-     "ratingCount": 65,
+     "ratingCount": 66,
      "address": "86 Rue Blomet, 75015"
     },
     {
@@ -1465,6 +1554,45 @@
      "rating": 4.7,
      "ratingCount": 1265,
      "address": "122 Rue du Théâtre"
+    },
+    {
+     "name": "Ponzu",
+     "priceAvg": 29,
+     "cuisine": "Bar à sushis",
+     "diets": [
+      "kosher",
+      "halal",
+      "gluten_free",
+      "vegetarian"
+     ],
+     "rating": 4.6,
+     "ratingCount": 1241,
+     "address": "101 Rue Lauriston"
+    },
+    {
+     "name": "Nessia",
+     "priceAvg": 66,
+     "cuisine": "Français",
+     "diets": [
+      "kosher",
+      "gluten_free",
+      "vegan",
+      "vegetarian"
+     ],
+     "rating": 4.6,
+     "ratingCount": 1212,
+     "address": "6 Rue Charles-François Dupuis"
+    },
+    {
+     "name": "Bozen Voltaire",
+     "priceAvg": 20,
+     "cuisine": "Fruits de mer",
+     "diets": [
+      "kosher"
+     ],
+     "rating": 4.6,
+     "ratingCount": 136,
+     "address": "201 Boulevard Voltaire"
     }
    ]
   }
