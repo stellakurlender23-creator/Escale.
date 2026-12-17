@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-16",
+ "checkedAt": "2026-12-17",
  "note": "Prix « dès » par nuit relevés sur le web (lastminute.com, KAYAK) ; ils varient selon les dates.",
  "cities": {
   "nice": {
@@ -25,7 +25,7 @@
     },
     {
      "name": "Hôtel de France, un hôtel AMMI",
-     "priceFrom": 54,
+     "priceFrom": 46,
      "source": "lastminute.com",
      "rating": 5,
      "ratingCount": 1319
@@ -39,7 +39,7 @@
     },
     {
      "name": "Hôtel Locarno Nice",
-     "priceFrom": 55,
+     "priceFrom": 63,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 598
@@ -74,28 +74,28 @@
     },
     {
      "name": "Hotel Aston La Scala",
-     "priceFrom": 76,
+     "priceFrom": 92,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 3826
     },
     {
      "name": "B&B HOTEL Nice Aéroport Arenas",
-     "priceFrom": 54,
+     "priceFrom": 50,
      "source": "lastminute.com",
      "rating": 2.5,
      "ratingCount": 68
     },
     {
      "name": "Splendid Hotel & Spa Nice",
-     "priceFrom": 61,
+     "priceFrom": 63,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 1517
     },
     {
      "name": "Hôtel & Appartements Monsigny",
-     "priceFrom": 52,
+     "priceFrom": 55,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 1321
@@ -116,7 +116,7 @@
     },
     {
      "name": "Anantara Plaza Nice Hotel",
-     "priceFrom": 327,
+     "priceFrom": 334,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 684
@@ -128,7 +128,7 @@
     },
     {
      "name": "Best Western Plus Nice Cosy Hotel",
-     "priceFrom": 77,
+     "priceFrom": 75,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 742
@@ -140,14 +140,14 @@
     },
     {
      "name": "Radisson Blu Hotel Nice",
-     "priceFrom": 83,
+     "priceFrom": 76,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 3901
     },
     {
      "name": "Hôtel Du Centre, un hôtel AMMI",
-     "priceFrom": 50,
+     "priceFrom": 43,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 1395
@@ -161,17 +161,52 @@
     },
     {
      "name": "The Deck Hotel by Happyculture",
-     "priceFrom": 62,
+     "priceFrom": 68,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 875
     },
     {
      "name": "Hotel Beau Rivage",
-     "priceFrom": 94,
+     "priceFrom": 96,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 2182
+    },
+    {
+     "name": "Hotel Aparthotel AMMI Vieux Nice",
+     "priceFrom": 65,
+     "source": "lastminute.com",
+     "rating": 5,
+     "ratingCount": 683
+    },
+    {
+     "name": "Hotel Aparthotel AMMI Nice Lafayette",
+     "priceFrom": 48,
+     "source": "lastminute.com",
+     "rating": 5,
+     "ratingCount": 481
+    },
+    {
+     "name": "Arome Hôtel",
+     "priceFrom": 51,
+     "source": "lastminute.com",
+     "rating": 5,
+     "ratingCount": 138
+    },
+    {
+     "name": "Grimaldi",
+     "priceFrom": 69,
+     "source": "lastminute.com",
+     "rating": 4.5,
+     "ratingCount": 887
+    },
+    {
+     "name": "Hotel So'Co by Happyculture",
+     "priceFrom": 62,
+     "source": "lastminute.com",
+     "rating": 4.5,
+     "ratingCount": 687
     }
    ]
   },
@@ -296,14 +331,14 @@
     },
     {
      "name": "Hotel Amiraute",
-     "priceFrom": 54,
+     "priceFrom": 71,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 140
     },
     {
      "name": "Hotel Abrial by Soniho",
-     "priceFrom": 62,
+     "priceFrom": 92,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 221
@@ -362,6 +397,27 @@
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 1140
+    },
+    {
+     "name": "Hôtel Gallia Cannes",
+     "priceFrom": 65,
+     "source": "lastminute.com",
+     "rating": 4,
+     "ratingCount": 356
+    },
+    {
+     "name": "Hôtel LA VILLA TOSCA",
+     "priceFrom": 64,
+     "source": "lastminute.com",
+     "rating": 4,
+     "ratingCount": 276
+    },
+    {
+     "name": "Villa Pruly Hotel Cannes Centre",
+     "priceFrom": 133,
+     "source": "lastminute.com",
+     "rating": 4.5,
+     "ratingCount": 207
     }
    ]
   },
@@ -486,7 +542,7 @@
    "hotels": [
     {
      "name": "Lagrange Apart'Hôtel Antibes Olympie",
-     "priceFrom": 53,
+     "priceFrom": 55,
      "source": "lastminute.com",
      "rating": 4.2,
      "ratingCount": 1179
@@ -500,35 +556,35 @@
     },
     {
      "name": "Hôtel La Villa Cap d'Antibes",
-     "priceFrom": 102,
+     "priceFrom": 105,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 448
     },
     {
      "name": "Best Western Plus Antibes Riviera",
-     "priceFrom": 97,
+     "priceFrom": 129,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 171
     },
     {
      "name": "Hôtel La Villa Port d'Antibes & Spa",
-     "priceFrom": 112,
+     "priceFrom": 153,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 364
     },
     {
      "name": "Royal Antibes",
-     "priceFrom": 136,
+     "priceFrom": 130,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 1167
     },
     {
      "name": "The 1932 Hotel & Spa Cap d'Antibes - MGallery",
-     "priceFrom": 135,
+     "priceFrom": 145,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 192
@@ -545,45 +601,59 @@
     },
     {
      "name": "SoBlue Hôtel",
-     "priceFrom": 69,
+     "priceFrom": 67,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 1452
     },
     {
      "name": "Best Western Astoria",
-     "priceFrom": 74,
+     "priceFrom": 76,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 421
     },
     {
      "name": "Hôtel le Sud",
-     "priceFrom": 69,
+     "priceFrom": 86,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 386
     },
     {
      "name": "Hôtel Belles Rives",
-     "priceFrom": 248,
+     "priceFrom": 238,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 961
     },
     {
      "name": "Hôtel Juana",
-     "priceFrom": 262,
+     "priceFrom": 157,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 623
     },
     {
      "name": "La Place Boutique Hotel",
-     "priceFrom": 120,
+     "priceFrom": 134,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 638
+    },
+    {
+     "name": "Hôtel Le Petit Castel",
+     "priceFrom": 83,
+     "source": "lastminute.com",
+     "rating": 4.5,
+     "ratingCount": 288
+    },
+    {
+     "name": "ibis Styles Antibes",
+     "priceFrom": 90,
+     "source": "lastminute.com",
+     "rating": 3.5,
+     "ratingCount": 957
     }
    ]
   },
@@ -596,14 +666,14 @@
    "hotels": [
     {
      "name": "Hôtel De Londres",
-     "priceFrom": 100,
+     "priceFrom": 98,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 139
     },
     {
      "name": "Résidence Hôtelière Chambord",
-     "priceFrom": 145,
+     "priceFrom": 114,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 10
@@ -617,7 +687,7 @@
     },
     {
      "name": "Résidence Pierre & Vacances Les Citronniers",
-     "priceFrom": 127,
+     "priceFrom": 80,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 641
@@ -638,14 +708,14 @@
     },
     {
      "name": "Best Western Hotel Mediterranee Menton",
-     "priceFrom": 63,
+     "priceFrom": 84,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 1916
     },
     {
      "name": "Hôtel Vacances Bleues Balmoral",
-     "priceFrom": 80,
+     "priceFrom": 94,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 654
@@ -659,7 +729,7 @@
     },
     {
      "name": "Ibis Styles Menton Centre",
-     "priceFrom": 148,
+     "priceFrom": 101,
      "source": "lastminute.com",
      "ratingCount": 1210,
      "rating": 4
@@ -671,7 +741,7 @@
     },
     {
      "name": "L'Orangeraie Hotel by Miléade",
-     "priceFrom": 85,
+     "priceFrom": 99,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 669
@@ -685,7 +755,7 @@
     },
     {
      "name": "ibis budget Menton Bord de Mer",
-     "priceFrom": 63,
+     "priceFrom": 83,
      "source": "lastminute.com",
      "rating": 3,
      "ratingCount": 1245
@@ -696,6 +766,20 @@
      "source": "lastminute.com",
      "rating": 5,
      "ratingCount": 403
+    },
+    {
+     "name": "Hotel Chambord",
+     "priceFrom": 93,
+     "source": "lastminute.com",
+     "rating": 3.5,
+     "ratingCount": 263
+    },
+    {
+     "name": "La Dolce Vita Hotel",
+     "priceFrom": 135,
+     "source": "lastminute.com",
+     "rating": 3.5,
+     "ratingCount": 49
     }
    ]
   },
@@ -1235,7 +1319,7 @@
     },
     {
      "name": "Temuku Ubud Villas",
-     "priceFrom": 71,
+     "priceFrom": 68,
      "source": "lastminute.com",
      "rating": 5,
      "ratingCount": 280
@@ -1295,6 +1379,20 @@
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 3532
+    },
+    {
+     "name": "Hotel Tjampuhan Spa",
+     "priceFrom": 75,
+     "source": "lastminute.com",
+     "rating": 4,
+     "ratingCount": 2594
+    },
+    {
+     "name": "Alam Shanti Ubud",
+     "priceFrom": 59,
+     "source": "lastminute.com",
+     "rating": 5,
+     "ratingCount": 653
     }
    ]
   },
@@ -1386,6 +1484,13 @@
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 102
+    },
+    {
+     "name": "RIHGA Royal Hotel Kyoto",
+     "priceFrom": 76,
+     "source": "lastminute.com",
+     "rating": 4,
+     "ratingCount": 2204
     }
    ]
   },
@@ -1426,7 +1531,7 @@
     },
     {
      "name": "Villa Nautica at Paradise Island",
-     "priceFrom": 425,
+     "priceFrom": 381,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 13560
@@ -1482,7 +1587,7 @@
     },
     {
      "name": "Marine Holiday",
-     "priceFrom": 68,
+     "priceFrom": 83,
      "source": "lastminute.com",
      "rating": 3.9,
      "ratingCount": 289
@@ -1517,6 +1622,13 @@
      "source": "lastminute.com",
      "rating": 5,
      "ratingCount": 5711
+    },
+    {
+     "name": "Arrival Beach and Spa",
+     "priceFrom": 137,
+     "source": "lastminute.com",
+     "rating": 4.5,
+     "ratingCount": 108
     }
    ]
   }
