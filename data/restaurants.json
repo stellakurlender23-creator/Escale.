@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-17",
+ "checkedAt": "2026-12-18",
  "note": "Prix moyen par personne (entrée + plat ou plat + dessert, hors boissons) relevé sur TheFork.",
  "cities": {
   "nice": {
@@ -74,7 +74,7 @@
      "cuisine": "Français",
      "diets": [],
      "rating": 4.5,
-     "ratingCount": 162,
+     "ratingCount": 163,
      "address": "12 Avenue Félix Faure"
     },
     {
@@ -245,7 +245,7 @@
       "gluten_free"
      ],
      "rating": 4.7,
-     "ratingCount": 1087,
+     "ratingCount": 1084,
      "address": "9 Rue Clément Roassal"
     },
     {
@@ -254,7 +254,7 @@
      "cuisine": "Français",
      "diets": [],
      "rating": 4.5,
-     "ratingCount": 697
+     "ratingCount": 696
     },
     {
      "name": "La Barque Bleue",
@@ -314,7 +314,7 @@
       "vegetarian"
      ],
      "rating": 4.7,
-     "ratingCount": 1148,
+     "ratingCount": 1055,
      "address": "10 Rue Alphonse Karr"
     },
     {
@@ -520,7 +520,7 @@
       "vegetarian"
      ],
      "rating": 4.7,
-     "ratingCount": 62,
+     "ratingCount": 63,
      "address": "16 Rue Delille"
     },
     {
@@ -554,8 +554,8 @@
      "diets": [
       "gluten_free"
      ],
-     "rating": 4.7,
-     "ratingCount": 189,
+     "rating": 4.6,
+     "ratingCount": 190,
      "address": "1 Rue Barberis"
     },
     {
@@ -568,6 +568,69 @@
      "rating": 4.7,
      "ratingCount": 1624,
      "address": "50 Boulevard Stalingrad"
+    },
+    {
+     "name": "Angelo - Italian Restaurant Nice",
+     "priceAvg": 50,
+     "cuisine": "Italien",
+     "diets": [],
+     "rating": 4.4,
+     "ratingCount": 1089,
+     "address": "12 boulevard Victor Hugo"
+    },
+    {
+     "name": "Café CHAGAL",
+     "priceAvg": 22,
+     "cuisine": "Français",
+     "diets": [],
+     "rating": 4.6,
+     "ratingCount": 108,
+     "address": "2 Av. Dr Ménard"
+    },
+    {
+     "name": "Nuwa",
+     "priceAvg": 34,
+     "cuisine": "Français",
+     "diets": [],
+     "rating": 4.9,
+     "ratingCount": 52,
+     "address": "8 Rue de Sospel"
+    },
+    {
+     "name": "Mantraah Indian",
+     "priceAvg": 29,
+     "cuisine": "Indien",
+     "diets": [],
+     "rating": 4.7,
+     "ratingCount": 136,
+     "address": "2 Pl. de la Halle aux Herbes"
+    },
+    {
+     "name": "Davisto",
+     "priceAvg": 35,
+     "cuisine": "Italien",
+     "diets": [],
+     "rating": 4.6,
+     "ratingCount": 1725,
+     "address": "18 Rue Saint-Philippe"
+    },
+    {
+     "name": "Quirino",
+     "priceAvg": 23,
+     "cuisine": "Italien",
+     "diets": [],
+     "rating": 4.7,
+     "ratingCount": 687,
+     "address": "10 Rue Bavastro"
+    },
+    {
+     "name": "Le Curry",
+     "priceAvg": 22,
+     "cuisine": "Indien",
+     "diets": [],
+     "rating": 4.6,
+     "ratingCount": 183,
+     "address": "15 Rue Saint-Philippe"
     }
    ]
   },
@@ -610,7 +673,7 @@
      "cuisine": "Italien",
      "diets": [],
      "rating": 4.5,
-     "ratingCount": 733
+     "ratingCount": 734
     },
     {
      "name": "Maison Lerda",
@@ -695,8 +758,8 @@
      "priceAvg": 90,
      "cuisine": "Méditerranéen",
      "diets": [],
-     "rating": 4.8,
-     "ratingCount": 57,
+     "rating": 4.7,
+     "ratingCount": 56,
      "address": "2 Rue Brougham"
     },
     {
@@ -719,14 +782,17 @@
      "priceAvg": 21,
      "cuisine": "Français",
      "diets": [],
-     "address": "2 Rue de la Rampe"
+     "address": "2 Rue de la Rampe",
+     "rating": 4.3,
+     "ratingCount": 494
     },
     {
      "name": "O My Sushi",
      "priceAvg": 18,
      "cuisine": "Japonais",
      "diets": [],
-     "rating": 4.8
+     "rating": 4.7,
+     "ratingCount": 264
     },
     {
      "name": "La Palme d'Or",
@@ -766,6 +832,24 @@
      "cuisine": "Méditerranéen",
      "diets": [],
      "address": "1 Rue du Suquet"
+    },
+    {
+     "name": "Gusto Italiano",
+     "priceAvg": 53,
+     "cuisine": "Italien",
+     "diets": [],
+     "rating": 4.7,
+     "ratingCount": 153,
+     "address": "127 avenue Francis Tonner"
+    },
+    {
+     "name": "Auberge Provençale Da Bouttau",
+     "priceAvg": 78,
+     "cuisine": "Provençal",
+     "diets": [],
+     "rating": 4.6,
+     "ratingCount": 403,
+     "address": "10 Rue Saint-Antoine"
     }
    ]
   },
@@ -814,9 +898,12 @@
      "name": "Au Comptoir des Sables",
      "priceAvg": 40,
      "cuisine": "Français",
-     "diets": [],
+     "diets": [
+      "vegetarian",
+      "vegan"
+     ],
      "rating": 4.5,
-     "ratingCount": 655,
+     "ratingCount": 663,
      "address": "52 chemin des Sables"
     },
     {
@@ -863,7 +950,7 @@
      "cuisine": "Français",
      "diets": [],
      "rating": 4.8,
-     "ratingCount": 924,
+     "ratingCount": 909,
      "address": "55 Avenue de Cannes"
     },
     {
@@ -1001,7 +1088,7 @@
      "cuisine": "Italien",
      "diets": [],
      "rating": 4.5,
-     "ratingCount": 4571,
+     "ratingCount": 4572,
      "address": "13 Square Victoria"
     },
     {
@@ -1010,7 +1097,7 @@
      "cuisine": "Français",
      "diets": [],
      "rating": 4.3,
-     "ratingCount": 534,
+     "ratingCount": 535,
      "address": "2 Avenue Félix Faure"
     },
     {
@@ -1019,7 +1106,7 @@
      "cuisine": "Cuisine traditionnelle",
      "diets": [],
      "rating": 4.6,
-     "ratingCount": 906,
+     "ratingCount": 902,
      "address": "9 Quai Bonaparte"
     },
     {
@@ -1053,7 +1140,7 @@
      "cuisine": "Italien",
      "diets": [],
      "rating": 4.7,
-     "ratingCount": 480,
+     "ratingCount": 479,
      "address": "1 Quai Laurenti"
     }
    ]
@@ -1083,8 +1170,8 @@
      "priceAvg": 150,
      "cuisine": "Japonais",
      "diets": [],
-     "rating": 4.8,
-     "ratingCount": 153,
+     "rating": 4.9,
+     "ratingCount": 150,
      "address": "4 Avenue de la Madone"
     },
     {
@@ -1111,7 +1198,7 @@
      "cuisine": "Italien",
      "diets": [],
      "rating": 4.8,
-     "ratingCount": 1286,
+     "ratingCount": 1289,
      "address": "22 Rue Grimaldi"
     },
     {
@@ -1120,7 +1207,7 @@
      "cuisine": "Gastronomique",
      "diets": [],
      "rating": 4.8,
-     "ratingCount": 179
+     "ratingCount": 178
     },
     {
      "name": "Les Ambassadeurs by Christophe Cussac",
@@ -1178,8 +1265,8 @@
      "priceAvg": 60,
      "cuisine": "Cuisine traditionnelle",
      "diets": [],
-     "rating": 4.7,
-     "ratingCount": 135,
+     "rating": 4.6,
+     "ratingCount": 136,
      "address": "42 Quai Jean-Charles Rey"
     },
     {
@@ -1188,7 +1275,7 @@
      "cuisine": "Italien",
      "diets": [],
      "rating": 4.5,
-     "ratingCount": 147,
+     "ratingCount": 146,
      "address": "Bd du Larvotto"
     },
     {
@@ -1283,7 +1370,7 @@
       "vegan"
      ],
      "rating": 4.5,
-     "ratingCount": 850,
+     "ratingCount": 852,
      "address": "17 Rue Laplace"
     },
     {
@@ -1295,7 +1382,7 @@
       "vegan"
      ],
      "rating": 4.8,
-     "ratingCount": 146,
+     "ratingCount": 147,
      "address": "11 Rue de Montholon"
     },
     {
@@ -1307,7 +1394,7 @@
       "vegan"
      ],
      "rating": 4.6,
-     "ratingCount": 3051,
+     "ratingCount": 3068,
      "address": "71-73 Passage Brady"
     },
     {
@@ -1361,7 +1448,7 @@
       "vegan"
      ],
      "rating": 4.7,
-     "ratingCount": 316,
+     "ratingCount": 315,
      "address": "109 Rue du Faubourg Poissonnière"
     },
     {
@@ -1373,7 +1460,7 @@
       "vegan"
      ],
      "rating": 4.5,
-     "ratingCount": 169,
+     "ratingCount": 207,
      "address": "142 Av. du Maine"
     },
     {
@@ -1383,8 +1470,8 @@
      "diets": [
       "vegan"
      ],
-     "rating": 4.5,
-     "ratingCount": 80,
+     "rating": 4.6,
+     "ratingCount": 112,
      "address": "4 Rue de Laborde"
     },
     {
@@ -1529,7 +1616,7 @@
       "gluten_free"
      ],
      "rating": 4.7,
-     "ratingCount": 1782,
+     "ratingCount": 1783,
      "address": "41 Rue des Bourdonnais, 75001"
     },
     {
@@ -1552,7 +1639,7 @@
       "vegan"
      ],
      "rating": 4.7,
-     "ratingCount": 1265,
+     "ratingCount": 1262,
      "address": "122 Rue du Théâtre"
     },
     {
@@ -1593,6 +1680,40 @@
      "rating": 4.6,
      "ratingCount": 136,
      "address": "201 Boulevard Voltaire"
+    },
+    {
+     "name": "Arrivederci Pizzeria Bastille",
+     "priceAvg": 19,
+     "cuisine": "Italien",
+     "diets": [
+      "vegetarian",
+      "vegan"
+     ],
+     "rating": 4.8,
+     "ratingCount": 1362,
+     "address": "2 Bd Morland"
+    },
+    {
+     "name": "B.Better",
+     "priceAvg": 30,
+     "cuisine": "Street food",
+     "diets": [
+      "vegan"
+     ],
+     "rating": 4.8,
+     "ratingCount": 299,
+     "address": "26 Rue Beautreillis"
+    },
+    {
+     "name": "Ground to Grow",
+     "priceAvg": 20,
+     "cuisine": "Français",
+     "diets": [
+      "vegan"
+     ],
+     "rating": 4.4,
+     "ratingCount": 88,
+     "address": "28 Rue Chapon"
     }
    ]
   }
