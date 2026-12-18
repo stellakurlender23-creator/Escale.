@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-17",
+ "checkedAt": "2026-12-18",
  "note": "Prix « dès » par nuit relevés sur le web (lastminute.com, KAYAK) ; ils varient selon les dates.",
  "cities": {
   "nice": {
@@ -14,39 +14,39 @@
      "priceFrom": 64,
      "source": "lastminute.com",
      "rating": 4.5,
-     "ratingCount": 464
+     "ratingCount": 472
     },
     {
      "name": "Boscolo Nice Hotel & Spa",
-     "priceFrom": 217,
+     "priceFrom": 199,
      "source": "lastminute.com",
      "rating": 4,
-     "ratingCount": 2262
+     "ratingCount": 2263
     },
     {
      "name": "Hôtel de France, un hôtel AMMI",
-     "priceFrom": 46,
+     "priceFrom": 54,
      "source": "lastminute.com",
      "rating": 5,
-     "ratingCount": 1319
+     "ratingCount": 1327
     },
     {
      "name": "Mercure Nice Centre Grimaldi",
-     "priceFrom": 85,
+     "priceFrom": 94,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 1242
     },
     {
      "name": "Hôtel Locarno Nice",
-     "priceFrom": 63,
+     "priceFrom": 54,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 598
     },
     {
      "name": "Palais Saleya Boutique Hôtel",
-     "priceFrom": 112,
+     "priceFrom": 130,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 656
@@ -70,42 +70,42 @@
      "priceFrom": 101,
      "source": "lastminute.com",
      "rating": 4,
-     "ratingCount": 2320
+     "ratingCount": 2322
     },
     {
      "name": "Hotel Aston La Scala",
-     "priceFrom": 92,
+     "priceFrom": 77,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 3826
     },
     {
      "name": "B&B HOTEL Nice Aéroport Arenas",
-     "priceFrom": 50,
+     "priceFrom": 46,
      "source": "lastminute.com",
      "rating": 2.5,
      "ratingCount": 68
     },
     {
      "name": "Splendid Hotel & Spa Nice",
-     "priceFrom": 63,
+     "priceFrom": 76,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 1517
     },
     {
      "name": "Hôtel & Appartements Monsigny",
-     "priceFrom": 55,
+     "priceFrom": 56,
      "source": "lastminute.com",
      "rating": 4,
-     "ratingCount": 1321
+     "ratingCount": 1325
     },
     {
      "name": "ibis Nice Centre Gare",
      "priceFrom": 68,
      "source": "lastminute.com",
      "rating": 3.5,
-     "ratingCount": 1907
+     "ratingCount": 1910
     },
     {
      "name": "NH Nice",
@@ -140,7 +140,7 @@
     },
     {
      "name": "Radisson Blu Hotel Nice",
-     "priceFrom": 76,
+     "priceFrom": 91,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 3901
@@ -168,7 +168,7 @@
     },
     {
      "name": "Hotel Beau Rivage",
-     "priceFrom": 96,
+     "priceFrom": 82,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 2182
@@ -207,6 +207,48 @@
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 687
+    },
+    {
+     "name": "Hotel Byakko Nice",
+     "priceFrom": 70,
+     "source": "lastminute.com",
+     "rating": 4.5,
+     "ratingCount": 670
+    },
+    {
+     "name": "Hostel Ozz Nice",
+     "priceFrom": 56,
+     "source": "lastminute.com",
+     "rating": 4.5,
+     "ratingCount": 441
+    },
+    {
+     "name": "Hôtel Relais Acropolis Nice",
+     "priceFrom": 49,
+     "source": "lastminute.com",
+     "rating": 4,
+     "ratingCount": 544
+    },
+    {
+     "name": "Hôtel Le Seize, Nice Centre",
+     "priceFrom": 45,
+     "source": "lastminute.com",
+     "rating": 3.5,
+     "ratingCount": 359
+    },
+    {
+     "name": "Aparthotel Adagio Nice Promenade des Anglais",
+     "priceFrom": 120,
+     "source": "lastminute.com",
+     "rating": 3.5,
+     "ratingCount": 753
+    },
+    {
+     "name": "Albert 1er",
+     "priceFrom": 143,
+     "source": "lastminute.com",
+     "rating": 3.5,
+     "ratingCount": 918
     }
    ]
   },
@@ -219,35 +261,35 @@
    "hotels": [
     {
      "name": "Nemea Appart Hotel Cannes Palais",
-     "priceFrom": 66,
+     "priceFrom": 87,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 213
     },
     {
      "name": "Nehô Suites Cannes Croisette",
-     "priceFrom": 103,
+     "priceFrom": 126,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 476
     },
     {
      "name": "Le Cetai Cannes Beach Hotel",
-     "priceFrom": 86,
+     "priceFrom": 127,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 25
     },
     {
      "name": "Residhotel Cannes Festival",
-     "priceFrom": 43,
+     "priceFrom": 44,
      "source": "lastminute.com",
      "rating": 2,
      "ratingCount": 92
     },
     {
      "name": "Cristal Hôtel & Spa",
-     "priceFrom": 100,
+     "priceFrom": 116,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 492
@@ -264,11 +306,11 @@
      "priceFrom": 189,
      "source": "lastminute.com",
      "rating": 4,
-     "ratingCount": 1860
+     "ratingCount": 1862
     },
     {
      "name": "Best Western Plus Cannes Riviera & SPA",
-     "priceFrom": 217,
+     "priceFrom": 197,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 539
@@ -303,14 +345,14 @@
     },
     {
      "name": "Canopy by Hilton Cannes",
-     "priceFrom": 154,
+     "priceFrom": 210,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 567
     },
     {
      "name": "Best Western Hôtel des Orangers Cannes",
-     "priceFrom": 81,
+     "priceFrom": 106,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 406
@@ -345,7 +387,7 @@
     },
     {
      "name": "B&B HOTEL Cannes La Bocca Plage",
-     "priceFrom": 53,
+     "priceFrom": 52,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 181
@@ -372,7 +414,7 @@
     },
     {
      "name": "Hôtel Montaigne & Spa - Cannes Centre",
-     "priceFrom": 92,
+     "priceFrom": 103,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 891
@@ -418,6 +460,27 @@
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 207
+    },
+    {
+     "name": "Golden Tulip Cannes Hotel de Paris",
+     "priceFrom": 230,
+     "source": "lastminute.com",
+     "rating": 3.5,
+     "ratingCount": 302
+    },
+    {
+     "name": "Kimi Résidence",
+     "priceFrom": 112,
+     "source": "lastminute.com",
+     "rating": 4,
+     "ratingCount": 110
+    },
+    {
+     "name": "Sun Riviera Hotel",
+     "priceFrom": 102,
+     "source": "lastminute.com",
+     "rating": 4,
+     "ratingCount": 408
     }
    ]
   },
@@ -430,31 +493,31 @@
    "hotels": [
     {
      "name": "Novotel Monte-Carlo",
-     "priceFrom": 217,
+     "priceFrom": 184,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 2971
     },
     {
      "name": "Fairmont Monte Carlo",
-     "priceFrom": 313,
+     "priceFrom": 296,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 513
     },
     {
      "name": "Columbus Hotel Monte-Carlo",
-     "priceFrom": 164,
+     "priceFrom": 230,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 386
     },
     {
      "name": "Port Palace",
-     "priceFrom": 523,
+     "priceFrom": 328,
      "source": "lastminute.com",
      "rating": 4.5,
-     "ratingCount": 856
+     "ratingCount": 857
     },
     {
      "name": "Ambassador-Monaco",
@@ -479,21 +542,21 @@
     },
     {
      "name": "Hôtel de France Monaco",
-     "priceFrom": 173,
+     "priceFrom": 185,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 1
     },
     {
      "name": "Hôtel de Paris Monte-Carlo",
-     "priceFrom": 892,
+     "priceFrom": 812,
      "source": "lastminute.com",
      "ratingCount": 1387,
      "rating": 4.5
     },
     {
      "name": "Le Méridien Beach Plaza",
-     "priceFrom": 271,
+     "priceFrom": 270,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 2324
@@ -512,24 +575,31 @@
     },
     {
      "name": "Monte-Carlo Bay Hotel & Resort",
-     "priceFrom": 389,
+     "priceFrom": 381,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 2269
     },
     {
      "name": "Hôtel Hermitage Monte-Carlo",
-     "priceFrom": 649,
+     "priceFrom": 565,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 2104
     },
     {
      "name": "Hôtel Métropole Monte-Carlo",
-     "priceFrom": 653,
+     "priceFrom": 602,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 1375
+    },
+    {
+     "name": "Boutique Hotel Miramar",
+     "priceFrom": 308,
+     "source": "lastminute.com",
+     "rating": 4.5,
+     "ratingCount": 38
     }
    ]
   },
@@ -608,7 +678,7 @@
     },
     {
      "name": "Best Western Astoria",
-     "priceFrom": 76,
+     "priceFrom": 91,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 421
@@ -643,17 +713,45 @@
     },
     {
      "name": "Hôtel Le Petit Castel",
-     "priceFrom": 83,
+     "priceFrom": 112,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 288
     },
     {
      "name": "ibis Styles Antibes",
-     "priceFrom": 90,
+     "priceFrom": 86,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 957
+    },
+    {
+     "name": "Comfort Aparthotel Antibes Le Maestria",
+     "priceFrom": 63,
+     "source": "lastminute.com",
+     "rating": 3.5,
+     "ratingCount": 665
+    },
+    {
+     "name": "The Originals Boutique, Hôtel Les Strélitzias",
+     "priceFrom": 89,
+     "source": "lastminute.com",
+     "rating": 4,
+     "ratingCount": 856
+    },
+    {
+     "name": "Hôtel Josse",
+     "priceFrom": 106,
+     "source": "lastminute.com",
+     "rating": 4,
+     "ratingCount": 302
+    },
+    {
+     "name": "Résidence Pierre & Vacances La Rostagne",
+     "priceFrom": 77,
+     "source": "lastminute.com",
+     "rating": 3,
+     "ratingCount": 539
     }
    ]
   },
@@ -666,49 +764,49 @@
    "hotels": [
     {
      "name": "Hôtel De Londres",
-     "priceFrom": 98,
+     "priceFrom": 164,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 139
     },
     {
      "name": "Résidence Hôtelière Chambord",
-     "priceFrom": 114,
+     "priceFrom": 154,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 10
     },
     {
      "name": "Hotel Napoléon",
-     "priceFrom": 156,
+     "priceFrom": 149,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 731
     },
     {
      "name": "Résidence Pierre & Vacances Les Citronniers",
-     "priceFrom": 80,
+     "priceFrom": 114,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 641
     },
     {
      "name": "Hotel Louvia",
-     "priceFrom": 67,
+     "priceFrom": 90,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 23
     },
     {
      "name": "Best Western Premier Hotel Prince de Galles",
-     "priceFrom": 142,
+     "priceFrom": 211,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 1364
     },
     {
      "name": "Best Western Hotel Mediterranee Menton",
-     "priceFrom": 84,
+     "priceFrom": 112,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 1916
@@ -729,7 +827,7 @@
     },
     {
      "name": "Ibis Styles Menton Centre",
-     "priceFrom": 101,
+     "priceFrom": 145,
      "source": "lastminute.com",
      "ratingCount": 1210,
      "rating": 4
@@ -769,7 +867,7 @@
     },
     {
      "name": "Hotel Chambord",
-     "priceFrom": 93,
+     "priceFrom": 142,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 263
@@ -780,6 +878,27 @@
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 49
+    },
+    {
+     "name": "Hotel Pavillon Imperial",
+     "priceFrom": 123,
+     "source": "lastminute.com",
+     "rating": 4.5,
+     "ratingCount": 137
+    },
+    {
+     "name": "Résidence Pierre & Vacances Les Rivages Du Parc",
+     "priceFrom": 122,
+     "source": "lastminute.com",
+     "rating": 3,
+     "ratingCount": 514
+    },
+    {
+     "name": "Hôtel Le Dauphin",
+     "priceFrom": 157,
+     "source": "lastminute.com",
+     "rating": 3,
+     "ratingCount": 191
     }
    ]
   },
@@ -806,14 +925,14 @@
     },
     {
      "name": "Grand Hotel du Calvados - Opera",
-     "priceFrom": 76,
+     "priceFrom": 78,
      "source": "lastminute.com",
      "rating": 2,
      "ratingCount": 142
     },
     {
      "name": "Campanile Paris 12 - Bercy Village",
-     "priceFrom": 77,
+     "priceFrom": 82,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 1673
@@ -862,7 +981,7 @@
     },
     {
      "name": "Villa Royale Montsouris",
-     "priceFrom": 78,
+     "priceFrom": 71,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 1118
@@ -876,7 +995,7 @@
     },
     {
      "name": "Pavillon Opéra Grands Boulevards",
-     "priceFrom": 109,
+     "priceFrom": 103,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 1206
@@ -923,17 +1042,59 @@
     },
     {
      "name": "ibis Paris Ornano Montmartre Nord 18ème",
-     "priceFrom": 72,
+     "priceFrom": 58,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 939
     },
     {
      "name": "Dièse Hôtel Bastille",
-     "priceFrom": 99,
+     "priceFrom": 85,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 735
+    },
+    {
+     "name": "Pavillon Nation",
+     "priceFrom": 80,
+     "source": "lastminute.com",
+     "rating": 4,
+     "ratingCount": 1076
+    },
+    {
+     "name": "Color Design Hotel",
+     "priceFrom": 80,
+     "source": "lastminute.com",
+     "rating": 3.5,
+     "ratingCount": 1106
+    },
+    {
+     "name": "St Christopher's Paris - Gare du Nord",
+     "priceFrom": 62,
+     "source": "lastminute.com",
+     "rating": 4,
+     "ratingCount": 1980
+    },
+    {
+     "name": "ibis Paris Bercy Village",
+     "priceFrom": 99,
+     "source": "lastminute.com",
+     "rating": 4,
+     "ratingCount": 2101
+    },
+    {
+     "name": "Hotel Touring",
+     "priceFrom": 117,
+     "source": "lastminute.com",
+     "rating": 4,
+     "ratingCount": 706
+    },
+    {
+     "name": "Hôtel Le Montmartre Saint Pierre",
+     "priceFrom": 74,
+     "source": "lastminute.com",
+     "rating": 4,
+     "ratingCount": 436
     }
    ]
   },
@@ -946,38 +1107,38 @@
    "hotels": [
     {
      "name": "ROW NYC",
-     "priceFrom": 115,
+     "priceFrom": 109,
      "source": "lastminute.com",
      "rating": 4,
-     "ratingCount": 517
+     "ratingCount": 561
     },
     {
      "name": "Paramount Times Square - A Generator Hotel",
-     "priceFrom": 94,
+     "priceFrom": 98,
      "source": "lastminute.com",
      "rating": 3,
      "ratingCount": 3751
     },
     {
      "name": "The Empire Hotel New York",
-     "priceFrom": 223,
+     "priceFrom": 141,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 10103
     },
     {
      "name": "Walker Hotel Tribeca",
-     "priceFrom": 163,
+     "priceFrom": 159,
      "source": "lastminute.com",
      "rating": 4,
-     "ratingCount": 791
+     "ratingCount": 792
     },
     {
      "name": "Yotel New York Times Square",
-     "priceFrom": 112,
+     "priceFrom": 120,
      "source": "lastminute.com",
      "rating": 4,
-     "ratingCount": 15451
+     "ratingCount": 15454
     },
     {
      "name": "Pod 39",
@@ -995,22 +1156,24 @@
     },
     {
      "name": "Riu Plaza New York Times Square",
-     "priceFrom": 253,
+     "priceFrom": 343,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 8409
     },
     {
      "name": "New Yorker by Lotte Hotels",
-     "priceFrom": 96,
+     "priceFrom": 126,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 17333
     },
     {
      "name": "Hard Rock Hotel New York",
-     "priceFrom": 230,
-     "source": "lastminute.com"
+     "priceFrom": 260,
+     "source": "lastminute.com",
+     "rating": 4.5,
+     "ratingCount": 1858
     },
     {
      "name": "The Times Square EDITION New York",
@@ -1034,10 +1197,10 @@
     },
     {
      "name": "Pestana CR7 Times Square",
-     "priceFrom": 124,
+     "priceFrom": 155,
      "source": "lastminute.com",
      "rating": 4.5,
-     "ratingCount": 1239
+     "ratingCount": 1242
     },
     {
      "name": "Hôtel Kixby",
@@ -1066,10 +1229,10 @@
     },
     {
      "name": "Moxy NYC Times Square",
-     "priceFrom": 207,
+     "priceFrom": 147,
      "source": "lastminute.com",
      "rating": 4.5,
-     "ratingCount": 4859
+     "ratingCount": 4865
     },
     {
      "name": "Arlo SoHo",
@@ -1084,6 +1247,34 @@
      "source": "lastminute.com",
      "rating": 5,
      "ratingCount": 916
+    },
+    {
+     "name": "Riu Plaza Manhattan Times Square",
+     "priceFrom": 238,
+     "source": "lastminute.com",
+     "rating": 4,
+     "ratingCount": 1399
+    },
+    {
+     "name": "Aura Hotel Times Square",
+     "priceFrom": 152,
+     "source": "lastminute.com",
+     "rating": 4.5,
+     "ratingCount": 463
+    },
+    {
+     "name": "Truss Hotel Times Square",
+     "priceFrom": 150,
+     "source": "lastminute.com",
+     "rating": 4.5,
+     "ratingCount": 2284
+    },
+    {
+     "name": "M Social Hotel New York Times Square",
+     "priceFrom": 187,
+     "source": "lastminute.com",
+     "rating": 4,
+     "ratingCount": 2184
     }
    ]
   },
@@ -1230,6 +1421,62 @@
      "source": "lastminute.com",
      "rating": 5,
      "ratingCount": 2014
+    },
+    {
+     "name": "Suites of the Gods Cave Spa Hotel",
+     "priceFrom": 85,
+     "source": "lastminute.com",
+     "rating": 3.5,
+     "ratingCount": 681
+    },
+    {
+     "name": "La Mer Deluxe Hotel & Spa",
+     "priceFrom": 83,
+     "source": "lastminute.com",
+     "rating": 4.5,
+     "ratingCount": 764
+    },
+    {
+     "name": "Santo Miramare Beach Resort",
+     "priceFrom": 104,
+     "source": "lastminute.com",
+     "rating": 4.5,
+     "ratingCount": 494
+    },
+    {
+     "name": "Santorini Kastelli Resort",
+     "priceFrom": 108,
+     "source": "lastminute.com",
+     "rating": 4.5,
+     "ratingCount": 1471
+    },
+    {
+     "name": "Santellini Hotel",
+     "priceFrom": 105,
+     "source": "lastminute.com",
+     "rating": 5,
+     "ratingCount": 928
+    },
+    {
+     "name": "Astro Palace Hotel & Suites",
+     "priceFrom": 168,
+     "source": "lastminute.com",
+     "rating": 5,
+     "ratingCount": 670
+    },
+    {
+     "name": "Cavo Bianco Boutique Hotel & Spa",
+     "priceFrom": 175,
+     "source": "lastminute.com",
+     "rating": 5,
+     "ratingCount": 1179
+    },
+    {
+     "name": "Petit Palace Suites",
+     "priceFrom": 334,
+     "source": "lastminute.com",
+     "rating": 5,
+     "ratingCount": 1357
     }
    ]
   },
@@ -1242,98 +1489,98 @@
    "hotels": [
     {
      "name": "Ayodya Resort Bali",
-     "priceFrom": 143,
+     "priceFrom": 144,
      "source": "lastminute.com",
      "rating": 4.5,
-     "ratingCount": 8469
+     "ratingCount": 8488
     },
     {
      "name": "Kuta Central Park Hotel",
-     "priceFrom": 20,
+     "priceFrom": 22,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 1009
     },
     {
      "name": "The Anvaya Beach Resort Bali",
-     "priceFrom": 155,
+     "priceFrom": 156,
      "source": "lastminute.com",
      "rating": 5,
-     "ratingCount": 3767
+     "ratingCount": 3789
     },
     {
      "name": "Ramayana Suites and Resort",
-     "priceFrom": 62,
+     "priceFrom": 69,
      "source": "lastminute.com",
      "rating": 4.5,
-     "ratingCount": 4818
+     "ratingCount": 4829
     },
     {
      "name": "Novotel Bali Benoa",
-     "priceFrom": 64,
+     "priceFrom": 79,
      "source": "lastminute.com",
      "rating": 4,
-     "ratingCount": 4087
+     "ratingCount": 4091
     },
     {
      "name": "SOL by Meliá Benoa Bali - All Inclusive",
-     "priceFrom": 102,
+     "priceFrom": 109,
      "source": "lastminute.com",
      "rating": 4,
-     "ratingCount": 2866
+     "ratingCount": 2869
     },
     {
      "name": "Hard Rock Hotel Bali",
-     "priceFrom": 128,
+     "priceFrom": 187,
      "source": "lastminute.com",
      "rating": 4,
-     "ratingCount": 9314
+     "ratingCount": 9315
     },
     {
      "name": "The Sakala Resort Bali",
-     "priceFrom": 104,
+     "priceFrom": 84,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 3329
     },
     {
      "name": "Nusa Dua Beach Hotel and Spa",
-     "priceFrom": 93,
+     "priceFrom": 136,
      "source": "lastminute.com",
      "rating": 4.5,
-     "ratingCount": 9546
+     "ratingCount": 9550
     },
     {
      "name": "Merusaka Nusa Dua",
-     "priceFrom": 132,
+     "priceFrom": 131,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 2641
     },
     {
      "name": "FuramaXclusive Resort & Villas, Ubud",
-     "priceFrom": 55,
+     "priceFrom": 66,
      "source": "lastminute.com",
      "rating": 4,
-     "ratingCount": 1443
+     "ratingCount": 1445
     },
     {
      "name": "Temuku Ubud Villas",
-     "priceFrom": 68,
+     "priceFrom": 62,
      "source": "lastminute.com",
      "rating": 5,
      "ratingCount": 280
     },
     {
      "name": "The White Villas Ubud",
-     "priceFrom": 88,
+     "priceFrom": 75,
      "source": "lastminute.com",
      "rating": 5,
      "ratingCount": 103
     },
     {
      "name": "Villa Sabandari",
-     "priceFrom": 126,
+     "priceFrom": 130,
      "source": "lastminute.com",
      "rating": 5,
      "ratingCount": 573
@@ -1361,24 +1608,24 @@
     },
     {
      "name": "Hilton Bali Resort",
-     "priceFrom": 209,
+     "priceFrom": 163,
      "source": "lastminute.com",
      "rating": 4.5,
-     "ratingCount": 5585
+     "ratingCount": 5594
     },
     {
      "name": "The Alena Resort a Pramana Experience",
-     "priceFrom": 116,
+     "priceFrom": 132,
      "source": "lastminute.com",
      "rating": 5,
-     "ratingCount": 3441
+     "ratingCount": 3459
     },
     {
      "name": "Mercure Resort Sanur",
      "priceFrom": 63,
      "source": "lastminute.com",
      "rating": 4,
-     "ratingCount": 3532
+     "ratingCount": 3530
     },
     {
      "name": "Hotel Tjampuhan Spa",
@@ -1393,6 +1640,34 @@
      "source": "lastminute.com",
      "rating": 5,
      "ratingCount": 653
+    },
+    {
+     "name": "Anathera Resort Kuta",
+     "priceFrom": 31,
+     "source": "lastminute.com",
+     "rating": 4.5,
+     "ratingCount": 1783
+    },
+    {
+     "name": "Tribe Bali Kuta Beach",
+     "priceFrom": 66,
+     "source": "lastminute.com",
+     "rating": 5,
+     "ratingCount": 1344
+    },
+    {
+     "name": "MAMAKA Bali",
+     "priceFrom": 65,
+     "source": "lastminute.com",
+     "rating": 5,
+     "ratingCount": 1289
+    },
+    {
+     "name": "The Kayon Resort",
+     "priceFrom": 189,
+     "source": "lastminute.com",
+     "rating": 5,
+     "ratingCount": 4080
     }
    ]
   },
@@ -1503,28 +1778,28 @@
    "hotels": [
     {
      "name": "Cinnamon Dhonveli Maldives",
-     "priceFrom": 509,
+     "priceFrom": 303,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 9486
     },
     {
      "name": "NOOE Maldives Kunaavashi",
-     "priceFrom": 519,
+     "priceFrom": 562,
      "source": "lastminute.com",
      "rating": 5,
-     "ratingCount": 719
+     "ratingCount": 720
     },
     {
      "name": "Canareef Resort Maldives",
-     "priceFrom": 596,
+     "priceFrom": 599,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 1215
     },
     {
      "name": "Ellaidhoo Maldives by Cinnamon",
-     "priceFrom": 476,
+     "priceFrom": 629,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 5913
@@ -1534,7 +1809,7 @@
      "priceFrom": 381,
      "source": "lastminute.com",
      "rating": 4.5,
-     "ratingCount": 13560
+     "ratingCount": 13591
     },
     {
      "name": "Cinnamon Velifushi Maldives",
@@ -1545,24 +1820,24 @@
     },
     {
      "name": "Villa Park at Sun Island",
-     "priceFrom": 638,
+     "priceFrom": 493,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 12948
     },
     {
      "name": "Kandima Maldives",
-     "priceFrom": 613,
+     "priceFrom": 677,
      "source": "lastminute.com",
      "rating": 4.5,
-     "ratingCount": 3627
+     "ratingCount": 3636
     },
     {
      "name": "Riu Palace Maldivas",
-     "priceFrom": 578,
+     "priceFrom": 1025,
      "source": "lastminute.com",
      "rating": 5,
-     "ratingCount": 1848
+     "ratingCount": 1852
     },
     {
      "name": "Taj Exotica Resort & Spa, Maldives",
@@ -1604,24 +1879,24 @@
     },
     {
      "name": "Meeru Island Resort & Spa",
-     "priceFrom": 462,
+     "priceFrom": 680,
      "source": "lastminute.com",
      "rating": 4.5,
-     "ratingCount": 14074
+     "ratingCount": 14091
     },
     {
      "name": "Kuredu Island Resort & Spa",
-     "priceFrom": 528,
+     "priceFrom": 434,
      "source": "lastminute.com",
      "rating": 4.5,
-     "ratingCount": 16157
+     "ratingCount": 16194
     },
     {
      "name": "Baros Maldives",
-     "priceFrom": 849,
+     "priceFrom": 628,
      "source": "lastminute.com",
      "rating": 5,
-     "ratingCount": 5711
+     "ratingCount": 5724
     },
     {
      "name": "Arrival Beach and Spa",
@@ -1629,6 +1904,27 @@
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 108
+    },
+    {
+     "name": "OBLU XPERIENCE Ailafushi - All Inclusive",
+     "priceFrom": 387,
+     "source": "lastminute.com",
+     "rating": 5,
+     "ratingCount": 3697
+    },
+    {
+     "name": "Pine Lodge Maldives",
+     "priceFrom": 79,
+     "source": "lastminute.com",
+     "rating": 4,
+     "ratingCount": 138
+    },
+    {
+     "name": "Patina Maldives, Fari Islands",
+     "priceFrom": 722,
+     "source": "lastminute.com",
+     "rating": 5,
+     "ratingCount": 2238
     }
    ]
   }
