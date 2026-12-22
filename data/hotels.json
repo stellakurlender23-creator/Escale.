@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-18",
+ "checkedAt": "2026-12-22",
  "note": "Prix « dès » par nuit relevés sur le web (lastminute.com, KAYAK) ; ils varient selon les dates.",
  "cities": {
   "nice": {
@@ -249,6 +249,11 @@
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 918
+    },
+    {
+     "name": "Ibis Styles Nice Vieux-Port",
+     "priceFrom": 112,
+     "source": "lastminute.com"
     }
    ]
   },
@@ -778,7 +783,7 @@
     },
     {
      "name": "Hotel Napoléon",
-     "priceFrom": 149,
+     "priceFrom": 192,
      "source": "lastminute.com",
      "rating": 4.5,
      "ratingCount": 731
@@ -839,7 +844,7 @@
     },
     {
      "name": "L'Orangeraie Hotel by Miléade",
-     "priceFrom": 99,
+     "priceFrom": 116,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 669
@@ -1095,6 +1100,11 @@
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 436
+    },
+    {
+     "name": "Hôtel Metropol",
+     "priceFrom": 78,
+     "source": "lastminute.com"
     }
    ]
   },
@@ -1275,6 +1285,11 @@
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 2184
+    },
+    {
+     "name": "Hotel 31",
+     "priceFrom": 105,
+     "source": "lastminute.com"
     }
    ]
   },
@@ -1766,6 +1781,16 @@
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 2204
+    },
+    {
+     "name": "Urban Hotel Kyoto Nijo Premium",
+     "priceFrom": 69,
+     "source": "lastminute.com"
+    },
+    {
+     "name": "Centurion Cabin & Spa Kyoto Shijo",
+     "priceFrom": 52,
+     "source": "lastminute.com"
     }
    ]
   },
