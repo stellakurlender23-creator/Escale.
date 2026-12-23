@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-22",
+ "checkedAt": "2026-12-23",
  "note": "Prix moyen par personne (entrée + plat ou plat + dessert, hors boissons) relevé sur TheFork.",
  "cities": {
   "nice": {
@@ -15,7 +15,7 @@
      "cuisine": "Europe de l'Est",
      "diets": [],
      "rating": 4.7,
-     "ratingCount": 578,
+     "ratingCount": 577,
      "address": "38 Rue de France"
     },
     {
@@ -378,11 +378,11 @@
      "priceAvg": 46,
      "cuisine": "Français",
      "diets": [
-      "vegetarian",
-      "gluten_free"
+      "gluten_free",
+      "vegetarian"
      ],
      "rating": 4.5,
-     "ratingCount": 219,
+     "ratingCount": 216,
      "address": "10 Rue Bonaparte"
     },
     {
@@ -610,9 +610,11 @@
      "name": "Davisto",
      "priceAvg": 35,
      "cuisine": "Italien",
-     "diets": [],
+     "diets": [
+      "vegetarian"
+     ],
      "rating": 4.6,
-     "ratingCount": 1725,
+     "ratingCount": 1723,
      "address": "18 Rue Saint-Philippe"
     },
     {
@@ -628,9 +630,12 @@
      "name": "Le Curry",
      "priceAvg": 22,
      "cuisine": "Indien",
-     "diets": [],
-     "rating": 4.6,
-     "ratingCount": 183,
+     "diets": [
+      "vegan",
+      "vegetarian"
+     ],
+     "rating": 4.7,
+     "ratingCount": 186,
      "address": "15 Rue Saint-Philippe"
     }
    ]
@@ -1024,7 +1029,9 @@
      "name": "Pizzeria d'la Ruelle",
      "priceAvg": 25,
      "cuisine": "Pizzeria",
-     "diets": [],
+     "diets": [
+      "vegetarian"
+     ],
      "rating": 4.8,
      "ratingCount": 155,
      "address": "18 Rue de Fersen"
@@ -1139,9 +1146,11 @@
      "name": "La Puccia Salentina",
      "priceAvg": 19,
      "cuisine": "Italien",
-     "diets": [],
+     "diets": [
+      "vegetarian"
+     ],
      "rating": 4.7,
-     "ratingCount": 479,
+     "ratingCount": 481,
      "address": "1 Quai Laurenti"
     }
    ]
@@ -1274,7 +1283,9 @@
      "name": "Giacomo",
      "priceAvg": 25,
      "cuisine": "Italien",
-     "diets": [],
+     "diets": [
+      "vegetarian"
+     ],
      "rating": 4.5,
      "ratingCount": 146,
      "address": "Bd du Larvotto"
@@ -1710,7 +1721,9 @@
      "priceAvg": 20,
      "cuisine": "Français",
      "diets": [
-      "vegan"
+      "gluten_free",
+      "vegan",
+      "vegetarian"
      ],
      "rating": 4.4,
      "ratingCount": 88,
