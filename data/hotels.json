@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-22",
+ "checkedAt": "2026-12-23",
  "note": "Prix « dès » par nuit relevés sur le web (lastminute.com, KAYAK) ; ils varient selon les dates.",
  "cities": {
   "nice": {
@@ -128,7 +128,7 @@
     },
     {
      "name": "Best Western Plus Nice Cosy Hotel",
-     "priceFrom": 75,
+     "priceFrom": 67,
      "source": "lastminute.com",
      "rating": 3.5,
      "ratingCount": 742
@@ -804,7 +804,7 @@
     },
     {
      "name": "Best Western Premier Hotel Prince de Galles",
-     "priceFrom": 211,
+     "priceFrom": 95,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 1364
@@ -1173,7 +1173,7 @@
     },
     {
      "name": "New Yorker by Lotte Hotels",
-     "priceFrom": 126,
+     "priceFrom": 175,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 17333
