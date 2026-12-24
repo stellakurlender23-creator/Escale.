@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-23",
+ "checkedAt": "2026-12-24",
  "note": "Prix moyen par personne (entrée + plat ou plat + dessert, hors boissons) relevé sur TheFork.",
  "cities": {
   "nice": {
@@ -14,7 +14,7 @@
      "priceAvg": 30,
      "cuisine": "Europe de l'Est",
      "diets": [],
-     "rating": 4.7,
+     "rating": 4.65,
      "ratingCount": 577,
      "address": "38 Rue de France"
     },
@@ -25,7 +25,7 @@
      "diets": [
       "vegetarian"
      ],
-     "rating": 4.9,
+     "rating": 4.85,
      "ratingCount": 377,
      "address": "24 Rue Meyerbeer"
     },
@@ -37,8 +37,8 @@
       "vegetarian",
       "vegan"
      ],
-     "rating": 4.7,
-     "ratingCount": 30,
+     "rating": 4.65,
+     "ratingCount": 31,
      "address": "7 Rue Alberti"
     },
     {
@@ -63,8 +63,10 @@
      "name": "Golden Restaurant - Casino Barrière Ruhl",
      "priceAvg": 35,
      "cuisine": "Français",
-     "diets": [],
-     "rating": 4.7,
+     "diets": [
+      "vegan"
+     ],
+     "rating": 4.65,
      "ratingCount": 634,
      "address": "1 Promenade des Anglais"
     },
@@ -119,7 +121,7 @@
       "gluten_free"
      ],
      "rating": 4.8,
-     "ratingCount": 728,
+     "ratingCount": 729,
      "address": "3 Rue François Guisol"
     },
     {
@@ -131,7 +133,7 @@
       "vegan",
       "gluten_free"
      ],
-     "rating": 4.8,
+     "rating": 4.75,
      "ratingCount": 836,
      "address": "3 Rue Dalpozzo"
     },
@@ -164,8 +166,8 @@
       "vegan",
       "gluten_free"
      ],
-     "rating": 4.7,
-     "ratingCount": 3711,
+     "rating": 4.65,
+     "ratingCount": 3710,
      "address": "37 Promenade des Anglais"
     },
     {
@@ -227,26 +229,27 @@
     },
     {
      "name": "Ishtar",
-     "priceAvg": 22,
+     "priceAvg": 18,
      "cuisine": "Libanais",
      "diets": [
       "halal",
       "vegetarian",
       "vegan"
      ],
-     "rating": 4.6,
-     "ratingCount": 200
+     "rating": 4.55,
+     "ratingCount": 394
     },
     {
      "name": "Cumin & Cannelle",
-     "priceAvg": 33,
+     "priceAvg": 30,
      "cuisine": "Indien",
      "diets": [
       "vegetarian",
-      "gluten_free"
+      "gluten_free",
+      "vegan"
      ],
      "rating": 4.7,
-     "ratingCount": 1084,
+     "ratingCount": 268,
      "address": "9 Rue Clément Roassal"
     },
     {
@@ -303,8 +306,8 @@
       "vegetarian",
       "vegan"
      ],
-     "rating": 4.8,
-     "ratingCount": 633,
+     "rating": 4.75,
+     "ratingCount": 632,
      "address": "4 Rue Delille"
     },
     {
@@ -427,8 +430,8 @@
       "gluten_free"
      ],
      "address": "21 Rue Delille",
-     "rating": 4.8,
-     "ratingCount": 338
+     "rating": 4.75,
+     "ratingCount": 342
     },
     {
      "name": "Restaurant La Verrière",
@@ -439,7 +442,7 @@
       "vegan",
       "gluten_free"
      ],
-     "rating": 4.5,
+     "rating": 4.45,
      "ratingCount": 876
     },
     {
@@ -474,7 +477,7 @@
       "vegan",
       "gluten_free"
      ],
-     "rating": 4.6,
+     "rating": 4.55,
      "ratingCount": 153,
      "address": "5 Rue Emmanuel Philibert"
     },
@@ -530,9 +533,10 @@
      "cuisine": "Provençal",
      "diets": [
       "vegetarian",
-      "gluten_free"
+      "gluten_free",
+      "vegan"
      ],
-     "rating": 5.0,
+     "rating": 4.95,
      "ratingCount": 373,
      "address": "7 Rue du Lycée"
     },
@@ -634,8 +638,8 @@
       "vegan",
       "vegetarian"
      ],
-     "rating": 4.7,
-     "ratingCount": 186,
+     "rating": 4.6,
+     "ratingCount": 183,
      "address": "15 Rue Saint-Philippe"
     }
    ]
@@ -654,8 +658,8 @@
      "diets": [
       "vegetarian"
      ],
-     "rating": 4.8,
-     "ratingCount": 636,
+     "rating": 4.75,
+     "ratingCount": 639,
      "address": "4 Rue de Bône"
     },
     {
@@ -679,7 +683,7 @@
      "cuisine": "Italien",
      "diets": [],
      "rating": 4.5,
-     "ratingCount": 734
+     "ratingCount": 736
     },
     {
      "name": "Maison Lerda",
@@ -708,7 +712,7 @@
      "cuisine": "Français",
      "diets": [],
      "rating": 4.6,
-     "ratingCount": 77
+     "ratingCount": 78
     },
     {
      "name": "Restaurant Panoramique by Le Roof",
@@ -743,7 +747,7 @@
      "diets": [
       "vegetarian"
      ],
-     "rating": 4.5,
+     "rating": 4.4,
      "ratingCount": 532,
      "address": "41 Rue Hoche"
     },
@@ -781,7 +785,7 @@
      "cuisine": "Français",
      "diets": [],
      "rating": 4.5,
-     "ratingCount": 204
+     "ratingCount": 208
     },
     {
      "name": "Le Welcome",
@@ -1068,7 +1072,7 @@
      "priceAvg": 32,
      "cuisine": "Italien",
      "diets": [],
-     "rating": 4.8,
+     "rating": 4.75,
      "ratingCount": 164,
      "address": "47 Quai Laurenti"
     },
@@ -1171,7 +1175,7 @@
       "vegan",
       "gluten_free"
      ],
-     "rating": 4.7,
+     "rating": 4.65,
      "ratingCount": 617,
      "address": "12 avenue des Spélugues"
     },
@@ -1313,10 +1317,12 @@
      "priceAvg": 45,
      "cuisine": "Végétarien",
      "diets": [
-      "vegetarian"
+      "vegetarian",
+      "gluten_free",
+      "vegan"
      ],
-     "rating": 4.7,
-     "ratingCount": 3202,
+     "rating": 4.65,
+     "ratingCount": 3253,
      "address": "13 Quai de Montebello"
     },
     {

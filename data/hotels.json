@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-23",
+ "checkedAt": "2026-12-24",
  "note": "Prix « dès » par nuit relevés sur le web (lastminute.com, KAYAK) ; ils varient selon les dates.",
  "cities": {
   "nice": {
@@ -486,6 +486,11 @@
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 408
+    },
+    {
+     "name": "JW Marriott Cannes",
+     "priceFrom": 899,
+     "source": "lastminute.com"
     }
    ]
   },
@@ -1790,6 +1795,11 @@
     {
      "name": "Centurion Cabin & Spa Kyoto Shijo",
      "priceFrom": 52,
+     "source": "lastminute.com"
+    },
+    {
+     "name": "Ishibekoji Ryugin",
+     "priceFrom": 587,
      "source": "lastminute.com"
     }
    ]
