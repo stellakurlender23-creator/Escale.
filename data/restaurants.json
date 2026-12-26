@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-25",
+ "checkedAt": "2026-12-26",
  "note": "Prix moyen par personne (entrée + plat ou plat + dessert, hors boissons) relevé sur TheFork.",
  "cities": {
   "nice": {
@@ -1100,7 +1100,7 @@
      "cuisine": "Italien",
      "diets": [],
      "rating": 4.5,
-     "ratingCount": 4572,
+     "ratingCount": 4574,
      "address": "13 Square Victoria"
     },
     {
@@ -1183,8 +1183,10 @@
      "name": "Yoshi",
      "priceAvg": 150,
      "cuisine": "Japonais",
-     "diets": [],
-     "rating": 4.9,
+     "diets": [
+      "vegetarian"
+     ],
+     "rating": 4.8,
      "ratingCount": 150,
      "address": "4 Avenue de la Madone"
     },
