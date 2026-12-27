@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-26",
+ "checkedAt": "2026-12-27",
  "note": "Prix moyen par personne (entrée + plat ou plat + dessert, hors boissons) relevé sur TheFork.",
  "cities": {
   "nice": {
@@ -1082,7 +1082,7 @@
      "cuisine": "Méditerranéen",
      "diets": [],
      "rating": 4.5,
-     "ratingCount": 626,
+     "ratingCount": 627,
      "address": "6 Place du Cap"
     },
     {
@@ -1213,8 +1213,8 @@
      "priceAvg": 19,
      "cuisine": "Italien",
      "diets": [],
-     "rating": 4.8,
-     "ratingCount": 1289,
+     "rating": 4.75,
+     "ratingCount": 1298,
      "address": "22 Rue Grimaldi"
     },
     {
@@ -1240,7 +1240,7 @@
      "cuisine": "Italien",
      "diets": [],
      "rating": 4.7,
-     "ratingCount": 443,
+     "ratingCount": 446,
      "address": "3 Avenue des Spélugues"
     },
     {
