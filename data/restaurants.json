@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-27",
+ "checkedAt": "2026-12-29",
  "note": "Prix moyen par personne (entrée + plat ou plat + dessert, hors boissons) relevé sur TheFork.",
  "cities": {
   "nice": {
@@ -26,7 +26,7 @@
       "vegetarian"
      ],
      "rating": 4.85,
-     "ratingCount": 377,
+     "ratingCount": 378,
      "address": "24 Rue Meyerbeer"
     },
     {
@@ -38,7 +38,7 @@
       "vegan"
      ],
      "rating": 4.65,
-     "ratingCount": 31,
+     "ratingCount": 32,
      "address": "7 Rue Alberti"
     },
     {
@@ -47,16 +47,16 @@
      "cuisine": "Français",
      "diets": [],
      "address": "7 Av. Villermont",
-     "rating": 4.6,
-     "ratingCount": 6
+     "rating": 4.65,
+     "ratingCount": 8
     },
     {
      "name": "Brasserie Gioffredo",
      "priceAvg": 30,
      "cuisine": "Français",
      "diets": [],
-     "rating": 4.1,
-     "ratingCount": 39,
+     "rating": 4.05,
+     "ratingCount": 41,
      "address": "56 Rue Gioffredo"
     },
     {
@@ -1054,8 +1054,8 @@
      "priceAvg": 34,
      "cuisine": "Méditerranéen",
      "diets": [],
-     "rating": 4.6,
-     "ratingCount": 495,
+     "rating": 4.55,
+     "ratingCount": 497,
      "address": "Port de Menton Garavan"
     },
     {
@@ -1324,7 +1324,7 @@
       "vegan"
      ],
      "rating": 4.65,
-     "ratingCount": 3276,
+     "ratingCount": 3286,
      "address": "13 Quai de Montebello"
     },
     {
