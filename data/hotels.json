@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-27",
+ "checkedAt": "2027-01-02",
  "note": "Prix « dès » par nuit relevés sur le web (lastminute.com, KAYAK) ; ils varient selon les dates.",
  "cities": {
   "nice": {
@@ -258,6 +258,11 @@
     {
      "name": "Hôtel La Villa Nice Victor Hugo",
      "priceFrom": 126,
+     "source": "lastminute.com"
+    },
+    {
+     "name": "Ibis Styles Nice Centre Gare",
+     "priceFrom": 115,
      "source": "lastminute.com"
     }
    ]
@@ -835,7 +840,7 @@
     },
     {
      "name": "Hôtel Riva Art & Spa",
-     "priceFrom": 133,
+     "priceFrom": 127,
      "source": "lastminute.com",
      "rating": 4,
      "ratingCount": 722
